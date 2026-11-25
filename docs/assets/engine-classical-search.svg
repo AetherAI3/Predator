@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="790" viewBox="0 0 960 790" role="img" aria-labelledby="title description">
+<title id="title">Engine 2: classical brute-force candidate execution and verification</title>
+<desc id="description">Nano&#x27;s candidate queue feeds one candidate at a time into a tool-call replay and blind scoring loop. Miss, colder, or warmer feedback advances to another candidate while candidates and the thirty-two-try budget remain. A candidate hit goes to a scripted reader and an independent verifier. Only a confirmed claim stops with a hit; failed verification returns to the remaining budget. Exhaustion stops without a hit. No model runs inside the engine. An optional quantum sampler is not wired into this loop. The separate R1 CPU example checks all 65,536 keep-or-park combinations of a sixteen-pin block.</desc>
+<defs>
+<marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#32c7eb"/></marker>
+<marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#67dcb4"/></marker>
+<marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#efc479"/></marker>
+<marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b48aff"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f18491"/></marker>
+<marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#adbbce"/></marker>
+</defs>
+<rect x="1" y="1" width="958" height="788" rx="18" fill="#070d17" stroke="#2a3b51"/>
+<text x="36" y="36" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#67dcb4" text-anchor="start">ENGINE 2 / CLASSICAL SEARCH</text>
+<text x="36" y="77" font-family="Helvetica,Arial,sans-serif" font-size="29" font-weight="700" fill="#f2f6ff" text-anchor="start">Try candidates. Verify the hit.</text>
+<text x="36" y="106" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#adbbce" text-anchor="start">No model inside the search loop; at most 32 candidate attempts.</text>
+<rect x="36" y="164" width="232" height="96" rx="12" fill="#101b2b" stroke="#32c7eb"/>
+<text x="152.0" y="196" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#32c7eb" text-anchor="middle">Candidate queue</text>
+<text x="152.0" y="222" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Nano’s bounded choices</text>
+<rect x="364" y="164" width="232" height="96" rx="12" fill="#101b2b" stroke="#67dcb4"/>
+<text x="480.0" y="196" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#67dcb4" text-anchor="middle">Replay tool calls</text>
+<text x="480.0" y="222" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Apply one candidate to the pin</text>
+<rect x="692" y="164" width="232" height="96" rx="12" fill="#101b2b" stroke="#67dcb4"/>
+<text x="808.0" y="196" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#67dcb4" text-anchor="middle">Blind feedback</text>
+<text x="808.0" y="222" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">miss, colder, warmer</text>
+<text x="808.0" y="242" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">or a candidate hit</text>
+<path d="M270 212H356" fill="none" stroke="#67dcb4" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+<path d="M598 212H684" fill="none" stroke="#67dcb4" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+<path d="M808 262V466" fill="none" stroke="#67dcb4" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+<text x="820" y="446" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#67dcb4" text-anchor="start">candidate hit</text>
+<path d="M808 378H604" fill="none" stroke="#efc479" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<text x="792" y="356" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#efc479" text-anchor="end">miss / colder / warmer</text>
+<rect x="364" y="330" width="232" height="96" rx="12" fill="#101b2b" stroke="#efc479"/>
+<text x="480.0" y="362" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#efc479" text-anchor="middle">More attempts?</text>
+<text x="480.0" y="388" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Candidates left and &lt;32 tries</text>
+<path d="M480 328V292H152V262" fill="none" stroke="#efc479" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<text x="494" y="315" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#efc479" text-anchor="start">yes</text>
+<rect x="36" y="330" width="232" height="96" rx="12" fill="#101b2b" stroke="#adbbce"/>
+<text x="152.0" y="362" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#adbbce" text-anchor="middle">Stop without a hit</text>
+<text x="152.0" y="388" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Queue empty or cap reached</text>
+<path d="M362 378H276" fill="none" stroke="#adbbce" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-muted)"/>
+<text x="320" y="366" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#adbbce" text-anchor="middle">no</text>
+<rect x="692" y="474" width="232" height="100" rx="12" fill="#101b2b" stroke="#b48aff"/>
+<text x="808.0" y="506" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#b48aff" text-anchor="middle">Scripted reader</text>
+<text x="808.0" y="532" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Makes a claim</text>
+<text x="808.0" y="552" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">from the candidate</text>
+<rect x="364" y="474" width="232" height="100" rx="12" fill="#101b2b" stroke="#efc479"/>
+<text x="480.0" y="506" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#efc479" text-anchor="middle">Independent verifier</text>
+<text x="480.0" y="532" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Checks the claim</text>
+<path d="M690 524H604" fill="none" stroke="#b48aff" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+<rect x="36" y="474" width="232" height="100" rx="12" fill="#101b2b" stroke="#67dcb4"/>
+<text x="152.0" y="506" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#67dcb4" text-anchor="middle">Verified claim</text>
+<text x="152.0" y="532" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Stop with a hit</text>
+<path d="M362 524H276" fill="none" stroke="#67dcb4" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+<text x="320" y="512" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#67dcb4" text-anchor="middle">pass</text>
+<path d="M480 472V434" fill="none" stroke="#efc479" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<text x="496" y="453" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#efc479" text-anchor="start">not verified</text>
+<rect x="36" y="620" width="432" height="106" rx="12" fill="#101b2b" stroke="#2a3b51"/>
+<text x="56" y="647" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#67dcb4" text-anchor="start">CLASSICAL NOW</text>
+<text x="56" y="674" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="start">Tool replay, scoring, and verification run on CPU.</text>
+<text x="56" y="698" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#adbbce" text-anchor="start">An energy estimate is not a verified claim.</text>
+<rect x="492" y="620" width="432" height="106" rx="12" fill="#101b2b" stroke="#efc479" stroke-dasharray="6 5"/>
+<text x="512" y="647" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#efc479" text-anchor="start">OPTIONAL / NOT WIRED</text>
+<text x="512" y="674" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="start">A quantum sampler could propose candidates.</text>
+<text x="512" y="698" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#adbbce" text-anchor="start">No quantum result is shown in this loop.</text>
+<text x="36" y="761" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#adbbce" text-anchor="start">Separate R1 example: 16-pin blocks; all 65,536 keep-or-park combinations checked on CPU.</text>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="924" viewBox="0 0 960 924" role="img" aria-labelledby="title description">
+<title id="title">Engine 3: AQRC checked reconstruction of toy-network steps</title>
+<desc id="description">AQRC observes a trained toy network and proposes an internal step. A step must repeat across retraining, do the same job, and affect the output when broken. Failing any check rejects the step. Passing steps receive an implementation choice: bypass, a linear map, a low-rank map, or a simulated three-qubit circuit. Each route is judged against a same-size classical baseline and must match the original behavior before being kept as a standalone part. Classical routes often win. These are toy-network results on a classical simulator; AQRC has not compiled a Model 1 step or run on quantum hardware. The separate IBM joint5 compiler pilot is a different result.</desc>
+<defs>
+<marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#32c7eb"/></marker>
+<marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#67dcb4"/></marker>
+<marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#efc479"/></marker>
+<marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b48aff"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f18491"/></marker>
+<marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#adbbce"/></marker>
+</defs>
+<rect x="1" y="1" width="958" height="922" rx="18" fill="#070d17" stroke="#2a3b51"/>
+<text x="36" y="36" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#b48aff" text-anchor="start">ENGINE 3 / AQRC / ATLAS</text>
+<text x="36" y="77" font-family="Helvetica,Arial,sans-serif" font-size="29" font-weight="700" fill="#f2f6ff" text-anchor="start">Rebuild the steps that survive the checks.</text>
+<text x="36" y="106" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#adbbce" text-anchor="start">Toy-network reconstruction with classical and simulated quantum options.</text>
+<rect x="36" y="164" width="232" height="96" rx="12" fill="#101b2b" stroke="#adbbce"/>
+<text x="152.0" y="196" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#adbbce" text-anchor="middle">Trained toy network</text>
+<text x="152.0" y="222" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Parity · addition · small 3-SAT</text>
+<rect x="364" y="164" width="232" height="96" rx="12" fill="#101b2b" stroke="#b48aff"/>
+<text x="480.0" y="196" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#b48aff" text-anchor="middle">Candidate internal step</text>
+<text x="480.0" y="222" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Observe the trained network</text>
+<rect x="692" y="164" width="232" height="166" rx="12" fill="#101b2b" stroke="#b48aff"/>
+<text x="808" y="197" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#b48aff" text-anchor="middle">Three checks</text>
+<text x="808" y="231" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Repeats across retraining</text>
+<text x="808" y="261" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Does the same job</text>
+<text x="808" y="291" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Breaking it breaks output</text>
+<path d="M270 212H356" fill="none" stroke="#b48aff" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+<path d="M598 212H684" fill="none" stroke="#b48aff" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+<path d="M690 296H152V362" fill="none" stroke="#f18491" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-red)"/>
+<text x="450" y="286" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f18491" text-anchor="middle">any check fails</text>
+<rect x="36" y="370" width="232" height="84" rx="12" fill="#101b2b" stroke="#f18491"/>
+<text x="152.0" y="402" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#f18491" text-anchor="middle">Reject this step</text>
+<text x="152.0" y="428" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">No reconstruction admitted</text>
+<path d="M808 332V362" fill="none" stroke="#b48aff" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+<text x="822" y="353" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#b48aff" text-anchor="start">pass</text>
+<rect x="692" y="370" width="232" height="84" rx="12" fill="#101b2b" stroke="#b48aff"/>
+<text x="808.0" y="402" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#b48aff" text-anchor="middle">Choose implementation</text>
+<text x="808.0" y="428" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Classical routes often win</text>
+<path d="M808 456V472H624V478" fill="none" stroke="#b48aff" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+<rect x="324" y="486" width="600" height="176" rx="12" fill="#15152a" stroke="#4d3a70"/>
+<text x="344" y="513" font-family="Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#b48aff" text-anchor="start">ADAPTIVE ROUTING / ALTERNATIVES</text>
+<rect x="344" y="534" width="132" height="104" rx="12" fill="#101b2b" stroke="#32c7eb"/>
+<text x="410.0" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#32c7eb" text-anchor="middle">Bypass</text>
+<text x="410.0" y="592" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Pass</text>
+<text x="410.0" y="612" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">through</text>
+<rect x="486" y="534" width="132" height="104" rx="12" fill="#101b2b" stroke="#32c7eb"/>
+<text x="552.0" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#32c7eb" text-anchor="middle">Linear</text>
+<text x="552.0" y="592" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Full</text>
+<text x="552.0" y="612" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">map</text>
+<rect x="628" y="534" width="132" height="104" rx="12" fill="#101b2b" stroke="#32c7eb"/>
+<text x="694.0" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#32c7eb" text-anchor="middle">Low rank</text>
+<text x="694.0" y="592" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Compressed</text>
+<text x="694.0" y="612" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">map</text>
+<rect x="770" y="534" width="132" height="104" rx="12" fill="#101b2b" stroke="#b48aff"/>
+<text x="836.0" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#b48aff" text-anchor="middle">3 qubits</text>
+<text x="836.0" y="592" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Simulated</text>
+<text x="836.0" y="612" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">circuit</text>
+<rect x="36" y="534" width="232" height="104" rx="12" fill="#101b2b" stroke="#efc479"/>
+<text x="152.0" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#efc479" text-anchor="middle">Matched comparison</text>
+<text x="152.0" y="592" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Same-size classical baseline</text>
+<path d="M322 586H276" fill="none" stroke="#efc479" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<path d="M152 640V674H480V698" fill="none" stroke="#efc479" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<rect x="364" y="706" width="232" height="92" rx="12" fill="#101b2b" stroke="#efc479"/>
+<text x="480.0" y="738" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#efc479" text-anchor="middle">Matches original?</text>
+<text x="480.0" y="764" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Check the behavior</text>
+<rect x="36" y="706" width="232" height="92" rx="12" fill="#101b2b" stroke="#f18491"/>
+<text x="152.0" y="738" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#f18491" text-anchor="middle">Discard reconstruction</text>
+<text x="152.0" y="764" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Fidelity check failed</text>
+<path d="M362 752H276" fill="none" stroke="#f18491" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-red)"/>
+<text x="320" y="740" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#f18491" text-anchor="middle">no</text>
+<rect x="692" y="706" width="232" height="92" rx="12" fill="#101b2b" stroke="#67dcb4"/>
+<text x="808.0" y="738" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#67dcb4" text-anchor="middle">Standalone part</text>
+<text x="808.0" y="764" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Runs without the</text>
+<text x="808.0" y="784" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">full toy network</text>
+<path d="M598 752H684" fill="none" stroke="#67dcb4" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+<text x="644" y="740" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#67dcb4" text-anchor="middle">yes</text>
+<rect x="36" y="830" width="888" height="68" rx="12" fill="#101b2b" stroke="#2a3b51"/>
+<text x="56" y="856" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#efc479" text-anchor="start">STATUS / Toy networks on a classical simulator; AQRC has not compiled Model 1.</text>
+<text x="56" y="880" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#adbbce" text-anchor="start">No AQRC hardware run. The separate IBM joint5 compiler pilot is a different result.</text>
+</svg>

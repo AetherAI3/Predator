@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610" role="img" aria-labelledby="title description">
+<title id="title">Engine 1: Nano adaptive energy tokenizer</title>
+<desc id="description">A saved Model 1 halt becomes a bounded set of tool-call choices. Nano assigns each choice a hand-written energy estimate without seeing the answer. The classical engine tries a candidate. Miss, colder, or warmer feedback narrows the next search; a verifier-confirmed hit stops it. The lockpick&#x27;s scripted reader reached verified claims in about two tries versus about twenty-three for random search, but PL1 showed no lift over random hints with Model 1. The score is hand-written for one lane; this is not a learned general tokenizer.</desc>
+<defs>
+<marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#32c7eb"/></marker>
+<marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#67dcb4"/></marker>
+<marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#efc479"/></marker>
+<marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b48aff"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f18491"/></marker>
+<marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#adbbce"/></marker>
+</defs>
+<rect x="1" y="1" width="958" height="608" rx="18" fill="#070d17" stroke="#2a3b51"/>
+<text x="36" y="36" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#32c7eb" text-anchor="start">ENGINE 1 / NANO</text>
+<text x="36" y="77" font-family="Helvetica,Arial,sans-serif" font-size="29" font-weight="700" fill="#f2f6ff" text-anchor="start">Turn a saved halt into a small search.</text>
+<text x="36" y="106" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#adbbce" text-anchor="start">Describe the choices, score them, and adapt from observed feedback.</text>
+<rect x="244" y="137" width="456" height="188" rx="12" fill="#0b1724" stroke="#24516a"/>
+<text x="268" y="160" font-family="Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#32c7eb" text-anchor="start">NANO / SEARCH REPRESENTATION</text>
+<rect x="36" y="184" width="184" height="108" rx="12" fill="#101b2b" stroke="#adbbce"/>
+<text x="128.0" y="216" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#adbbce" text-anchor="middle">Saved halt</text>
+<text x="128.0" y="242" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Pin + tool-call context</text>
+<text x="128.0" y="262" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Model 1 is stuck</text>
+<rect x="268" y="184" width="184" height="108" rx="12" fill="#101b2b" stroke="#32c7eb"/>
+<text x="360.0" y="216" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#32c7eb" text-anchor="middle">Bounded choices</text>
+<text x="360.0" y="242" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Which tool calls</text>
+<text x="360.0" y="262" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">should the pin hold?</text>
+<rect x="500" y="184" width="184" height="108" rx="12" fill="#101b2b" stroke="#32c7eb"/>
+<text x="592.0" y="216" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#32c7eb" text-anchor="middle">Energy per choice</text>
+<text x="592.0" y="242" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Hand-written estimate</text>
+<text x="592.0" y="262" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Answer stays hidden</text>
+<rect x="732" y="184" width="184" height="108" rx="12" fill="#101b2b" stroke="#67dcb4"/>
+<text x="824.0" y="216" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#67dcb4" text-anchor="middle">Try + score</text>
+<text x="824.0" y="242" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Classical engine</text>
+<text x="824.0" y="262" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">See Engine 2 below</text>
+<path d="M222 238H260" fill="none" stroke="#32c7eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-cyan)"/>
+<path d="M454 238H492" fill="none" stroke="#32c7eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-cyan)"/>
+<path d="M686 238H724" fill="none" stroke="#32c7eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-cyan)"/>
+<path d="M824 294V340" fill="none" stroke="#67dcb4" stroke-width="2" stroke-linejoin="round"/>
+<path d="M824 340H360V294" fill="none" stroke="#32c7eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-cyan)"/>
+<text x="572" y="365" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#32c7eb" text-anchor="middle">miss / colder / warmer → narrow the next try</text>
+<path d="M824 340V410" fill="none" stroke="#67dcb4" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+<text x="840" y="389" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#67dcb4" text-anchor="start">hit</text>
+<rect x="732" y="418" width="184" height="68" rx="12" fill="#101b2b" stroke="#67dcb4"/>
+<text x="824.0" y="450" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#67dcb4" text-anchor="middle">Verified hit → stop</text>
+<text x="824.0" y="476" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f2f6ff" text-anchor="middle">Verifier must confirm</text>
+<rect x="36" y="418" width="648" height="68" rx="12" fill="#101b2b" stroke="#2a3b51"/>
+<text x="56" y="446" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#32c7eb" text-anchor="start">Features, not list position</text>
+<text x="56" y="470" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#adbbce" text-anchor="start">Use halt features and observed feedback to refine the next candidate.</text>
+<rect x="36" y="514" width="880" height="72" rx="12" fill="#101b2b" stroke="#2a3b51"/>
+<text x="56" y="538" font-family="Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#efc479" text-anchor="start">CURRENT EVIDENCE / SCRIPTED READER AND MODEL 1 ARE DIFFERENT TESTS</text>
+<text x="56" y="560" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#f2f6ff" text-anchor="start">Scripted reader: ≈2 tries vs ≈23 random. Model 1 (PL1): no lift over random hints.</text>
+<text x="56" y="579" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#adbbce" text-anchor="start">The score is hand-written for this lane. See the surrounding text for counts and controls.</text>
+</svg>

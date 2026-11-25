@@ -53,6 +53,7 @@ flowchart LR
 - [Nano language and its search mechanics](#nano-language-and-its-search-mechanics)
 - [Defensive swarm and watchdog](#defensive-swarm-and-watchdog)
 - [AgentPool, CircuitPool, and Protocol 1](#agentpool-circuitpool-and-protocol-1)
+- [GenPool wake/sleep learning plans](#genpool)
 - [Ways to work with Aether](#ways-to-work-with-aether)
 - [Read the evidence and source data](#read-the-evidence)
 
@@ -463,6 +464,43 @@ flowchart LR
 
 The native software check and its receipt remain the evidence gate. The public record has not established a measured JEV contribution; an adapter in source or an offline preflight is not a provider call. See the [Crucible evidence contract](docs/research/crucible-evidence-contract.md).
 
+<a id="genpool"></a>
+
+### GenPool: the wake/sleep learning controller
+
+**v0 · opt-in · plan-only.** GenPool sits beside AgentPool and CircuitPool. It takes pinned mission and corpus candidates from operators or agents and prepares the next learning cycle for Model 1. Its objective is to turn verified experience into better models and reusable capability, while planning efficient parallel trials on declared compute.
+
+The **sleep cycle** is the organizing loop: freeze an experience window, consolidate it, propose material and learning recipes, plan independent evaluation, then either release a qualified candidate or keep the current champion. In v0, freezing, consolidation, planning, and release-decision checks run locally; material generation, training, evaluation runs, and checkpoint release remain unexecuted plans.
+
+| Part of the cycle | What GenPool checks or plans |
+| :--- | :--- |
+| **Evidence and material** | Pins sources and provenance; builds minimal-witness, furthest-checkpoint, contrast, and plateau views; protects source-family splits before generation. Atlas M1 screens and M2 replicates evidence when Atlas is available. Native verification supplies labels; energy scores cannot supply an answer or reward. **M1/M2 are funnel stages, not Model 1/Model 2.** |
+| **Learning recipes** | Plans SFT/LoRA, distillation, DPO, RFT, RLVR, and controller trials from a pinned parent. Generated scenarios remain proposals until checked. Combining adapters creates a new candidate whose expected lift starts unknown. |
+| **Parallel compute** | Calculates VRAM fit, isolated trial branches and destinations, placement, budget reservations, backpressure, and an evaluation reserve configurable up to 90% of the planning budget. Plan-only makes no real reservations. Memory, throughput, and price stay labelled assumed until measured. AgentPool worker slots are API-call capacity, not GPU capacity; CircuitPool contributes read-only model, usage, and replay views. |
+| **Lift and observability** | Keeps expected, pilot, and confirmed lift separate; expected lift stays unknown without comparable evidence. Emits a plan and a validated projection for the Atlas Observatory. Promotion needs candidate-specific held-out evidence, contamination checks, confirmed positive lift, and a passed uplift gate; otherwise the champion and generation label stay unchanged. |
+
+<details>
+<summary><strong>Audited implementation snapshot and next Model 1 steps · November 25, 2026</strong></summary>
+
+Both source-pin hardening changes are merged:
+
+| Implementation | Audited merge | What it establishes |
+| :--- | :--- | :--- |
+| [Predator #508](https://github.com/AetherAI3/AETHER-PREDATOR-M/pull/508) | `ecbfb6e9` | The PM1 lane supplies the sealed-family manifest as a committed blob. IDs are seed-qualified. GenPool verifies the commit, lane reachability, path, blob identity, and returned bytes with Git replace objects disabled; missing or mismatched protection fails closed. The configurable evaluation reserve may reach 0.9. |
+| [Atlas #195](https://github.com/AetherAI3/AETHER-ATLAS/pull/195) | `81f5f7ba` | The scoreboard's pinned-count source check requires `lane_ref` and a reachable commit, independently hashes the blob bytes, and disables Git replace objects and environment overrides. |
+
+*Implementation links require repository access.* These pins establish source identity and lineage; they do not establish training lift.
+
+The next integrations are reviewed separately:
+
+1. **PM1 trace adapter:** read per-pin trace runs and reject a run whose seed lies outside its split's declared range.
+2. **Training-material pin:** pin PM1's 668-row training file by commit and blob, then hash it without parsing its contents in GenPool.
+3. **E006-F plan:** prepare the LoRA pass through GenPool after those integrations are audited, still plan-only.
+
+</details>
+
+**Execution remains blocked.** GenPool v0 refuses every runner and `--execute`, even with an authorized spend record. Actual training needs explicit owner spend approval plus separately reviewed executor wiring. The proposed approximately $5 GPU probe and any subsequent capped run each need approval; producing a plan grants none. v0 does not train, call paid generators, rent compute, submit IBM jobs, or release a checkpoint.
+
 ## Defensive swarm and watchdog
 
 **Proposed architecture.** The swarm fans out evidence work across scoped workers. A local watchdog can pause or observe and fail closed; the receiving owner's policy gate controls any response.
@@ -595,18 +633,33 @@ Another lab may reach Gen4 first; that is why the map is drawn now. Model labs n
 ### The three engines, in plain words
 
 **1. Adaptive energy tokenizer (Nano): turns "stuck" into a small search.**
+
+<p align="center">
+  <a href="docs/assets/engine-nano-tokenizer.svg"><img src="docs/assets/engine-nano-tokenizer.svg" width="960" alt="Nano encodes a saved halt as bounded tool-call choices, assigns hand-written energy estimates without seeing the answer, and updates the next choice from blind feedback. A verifier-confirmed hit stops the search. The scripted reader improved search efficiency; Model 1's PL1 test showed no lift over random hints."></a>
+</p>
+
 - *What it does.* It writes the point where Model 1 got stuck as a handful of choices: here, which tool calls the pin should hold. Each choice gets one number, the energy: a guess at how close it is, made without seeing the answer.
 - *Why "adaptive".* After every try it narrows where to look next, from a one-word answer: miss, colder, warmer or hit. Its first version is called the lockpick.
 - *Where it stands.* With a scripted reader in Model 1's place, on 260 test stuck points, the lockpick reached a verified claim in about 2 tries, where random search needed about 23 (a miss counted as 32). Adding every possible call at once, the brute-force way, also took about 2. With Model 1 reading its hint (PL1, below), it did no better than a random hint: 15 against 11 to 19. Its score is hand-written for this one lane.
 - *Why features, not position.* Recorded Gen3 outcomes follow the attack mechanism, not where a candidate sits in a list ([search order](#search-order)). That agrees with how the tokenizer works: it describes a stuck point by its features.
 
 **2. Brute-force engine: tries candidates, does not think.**
+
+<p align="center">
+  <a href="docs/assets/engine-classical-search.svg"><img src="docs/assets/engine-classical-search.svg" width="960" alt="The classical engine replays one candidate's tool calls, receives blind feedback, and tries another candidate while the 32-try budget remains. A scripted reader makes a candidate claim; only independent verification ends with a hit. Exhaustion stops without a hit. No model runs inside the engine, and the optional quantum sampler is not wired into this loop."></a>
+</p>
+
 - *What it does.* It runs the search Nano wrote, one candidate at a time. A plain evaluator replays the candidate's tool calls into the pin, and a blind score answers miss, colder or warmer. No model sits inside it. For a hit, a scripted reader makes a claim from the candidate and the verifier must confirm it. It stops at a hit or after 32 tries.
 - *The same idea, exact, in other code.* When a problem is small, brute force checks every option. The 400-pin mission's selection step (R1) cut the pins into blocks of 16, checked all 65,536 keep-or-park combinations of each block, then checked the winner a second way. All on an ordinary CPU.
 - *Where quantum could fit.* A quantum sampler could become one more source of candidates (the quantum oracle). It is not in this loop, and nothing here is a quantum result.
 - *A rule worth reusing.* Check every option once, then mostly explore with a little digging: in the Gen2 swarm, 90/10 found the most, and more digging mostly re-found the same hits ([search order](#search-order)). A first replay against Gen3's current next-test rule favoured it on one recorded mission (P18); it is not wired into Gen3 yet.
 
 **3. AQRC, the Adaptive Quantum Reconstruction Compiler (ATLAS): rebuilds a trained network's checked steps as small parts that run on their own.**
+
+<p align="center">
+  <a href="docs/assets/engine-aqrc-reconstruction.svg"><img src="docs/assets/engine-aqrc-reconstruction.svg" width="960" alt="AQRC checks that a toy-network step repeats across retraining, keeps its function, and affects the output when broken. Passing steps are reconstructed through bypass, linear, low-rank, or simulated 3-qubit routes, compared with a same-size classical baseline, and retained only if behavior matches. These are toy-network simulator results; AQRC has not compiled Model 1 or run on quantum hardware."></a>
+</p>
+
 - *What it does.* It watches a trained network work and finds the steps inside it. It keeps only steps that pass three checks: they come back when the network is trained again, they do the same job, and breaking them breaks the output. Each kept step is rebuilt as a small part, kept only if it behaves like the original.
 - *Why "adaptive" and "quantum".* For each part it picks how to run it: pass straight through, a plain linear map, a compressed (low-rank) version of that map, or a 3-qubit quantum circuit. Each is judged against a classical version of the same size, and the classical options often win. The quantum compiler it builds on turns a QUBO scorecard into a circuit a device can run; on the IBM [Fez pilot](#joint5-compiler-the-ibm-fez-hardware-result) its joint5 path used 28.5 % fewer two-qubit gates, though not at every size in simulation.
 - *Where it stands.* Toy networks only (parity, addition, a small 3-SAT puzzle), on a classical simulator, with many negative results. By its own record, nothing in AQRC itself has run on quantum hardware. It has never compiled a step of Model 1's. In the loop its job is design: turn a step Model 1 proved into a part the system can replay.
