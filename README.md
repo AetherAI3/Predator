@@ -530,13 +530,15 @@ The watchdog and response flow are design direction. [SAFETY.md](SAFETY.md) dist
 
 ### BLU3 watchdog terminal demo
 
-The left terminal sends a signed AntiFlock route-drift canary. The right terminal shows the local BLU3 response.
+The left terminal sends a signed AntiFlock test event that reports a route change. The right terminal shows the enrolled BLU3 receiver handling it on the same Windows machine.
 
-![Canary source and BLU3 defense terminals showing Nano request a pause and the receiver record one owner alert](docs/media/predator-blu3-canary-demo.gif)
+![Two terminals showing a signed route change, Nano pausing, Atlas QOTC coordinating three workers, and a single owner alert](docs/media/predator-blu3-canary-demo.gif)
 
-Nano returned `PAUSE`, and the receiver requested review while evidence was incomplete. AgentPool read the scoped endpoint and identity evidence. The receiver's policy authorized `ALERT_OWNER`, and CircuitPool recorded one alert in the owner inbox. Replaying the same envelope kept the inbox at one event. Removing the grant returned the receiver to `REQUEST_REVIEW`.
+Nano returned `PAUSE`. Atlas QOTC ran on the receiver's CPU and ordered checks for three sources. AgentPool read the signed route, endpoint, and identity evidence in parallel. The receiver requested review until independent evidence supported the change. CircuitPool then admitted the owner-authorized `ALERT_OWNER` action.
 
-The two processes ran on Windows over loopback with synthetic route and worker evidence. The watchdog, policy check, and inbox write ran live in the BLU3 response prototype.
+The receiver reopened its inbox and processed the same signed event again. The inbox still held one alert. Removing the owner's grant sent the case back to `REQUEST_REVIEW`.
+
+This recording uses synthetic evidence sent over Windows loopback. The watchdog, QOTC planner, worker dispatch, policy checks, and inbox writes ran live in the local development build.
 
 <a id="clean-worktrees-and-unlimited-context"></a>
 <a id="predator-rc-browser-views-and-ctf-work"></a>
