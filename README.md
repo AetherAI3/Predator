@@ -528,6 +528,16 @@ Attribute only as far as defense requires: **anomaly → compromised session or 
 
 The watchdog and response flow are design direction. [SAFETY.md](SAFETY.md) distinguishes required policy from controls demonstrated in code; this section does not claim a deployed autonomous response feature.
 
+### BLU3 watchdog terminal demo
+
+The left terminal sends a signed AntiFlock route-drift canary. The right terminal shows the local BLU3 response.
+
+![Canary source and BLU3 defense terminals showing Nano request a pause and the receiver record one owner alert](docs/media/predator-blu3-canary-demo.gif)
+
+Nano returned `PAUSE`, and the receiver requested review while evidence was incomplete. AgentPool read the scoped endpoint and identity evidence. The receiver's policy authorized `ALERT_OWNER`, and CircuitPool recorded one alert in the owner inbox. Replaying the same envelope kept the inbox at one event. Removing the grant returned the receiver to `REQUEST_REVIEW`.
+
+The two processes ran on Windows over loopback with synthetic route and worker evidence. The watchdog, policy check, and inbox write ran live in the BLU3 response prototype.
+
 <a id="clean-worktrees-and-unlimited-context"></a>
 <a id="predator-rc-browser-views-and-ctf-work"></a>
 
