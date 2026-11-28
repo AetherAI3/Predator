@@ -28,6 +28,23 @@ Predator helps teams scope software-security questions, test candidate findings 
 | **Gen4** | Proposed research direction: cost-aware compute, verified replay, receiver-controlled admission, and gated learning. It is not a current product capability. |
 | **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
 
+### Predator subsystem map
+
+The map covers the operator interfaces, research loop, quantum backends, and BLU3 receiver. Solid arrows show documented or demonstrated handoffs. Dashed arrows and outlines mark optional, proposed, or plan-only paths.
+
+[![Predator subsystem map linking the CLI and MCP, research libraries, Crucible, System 1 and System 2, Nano, ATLAS, IBM hardware, BLU3, verification, replay, training, and Ship](docs/assets/predator-subsystem-map.svg)](docs/assets/predator-subsystem-map.svg)
+
+<details>
+<summary><strong>Read the subsystem map as text</strong></summary>
+
+- **Operator interfaces.** The Predator CLI and RC provide a console and remote control. The local MCP bridge and Aether Cloud MCP expose separately scoped capabilities. The tool registry covers HTTP, Agent Browser and source tools. P-BOX runs disposable VMs for scoped work and HTB training with reviewed control, viewing and cleanup.
+- **Research and decisions.** Drive tracks scope, revisions, hosts, budget and mission receipts. The MITRE ATT&CK chain bank, CVE catalog and source-grounded energy profiles inform Crucible. System 2, CodePro and CFC coordinate scoped AgentPool workers through shared IR and UCL memory. JEV can advise between Crucible stages. The opt-in System 1 gate applies a separate allow, ask or deny decision to tool calls using policy rules, operator review, or a configured JEV adapter.
+- **Nano and quantum research.** Nano parses words and syntax into checked IR, executes deterministic rules and includes an adaptive energy tokenizer. The classical brute-force engine tests bounded candidates. ATLAS houses AQRC, the third engine in the research architecture. Its reconstruction and replay work is distinct from QUBO circuit compilation, where AQRC and joint5 feed Qiskit. Qiskit can use Aer or FakeFez for simulation and IBM Runtime for authorized physical QPU jobs. Quantum Comm Ops demonstrated sealed briefing delivery on IBM hardware. Its mission bus was tested in shadow mode. The optional Quantum Oracle is a bounded candidate source.
+- **BLU3 defense.** Scrambler rotates approved routes. AntiFlock signs route observations, independent probes check the service, and the Nano watchdog can hold an operation. In the local demonstration, ATLAS QOTC ordered checks on CPU and AgentPool collected evidence. Receiver policy controls CircuitPool replay, review and owner alerts.
+- **Verification, reuse, learning and Ship.** Native reproduction, ASan and regression checks can run under qualified Predator CI profiles or self-hosted runners. Verified receipts feed the ATLAS evidence bank and Observatory. CircuitPool revalidates preconditions before local replay. Its opt-in ModelPool provides bounded model routing for CircuitPool callers. GenPool is opt-in and plan-only. Aether's Model 1 training experiments have separate evaluation and promotion gates. Predator Ship hands a bound PR draft to Aether Agent Ship for reviewed publication.
+
+</details>
+
 ### How a mission becomes reusable evidence
 
 The solid path summarizes the current research loop. The dashed path is a proposed Gen4 direction; it does not imply that broad repair distribution is live today.
