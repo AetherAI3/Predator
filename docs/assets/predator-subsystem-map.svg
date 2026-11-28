@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1492" viewBox="0 0 1080 1492" role="img" aria-labelledby="title desc">
+  <title id="title">Predator subsystem map</title>
+  <desc id="desc">Predator architecture. The CLI, RC, MCP and Aether Cloud expose tools, browser access and VM control. Research libraries feed Crucible. System 2 and CFC coordinate AgentPool through shared IR, while an optional System 1 gate reviews individual calls. Nano has a deterministic language and adaptive energy tokenizer. A classical search engine evaluates candidates. ATLAS hosts the AQRC compiler and evidence memory, with distinct replay and quantum paths. Qiskit can run simulation or authorized real IBM hardware, including tested Quantum Comm Ops delivery. BLU3 combines Scrambler, signed AntiFlock observations, the Nano watchdog, ATLAS QOTC on CPU and local receiver policy. Native checks can bank evidence for Observatory, CircuitPool replay, and GenPool planning. Aether model training has separate gates. Predator Ship delegates publication to Aether Agent Ship.</desc>
+  <defs>
+    <linearGradient id="background" x2="0" y2="1"><stop offset="0" stop-color="#0c1b2c"/><stop offset="1" stop-color="#0d1524"/></linearGradient>
+    <marker id="arrow-ice" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#70dfff"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#89aaff"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffc680"/></marker>
+    <marker id="arrow-violet" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#beaaff"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#69e3c0"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8399b4"/></marker>
+  </defs>
+  <rect x="1" y="1" width="1078" height="1490" rx="24" fill="url(#background)" stroke="#344863"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="32" y="51" text-anchor="start" font-size="38" font-weight="700" letter-spacing="0" fill="#f3f7ff">Predator subsystem map</text>
+    <text x="34" y="82" text-anchor="start" font-size="18" font-weight="400" letter-spacing="0" fill="#bbcade">Mission control, deterministic execution, quantum research, and defensive evidence</text>
+    <path d="M34 110H63" fill="none" stroke="#8399b4" stroke-width="2"/>
+    <text x="72" y="115" text-anchor="start" font-size="14" font-weight="400" letter-spacing="0" fill="#bbcade">Documented interface or demonstrated handoff</text>
+    <path d="M415 110H444" fill="none" stroke="#beaaff" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="453" y="115" text-anchor="start" font-size="14" font-weight="400" letter-spacing="0" fill="#bbcade">Proposed, optional, or plan-only path</text>
+    <text x="1048" y="115" text-anchor="end" font-size="14" font-weight="400" letter-spacing="0" fill="#70dfff">Scope and verification apply throughout</text>
+    <path d="M32 136H1048" stroke="#344863"/>
+    <text x="32" y="164" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.4" fill="#70dfff">OPERATOR SURFACES &amp; TOOLS</text>
+    <text x="1048" y="164" text-anchor="end" font-size="14" font-weight="400" letter-spacing="0" fill="#a8bad0">Owner scope, identity, and capability checks</text>
+    <g class="node" data-x="32" data-width="236" data-y="178" data-height="91">
+    <rect x="32" y="178" width="236" height="91" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="190" width="3" height="16" rx="1.5" fill="#70dfff"/>
+    <text x="55" y="205" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Predator CLI &amp; RC</text>
+    <text x="46" y="229" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Console, headless lanes,</text>
+    <text x="46" y="248" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">remote view and takeover</text>
+    </g>
+    <g class="node" data-x="292" data-width="236" data-y="178" data-height="91">
+    <rect x="292" y="178" width="236" height="91" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="304" y="190" width="3" height="16" rx="1.5" fill="#70dfff"/>
+    <text x="315" y="205" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">MCP &amp; Aether Cloud</text>
+    <text x="306" y="229" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Local bridge, Cloud MCP,</text>
+    <text x="306" y="248" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">model routing and receipts</text>
+    </g>
+    <g class="node" data-x="552" data-width="236" data-y="178" data-height="91">
+    <rect x="552" y="178" width="236" height="91" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="564" y="190" width="3" height="16" rx="1.5" fill="#70dfff"/>
+    <text x="575" y="205" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Tool registry</text>
+    <text x="566" y="229" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">HTTP and Agent Browser,</text>
+    <text x="566" y="248" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">source, Git, and native checks</text>
+    </g>
+    <g class="node" data-x="812" data-width="236" data-y="178" data-height="91">
+    <rect x="812" y="178" width="236" height="91" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="824" y="190" width="3" height="16" rx="1.5" fill="#70dfff"/>
+    <text x="835" y="205" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">VMs &amp; P-BOX</text>
+    <text x="826" y="229" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Disposable guests, noVNC,</text>
+    <text x="826" y="248" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">HTB labs and reviewed control</text>
+    </g>
+    <text x="32" y="311" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.4" fill="#89aaff">MISSION CONTROL &amp; RESEARCH INPUTS</text>
+    <text x="1048" y="311" text-anchor="end" font-size="14" font-weight="400" letter-spacing="0" fill="#a8bad0">Drive admission pins scope, source, host, and budget</text>
+    <g class="node" data-x="32" data-width="236" data-y="325" data-height="110">
+    <rect x="32" y="325" width="236" height="110" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="337" width="3" height="16" rx="1.5" fill="#89aaff"/>
+    <text x="55" y="352" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Research libraries</text>
+    <text x="46" y="376" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">MITRE ATT&amp;CK chain bank,</text>
+    <text x="46" y="395" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">CVE catalog, energy library</text>
+    <text x="46" y="414" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Profiles and unmodeled gaps</text>
+    </g>
+    <g class="node" data-x="292" data-width="236" data-y="325" data-height="110">
+    <rect x="292" y="325" width="236" height="110" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="304" y="337" width="3" height="16" rx="1.5" fill="#89aaff"/>
+    <text x="315" y="352" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Crucible</text>
+    <text x="306" y="376" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">R3D research and repair</text>
+    <text x="306" y="395" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Classical / quantum studies</text>
+    <text x="306" y="414" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">JEV triage between stages</text>
+    </g>
+    <g class="node" data-x="552" data-width="236" data-y="325" data-height="110">
+    <rect x="552" y="325" width="236" height="110" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="564" y="337" width="3" height="16" rx="1.5" fill="#89aaff"/>
+    <text x="575" y="352" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">System 2 / CFC</text>
+    <text x="566" y="376" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">CodePro fanout and budgets</text>
+    <text x="566" y="395" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Shared IR and UCL memory</text>
+    <text x="566" y="414" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">carry sourced claims</text>
+    </g>
+    <g class="node" data-x="812" data-width="236" data-y="325" data-height="110">
+    <rect x="812" y="325" width="236" height="110" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="824" y="337" width="3" height="16" rx="1.5" fill="#89aaff"/>
+    <text x="835" y="352" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">AgentPool</text>
+    <text x="826" y="376" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Admitted workers return</text>
+    <text x="826" y="395" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">scoped proposals, evidence,</text>
+    <text x="826" y="414" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">and provider receipts</text>
+    </g>
+    <path d="M268 366H289" fill="none" stroke="#89aaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <path d="M528 366H549" fill="none" stroke="#89aaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <path d="M788 353H809" fill="none" stroke="#89aaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <path d="M812 388H791" fill="none" stroke="#89aaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <g class="node" data-x="32" data-width="496" data-y="453" data-height="82">
+    <rect x="32" y="453" width="496" height="82" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="465" width="3" height="16" rx="1.5" fill="#89aaff"/>
+    <text x="55" y="480" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Drive &amp; execution custody</text>
+    <text x="46" y="504" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Source pins, checkpoints, spend, and Protocol C records</text>
+    </g>
+    <g class="node" data-x="552" data-width="496" data-y="453" data-height="82">
+    <rect x="552" y="453" width="496" height="82" rx="12" fill="#111f34" stroke="#89aaff" stroke-opacity=".7" stroke-dasharray="5 5"/>
+    <rect x="564" y="465" width="3" height="16" rx="1.5" fill="#89aaff"/>
+    <text x="575" y="480" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">System 1 / Protocol 1</text>
+    <text x="566" y="504" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Opt-in tool-call gate: rules, operator review or JEV</text>
+    </g>
+    <path d="M410 453V437" fill="none" stroke="#89aaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <text x="32" y="579" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.4" fill="#beaaff">NANO, ATLAS &amp; QUANTUM COMPUTE</text>
+    <text x="1048" y="579" text-anchor="end" font-size="14" font-weight="400" letter-spacing="0" fill="#a8bad0">Classical selection stays primary</text>
+    <g class="node" data-x="32" data-width="326" data-y="596" data-height="93">
+    <rect x="32" y="596" width="326" height="93" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="608" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="55" y="623" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Nano language &amp; runtime</text>
+    <text x="46" y="647" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Word parser, lexer, types, validated IR</text>
+    <text x="46" y="666" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Deterministic rules and local host gate</text>
+    </g>
+    <g class="node" data-x="377" data-width="326" data-y="596" data-height="93">
+    <rect x="377" y="596" width="326" height="93" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="389" y="608" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="400" y="623" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">ATLAS</text>
+    <text x="391" y="647" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Verified memory, source pins and receipts</text>
+    <text x="391" y="666" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">AQRC compiler and replay contracts</text>
+    </g>
+    <g class="node" data-x="722" data-width="326" data-y="596" data-height="93">
+    <rect x="722" y="596" width="326" height="93" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="734" y="608" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="745" y="623" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Quantum Comm Ops</text>
+    <text x="736" y="647" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Sealed worker briefings from evidence</text>
+    <text x="736" y="666" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Delivery tested on IBM; bus in shadow</text>
+    </g>
+    <text x="32" y="716" text-anchor="start" font-size="14" font-weight="700" letter-spacing="1.05" fill="#beaaff">SEARCH &amp; RECONSTRUCTION ENGINES</text>
+    <g class="node" data-x="32" data-width="326" data-y="728" data-height="82">
+    <rect x="32" y="728" width="326" height="82" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="740" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="55" y="755" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Adaptive energy tokenizer</text>
+    <text x="46" y="779" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Nano scores and narrows choices</text>
+    </g>
+    <g class="node" data-x="377" data-width="326" data-y="728" data-height="82">
+    <rect x="377" y="728" width="326" height="82" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="389" y="740" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="400" y="755" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Classical brute-force engine</text>
+    <text x="391" y="779" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Tries or exhaustively checks candidates</text>
+    </g>
+    <g class="node" data-x="722" data-width="326" data-y="728" data-height="82">
+    <rect x="722" y="728" width="326" height="82" rx="12" fill="#111f34" stroke="#beaaff" stroke-opacity=".7" stroke-dasharray="5 5"/>
+    <rect x="734" y="740" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="745" y="755" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">AQRC reconstruction</text>
+    <text x="736" y="779" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Rebuilds checked paths for replay</text>
+    </g>
+    <path d="M358 760H374" fill="none" stroke="#beaaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-violet)"/>
+    <path d="M540 689V702H885V725" fill="none" stroke="#beaaff" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#arrow-violet)"/>
+    <g class="node" data-x="32" data-width="326" data-y="829" data-height="91">
+    <rect x="32" y="829" width="326" height="91" rx="12" fill="#111f34" stroke="#beaaff" stroke-opacity=".7" stroke-dasharray="5 5"/>
+    <rect x="44" y="841" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="55" y="856" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Quantum Oracle</text>
+    <text x="46" y="880" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Optional bounded candidate sampler</text>
+    <text x="46" y="899" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Candidates still need native checks</text>
+    </g>
+    <g class="node" data-x="377" data-width="326" data-y="829" data-height="91">
+    <rect x="377" y="829" width="326" height="91" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="389" y="841" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="400" y="856" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">AQRC / joint5 compilation</text>
+    <text x="391" y="880" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Bounded QUBO → circuit for sampling</text>
+    <text x="391" y="899" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">ATLAS binds the execution plan</text>
+    </g>
+    <g class="node" data-x="722" data-width="326" data-y="829" data-height="91">
+    <rect x="722" y="829" width="326" height="91" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="734" y="841" width="3" height="16" rx="1.5" fill="#beaaff"/>
+    <text x="745" y="856" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Qiskit → IBM Runtime</text>
+    <text x="736" y="880" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Aer / FakeFez simulation or real IBM QPU</text>
+    <text x="736" y="899" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Authorized hardware jobs return receipts</text>
+    </g>
+    <path d="M358 868H374" fill="none" stroke="#beaaff" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#arrow-violet)"/>
+    <path d="M703 868H719" fill="none" stroke="#beaaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-violet)"/>
+    <path d="M1048 637H1062V856H1051" fill="none" stroke="#beaaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-violet)"/>
+    <text x="32" y="964" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.4" fill="#69e3c0">BLU3 DEFENSE &amp; RECEIVER CONTROL</text>
+    <text x="1048" y="964" text-anchor="end" font-size="14" font-weight="400" letter-spacing="0" fill="#a8bad0">Local canary and P-BOX demonstrations</text>
+    <g class="node" data-x="32" data-width="236" data-y="978" data-height="105">
+    <rect x="32" y="978" width="236" height="105" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="990" width="3" height="16" rx="1.5" fill="#69e3c0"/>
+    <text x="55" y="1005" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Scrambler &amp; AntiFlock</text>
+    <text x="46" y="1029" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Approved route rotation,</text>
+    <text x="46" y="1048" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">signed route observations,</text>
+    <text x="46" y="1067" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">independent service probes</text>
+    </g>
+    <g class="node" data-x="292" data-width="236" data-y="978" data-height="105">
+    <rect x="292" y="978" width="236" height="105" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="304" y="990" width="3" height="16" rx="1.5" fill="#69e3c0"/>
+    <text x="315" y="1005" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Nano watchdog</text>
+    <text x="306" y="1029" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Evaluates current evidence</text>
+    <text x="306" y="1048" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">and holds on mismatch</text>
+    <text x="306" y="1067" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">or missing evidence</text>
+    </g>
+    <g class="node" data-x="552" data-width="236" data-y="978" data-height="105">
+    <rect x="552" y="978" width="236" height="105" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="564" y="990" width="3" height="16" rx="1.5" fill="#69e3c0"/>
+    <text x="575" y="1005" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">ATLAS QOTC</text>
+    <text x="566" y="1029" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">CPU planner orders checks</text>
+    <text x="566" y="1048" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">AgentPool gathers route,</text>
+    <text x="566" y="1067" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">endpoint and identity evidence</text>
+    </g>
+    <g class="node" data-x="812" data-width="236" data-y="978" data-height="105">
+    <rect x="812" y="978" width="236" height="105" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="824" y="990" width="3" height="16" rx="1.5" fill="#69e3c0"/>
+    <text x="835" y="1005" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Receiver policy gate</text>
+    <text x="826" y="1029" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Verifies evidence and grant</text>
+    <text x="826" y="1048" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">CircuitPool replay, review</text>
+    <text x="826" y="1067" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">or owner alert</text>
+    </g>
+    <path d="M268 1024H289" fill="none" stroke="#69e3c0" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+    <path d="M528 1024H549" fill="none" stroke="#69e3c0" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+    <path d="M788 1024H809" fill="none" stroke="#69e3c0" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+    <text x="32" y="1128" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.4" fill="#ffc680">VERIFICATION, REUSE &amp; PUBLICATION</text>
+    <text x="1048" y="1128" text-anchor="end" font-size="14" font-weight="400" letter-spacing="0" fill="#a8bad0">Evidence travels with provenance and local admission</text>
+    <g class="node" data-x="32" data-width="236" data-y="1143" data-height="108">
+    <rect x="32" y="1143" width="236" height="108" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="1155" width="3" height="16" rx="1.5" fill="#ffc680"/>
+    <text x="55" y="1170" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Native verification</text>
+    <text x="46" y="1194" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Repro, ASan, regressions,</text>
+    <text x="46" y="1213" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Predator CI and qualified</text>
+    <text x="46" y="1232" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">self-hosted checks</text>
+    </g>
+    <g class="node" data-x="292" data-width="236" data-y="1143" data-height="108">
+    <rect x="292" y="1143" width="236" height="108" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="304" y="1155" width="3" height="16" rx="1.5" fill="#ffc680"/>
+    <text x="315" y="1170" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">ATLAS evidence bank</text>
+    <text x="306" y="1194" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Pinned verdicts and receipts</text>
+    <text x="306" y="1213" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Observatory: coverage,</text>
+    <text x="306" y="1232" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">replay and learning status</text>
+    </g>
+    <g class="node" data-x="552" data-width="236" data-y="1143" data-height="108">
+    <rect x="552" y="1143" width="236" height="108" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="564" y="1155" width="3" height="16" rx="1.5" fill="#ffc680"/>
+    <text x="575" y="1170" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">CircuitPool / Replay</text>
+    <text x="566" y="1194" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Match conditions, revalidate,</text>
+    <text x="566" y="1213" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">admit under receiver policy,</text>
+    <text x="566" y="1232" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Opt-in ModelPool routing</text>
+    </g>
+    <g class="node" data-x="812" data-width="236" data-y="1143" data-height="108">
+    <rect x="812" y="1143" width="236" height="108" rx="12" fill="#111f34" stroke="#ffc680" stroke-opacity=".7" stroke-dasharray="5 5"/>
+    <rect x="824" y="1155" width="3" height="16" rx="1.5" fill="#ffc680"/>
+    <text x="835" y="1170" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">GenPool</text>
+    <text x="826" y="1194" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Plans evidence intake,</text>
+    <text x="826" y="1213" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">evaluations and promotion</text>
+    <text x="826" y="1232" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Opt-in and plan-only</text>
+    </g>
+    <path d="M268 1191H289" fill="none" stroke="#ffc680" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+    <path d="M528 1191H549" fill="none" stroke="#ffc680" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+    <path d="M410 1251V1268H900V1254" fill="none" stroke="#ffc680" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#arrow-amber)"/>
+    <g class="node" data-x="32" data-width="326" data-y="1292" data-height="103">
+    <rect x="32" y="1292" width="326" height="103" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="44" y="1304" width="3" height="16" rx="1.5" fill="#ffc680"/>
+    <text x="55" y="1319" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Predator Ship</text>
+    <text x="46" y="1343" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Prepares a bound PR draft and</text>
+    <text x="46" y="1362" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">hands publication to Aether Agent</text>
+    </g>
+    <g class="node" data-x="377" data-width="326" data-y="1292" data-height="103">
+    <rect x="377" y="1292" width="326" height="103" rx="12" fill="#111f34" stroke="#304660"/>
+    <rect x="389" y="1304" width="3" height="16" rx="1.5" fill="#ffc680"/>
+    <text x="400" y="1319" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Aether Agent / Agent Ship</text>
+    <text x="391" y="1343" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">CLI reviews branch, commit and PR</text>
+    <text x="391" y="1362" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Operator approval precedes publication</text>
+    </g>
+    <g class="node" data-x="722" data-width="326" data-y="1292" data-height="103">
+    <rect x="722" y="1292" width="326" height="103" rx="12" fill="#111f34" stroke="#ffc680" stroke-opacity=".7" stroke-dasharray="5 5"/>
+    <rect x="734" y="1304" width="3" height="16" rx="1.5" fill="#ffc680"/>
+    <text x="745" y="1319" text-anchor="start" font-size="19" font-weight="700" letter-spacing="0" fill="#f3f7ff">Aether model training</text>
+    <text x="736" y="1343" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Model 1 adapter experiments</text>
+    <text x="736" y="1362" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#bbcade">Separate evaluation and promotion</text>
+    </g>
+    <path d="M358 1340H374" fill="none" stroke="#ffc680" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+    <path d="M975 1251V1289" fill="none" stroke="#ffc680" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#arrow-amber)"/>
+    <path d="M32 1420H1048" stroke="#344863"/>
+    <text x="32" y="1451" text-anchor="start" font-size="18" font-weight="700" letter-spacing="0" fill="#e0eafa">Owner policy authorizes actions. Native checks determine verdicts. Receipts record what actually ran.</text>
+    <path d="M32 220H18V494H29" fill="none" stroke="#89aaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <path d="M348 689V725" fill="none" stroke="#beaaff" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow-violet)"/>
+  </g>
+</svg>
