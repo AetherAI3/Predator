@@ -25,7 +25,7 @@ Predator helps teams scope software-security questions, test candidate findings 
 | :--- | :--- |
 | **Current work** | Gen3 research, scoped demonstrations, and selected open-source studies. |
 | **Evidence rule** | Candidate rankings and model suggestions guide investigation; only supported results are banked. |
-| **Gen4** | Proposed research direction: cost-aware compute, verified replay, receiver-controlled admission, and gated learning. It is not a current product capability. |
+| **Gen4 research** | [Atlas Delivery](#atlas-delivery) qualified one synthetic repair offline. Cost-aware compute, broader repair distribution, and gated learning are research directions. |
 | **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
 
 ### Predator subsystem map
@@ -47,18 +47,17 @@ The map covers the operator interfaces, research loop, quantum backends, and BLU
 
 ### How a mission becomes reusable evidence
 
-The solid path summarizes the current research loop. The dashed path is a proposed Gen4 direction; it does not imply that broad repair distribution is live today.
+The solid paths show the research loop and one qualified offline Atlas repair. The dashed path shows the direction for broader receiver rollout.
 
 ```mermaid
-flowchart LR
-    S["Set authorized scope<br/>and acceptance checks"] --> C["Generate candidate<br/>finding or repair"]
-    C --> V["Run native checks<br/>and independent verification"]
-    V -->|Supported| E["Bank evidence<br/>and issue receipt"]
-    V -->|Unknown or refuted| H["Halt, refute,<br/>or request review"]
-    E -. "Proposed Gen4 path" .-> R["Package replay candidate<br/>with preconditions"]
-    R -.-> O["Receiver verifies and<br/>decides local admission"]
-    classDef future stroke-dasharray:5 5;
-    class R,O future;
+flowchart TD
+    S["Set authorized scope"] --> C["Propose finding or repair"]
+    C --> V["Verify the result"]
+    V -->|Supported| E["Bank evidence"]
+    V -->|Unknown or refuted| H["Halt or request review"]
+    E -->|One qualified repair| A["Deliver offline with Atlas"]
+    A --> R["Verify signed closeout"]
+    E -.-> B["Broader receiver rollout"]
 ```
 
 ### Start here
@@ -69,6 +68,7 @@ flowchart LR
 - [Gen4 self-improvement research](#self-improvement-loop)
 - [Nano language and its search mechanics](#nano-language-and-its-search-mechanics)
 - [Defensive swarm and watchdog](#defensive-swarm-and-watchdog)
+- [Atlas Delivery](#atlas-delivery)
 - [AgentPool, CircuitPool, and Protocol 1](#agentpool-circuitpool-and-protocol-1)
 - [GenPool wake/sleep learning plans](#genpool)
 - [Ways to work with Aether](#ways-to-work-with-aether)
@@ -600,6 +600,28 @@ RC is in controlled private preview: the production viewer and relay have been e
 
 </details>
 
+## Atlas Delivery
+
+**A reviewed fix you can apply, undo, and prove offline.**
+
+Atlas packages a reviewed repair for the receiving operator. The operator can inspect exactly what will change, approve that plan, and hand a separate reviewer signed proof of the outcome.
+
+We qualified one synthetic audit-logging repair on an owned, disconnected P-BOX Linux guest. Atlas installed from read-only media. The operator approved the exact plan. Atlas enabled audit logging and verified that the report stayed the same. The change survived a guest reboot. Rollback restored the original settings. After a signed revocation, Atlas refused a fresh attempt to apply the repair.
+
+![Atlas Delivery on a disconnected Linux guest. The operator approves the audit-logging change, applies it once, reboots, rolls it back, and hands signed receipts to a reviewer.](docs/media/predator-atlas-delivery.gif)
+
+The reviewer verified apply and rollback under two separate challenges and recovered both signed receipts after the transfer copies were removed.
+
+| Measured in this qualification | Result |
+| :--- | :--- |
+| Signed repair package | 978 bytes |
+| Offline installation | 4.88 seconds with dependencies staged |
+| First apply | 115 milliseconds |
+| Approved apply attempts / commits | 2 / 1 |
+| Model inference calls / QPU calls | 0 / 0 |
+
+[Read the qualification evidence and run conditions](docs/research/atlas-delivery-qualification.md)
+
 <a id="generations-in-plain-english"></a>
 
 ## Generations in plain English
@@ -611,11 +633,11 @@ RC is in controlled private preview: the production viewer and relay have been e
 | **Gen1** | Chat and copilot help: one model, one answer. |
 | **Gen2** | Agent loops: models that use tools, run multi-step tasks and check their own work. Most public agent work is here. |
 | **Gen3** | **Where Aether works now.** The system around the models, built to turn failures into verified, reusable capability. AI and quantum workflows run together across the Aether stack (Aether Agent, Aether Cloud, Nano, ATLAS, UCL, CodePro, AQRC, Predator) with a shared verified evidence bank, signed receipts, swarm coordination of hundreds of small agents, and Predator lanes for bounty, open-source (OSS), mission and training work. Predator is the public showcase. |
-| **Gen4** | Conditional. It starts when a trigger below fires; no date is predicted. Predator's route toward it is the [self-improvement loop](#self-improvement-loop); not shown yet. |
+| **Gen4** | Aether has [qualified one Atlas repair offline](#atlas-delivery). The [self-improvement loop](#self-improvement-loop) tracks the broader Gen4 research and promotion gates. |
 
-### Gen4 direction (proposed, not a current capability)
+### Gen4 research and qualification
 
-The research direction is to route each task to the least costly qualified compute, turn independently verified repairs into preconditioned replay candidates, and connect relevant results to customer-owned CI and observability. Any learning or scheduler change would pass isolated, held-out promotion gates. Receivers retain local admission, rollout, and rollback authority. The full RSI and replay loop has not been demonstrated.
+[Atlas Delivery](#atlas-delivery) demonstrated receiver-controlled approval, offline apply, rollback, and signed closeout on an owned synthetic repair. The broader research direction connects verified repairs to customer-owned CI and observability, and routes tasks to qualified compute. Learning and scheduler changes have separate held-out promotion gates.
 
 **What Gen3 is, concretely.** Aether does not train models from scratch; it builds systems around models:
 
@@ -1213,6 +1235,7 @@ Help build the CLI, repair chains, verification tools, or classical/quantum comp
 | Start with | Then explore |
 | :--- | :--- |
 | **[P-BOX feature showcase](#p-box)** | VM lifecycle, operator control, recorded guest session |
+| **[Atlas Delivery qualification](docs/research/atlas-delivery-qualification.md)** | Offline install, isolated reboot, rollback, revocation, and verifiable signed receipts |
 | **[HTB training evidence](docs/htb/README.md)** | Courses, tracks, machines, certificates, replay index |
 | **[Crucible](#crucible-adaptive-quantum-threat-modeling)** | The loop as a lockpick, with [MITRE chains](#mitre-attck-chain-library) and the [CVE catalog](#cve-research-catalog) |
 | **[CodePro and System-2](#codepro-and-system-2)** | How the fanout runs, and the private CLI around it |
