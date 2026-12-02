@@ -10,7 +10,17 @@ Predator is Aether AI’s cybersecurity platform for authorized security testing
 
 <a id="what-has-been-validated"></a><a id="platform-capabilities"></a><a id="start-here"></a>
 
-[Subsystem map](#predator-subsystem-map) · [R4D casework](#gen3-private-security) · [Nano](#nano-language-and-its-search-mechanics) · [BLU4 defense](#defensive-swarm-and-watchdog) · [ATL4S delivery](#atlas-delivery) · [Architecture and research](#gen3-research-and-architecture) · [Evidence index](#read-the-evidence)
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Platform overview](#predator-subsystem-map) — subsystem map and evidence workflow
+- [Security workflows](#security-workflows) — [R4D and Gen3 casework](#gen3-private-security), [Nano](#nano-language-and-its-search-mechanics), [BLU4](#defensive-swarm-and-watchdog), [ATL4S](#atlas-delivery)
+- [Engineering and operator tools](#engineering-and-operator-tools) — P-BOX, HTB, the CLI, Crucible, the chain and CVE libraries, CodePro, and the pools
+- [Research and results](#research-and-results) — [Gen3 history](#gen3-research-and-architecture), generations, Model 1, quantum experiments, and software repair studies
+- [Evidence and glossary](#evidence-and-glossary) — [evidence index](#read-the-evidence) and terminology
+- [Access and participation](#access-and-participation) — engagements, community, and developer access
+
+</details>
 
 ## Predator subsystem map
 
@@ -44,15 +54,17 @@ flowchart TD
     E -.-> B["Broader receiver rollout"]
 ```
 
+## Security workflows
+
 <a id="live-predator-red-team"></a><a id="r4d--authorized-offensive-security"></a><a id="r4d--authorized-security-testing-in-p-box-and-htb"></a>
 
-## R4D · Authorized offensive security
+### R4D · Authorized offensive security
 
 R4D is Predator’s Gen4 red-team capability. Its research history includes five October 2026 case files covering the Vercel AI SDK, Gemini CLI, GitLab, and the Anthropic SDK. Each record identifies the environment tested and the disclosure status at the time.
 
 <a id="gen3-private-security"></a><a id="vercel-ai-sdk-redacted-local-p-box-replay"></a>
 
-### Gen3 Private Security · Vercel AI SDK
+#### Gen3 Private Security · Vercel AI SDK
 
 Predator tested the Vercel AI SDK in an isolated Linux guest using synthetic values. The replay shows the recorded session with private commands and finding details redacted.
 
@@ -72,7 +84,7 @@ Predator tested the Vercel AI SDK in an isolated Linux guest using synthetic val
 <details>
 <summary><strong>Gemini CLI, GitLab, and Anthropic SDK case files</strong></summary>
 
-### Gemini CLI: private Crucible sprint
+#### Gemini CLI: private Crucible sprint
 
 On **October 9, 2026** Predator's manual research workflow ran a deep Gemini CLI Crucible sprint across the **C1 → Q173 checkpoint span**. Three reports were filed privately with Google Cloud VRP that day; they remain under triage with no severity or reward assigned.
 
@@ -81,7 +93,7 @@ On **October 9, 2026** Predator's manual research workflow ran a deep Gemini CLI
   <sub>Public taxonomy only: Defense Evasion → Execution → Credential Access → Exfiltration. No reproduction details or credential material.</sub>
 </p>
 
-#### Sanitized research energy
+##### Sanitized research energy
 
 <p align="center">
   <img src="docs/assets/gemini-cli-crucible-energy-public.svg" width="960" alt="Two sanitized views of one caller-calibrated research model: generic additive terms and a conditional model comparison. The values are not measured vulnerability severity.">
@@ -89,7 +101,7 @@ On **October 9, 2026** Predator's manual research workflow ran a deep Gemini CLI
 
 Two views of **one caller-calibrated model checkpoint**, private attack-condition labels removed. Its weights are research bookkeeping: they do not verify a finding, measure exploit probability, establish quantum advantage, or set a Google bounty tier. Validation evidence stays in the private reports while triage is pending.
 
-### GitLab Duo: private Crucible research
+#### GitLab Duo: private Crucible research
 
 An owner-controlled GitLab Duo sprint began **October 9, 2026**; the graphic is a **C1 → Q48 snapshot from October 10**; later manual checkpoints remain private. Labels mark research checkpoints, not executed quantum interventions or a paid CFC run. The local result maps at the [MITRE ATT&CK](https://attack.mitre.org/tactics/) tactic level to **Execution → Credential Access → Exfiltration**: a research map of an owned test, not a claim about an attack on another user.
 
@@ -100,11 +112,11 @@ An owner-controlled GitLab Duo sprint began **October 9, 2026**; the graphic is 
   <sub>October 10 snapshot · owner-controlled validation · tactic names only · no reproduction steps, secrets, or third-party data</sub>
 </p>
 
-### GitLab for VS Code: private report filed
+#### GitLab for VS Code: private report filed
 
 An owner-controlled research record was banked and a private report filed. Technical details and evidence stay private while disclosure is coordinated.
 
-### Anthropic SDK: private Crucible research
+#### Anthropic SDK: private Crucible research
 
 On **October 10, 2026** Predator banked **AX001–AX003**: three conditional outcomes of one shared trust boundary in owner-controlled local fixtures, with public [MITRE ATT&CK](https://attack.mitre.org/tactics/) lenses **Collection**, **Credential Access** and **Execution**. Parallel research paths, not one attack sequence or three confirmed vulnerabilities. The evidence does not establish a deployed lower-trust writer route, Claude-selected tool action, real credential exposure, or deployed code execution. **No vulnerability report filed; no severity or bounty assigned.** Reproduction details private.
 
@@ -119,7 +131,7 @@ On **October 10, 2026** Predator banked **AX001–AX003**: three conditional out
 
 <a id="nano-language-and-its-search-mechanics"></a>
 
-## Nano · Language, runtime, and verification
+### Nano · Language, runtime, and verification
 
 Nano compiles `.nano` programs into checked instructions and runs them with inputs from the host. The host decides which operations may run. Each run leaves a record that a separate verifier can check.
 
@@ -139,7 +151,7 @@ flowchart LR
 
 This diagram describes an execution boundary, not a claim that every component is shipped as a public product. Optional quantum search can supply candidates, but it does not decide truth or grant execution authority.
 
-### How Nano represents a stalled case
+#### How Nano represents a stalled case
 
 <p align="center">
   <a href="docs/assets/engine-nano-tokenizer.svg"><img src="docs/assets/engine-nano-tokenizer.svg" width="960" alt="Nano encodes a saved halt as bounded tool-call choices, assigns hand-written energy estimates without seeing the answer, and updates the next choice from blind feedback. A verifier-confirmed hit stops the search. The scripted reader improved search efficiency; Model 1's PL1 test showed no lift over random hints."></a>
@@ -153,11 +165,11 @@ This diagram describes an execution boundary, not a claim that every component i
 <a id="defensive-swarm-and-watchdog"></a>
 <a id="blu4--autonomous-defense-and-incident-response"></a>
 
-## BLU4 · Autonomous defense and incident response
+### BLU4 · Autonomous defense and incident response
 
 The application can still respond while traffic takes an unapproved route. The route-change test below shows when the watchdog paused the protected operation and what evidence allowed it to resume.
 
-### Live Scrambler rotation in P-BOX
+#### Live Scrambler rotation in P-BOX
 
 In an owned P-BOX guest, Scrambler completed three live NGINX cutovers between two canary backends. Each cutover began with a signed intent. AntiFlock signed the kernel route it observed, and a separate HTTPS probe checked the application through the selected backend. Predator made the protection decision locally.
 
@@ -172,7 +184,7 @@ In an owned P-BOX guest, Scrambler completed three live NGINX cutovers between t
 
 CircuitPool rechecked a separately signed historical review after reopening and marked it stale at expiry. The GIF includes seven native status captures from the disposable Debian guest. Atlas read the live receiver report over loopback, and Chrome rendered the recorded states in a replay test.
 
-### BLU3 watchdog terminal demo
+#### BLU3 watchdog terminal demo
 
 The left terminal sends a signed AntiFlock test event that reports a route change. The right terminal shows the enrolled BLU3 receiver handling it on the same Windows machine.
 
@@ -184,7 +196,7 @@ The receiver reopened its inbox and processed the same signed event again. The i
 
 This recording uses synthetic evidence sent over Windows loopback. The watchdog, QOTC planner, worker dispatch, policy checks, and inbox writes ran live in the local development build.
 
-### Proposed response architecture
+#### Proposed response architecture
 
 **Proposed architecture.** The swarm fans out evidence work across scoped workers. A local watchdog can pause or observe and fail closed; the receiving owner's policy gate controls any response.
 
@@ -214,7 +226,7 @@ The watchdog and response flow are design direction. [SAFETY.md](SAFETY.md) dist
 <a id="atlas-delivery"></a>
 <a id="atl4s--offline-validation-and-delivery"></a>
 
-## ATL4S · Offline validation and delivery
+### ATL4S · Offline validation and delivery
 
 **ATL4S is the Gen4 delivery capability.** The original Atlas Delivery run tested operator approval, offline installation, rollback, and signed receipts.
 
@@ -234,65 +246,16 @@ The reviewer verified apply and rollback under two separate challenges and recov
 
 [Read the qualification evidence and run conditions](docs/research/atlas-delivery-qualification.md)
 
-## Gen3 research and architecture
-
-[Crucible](#the-cli-crucible-and-the-research-loop) · [Model 1 and replay](#self-improvement-loop) · [Quantum experiments](#gen3-quantum-comm-ops) · [Software repair studies](#banked-scientific-results) · [Glossary](#glossary)
-
-<p align="center">
-  <img src="docs/assets/readme-hero.svg" width="100%" alt="Predator by Aether AI — Map the chain. Fix the risk. Prove the result.">
-</p>
-
-<p align="center">
-  <a href="#attack-chain-coverage"><img src="docs/assets/badge-attack-chains.svg" height="32" alt="424 source-bank Gen3 chains"></a>
-  <a href="#live-predator-red-team"><img src="docs/assets/badge-scoped-work.svg" height="32" alt="Scope before testing"></a>
-  <a href="#the-cli-crucible-and-the-research-loop"><img src="docs/assets/badge-gen3-research.svg" height="32" alt="Gen3 research is active"></a>
-</p>
-
-### Status at a glance (November 2026)
-
-| Area | Status |
-| :--- | :--- |
-| **Gen3 work at the time** | Gen3 research, scoped demonstrations, and selected open-source studies. |
-| **Evidence rule** | Candidate rankings and model suggestions guide investigation; only supported results are banked. |
-| **Gen4 research** | [Atlas Delivery](#atlas-delivery) qualified one synthetic repair offline. Cost-aware compute, broader repair distribution, and gated learning are research directions. |
-| **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
-
-### How to read our numbers
-
-| Label | Meaning |
-| :--- | :--- |
-| **MET** / **NOT MET** / **NOT RUN** | Every gate was preregistered before the run; the verdict is reported either way, misses included. |
-| **measured on IBM hardware** | A run on a real IBM quantum device, with IBM's billed time and signed receipt. |
-| **measured on a simulator** | A classical simulation of a quantum circuit (FakeFez models one IBM device). No hardware time. |
-| **measured on fixtures, no quantum-computer time** | A run on fixture tasks: tasks with a known answer, scored by a deterministic checker. |
-| **modelled** | Arithmetic from measured per-unit costs; not a run. |
-| **built, not yet run** | Code exists and passed offline tests; nothing paid has executed. |
-| **scripted agents** | Stand-ins that follow a fixed script; not reasoning models. |
-
-<details>
-<summary><strong>Gen3 research timeline and status · November 2026</strong></summary>
-
-### Where Predator is today (November 2026)
-
-| Period | Recorded milestone |
-| --- | --- |
-| March–October | Gen2 research developed into scoped Gen3 repository and lab missions. The October bounty reports closed as informational. |
-| Late October–November | One IBM job carried 400 sealed briefings in five billed seconds. All arrived intact across three message sets. The figures measure batched communication. |
-| November | Model 1 reached 91% accuracy on 400 held-out synthetic cases. Later tests exposed false positives and weak performance on cases where the model got stuck. |
-| November 9–17 | Recorded and scripted comparisons tested how search order affected coverage. The Gen3 replay covered one mission. |
-
-[Model 1 results and controls](#self-improvement-loop) · [Communication experiments](#gen3-quantum-comm-ops) · [Search-order study](docs/research/search-order.md)
-
-</details>
+## Engineering and operator tools
 
 <a id="p-box-htb-training"></a>
 
-## P-BOX and HTB training
+### P-BOX and HTB training
 
 <a id="p-box"></a>
 <a id="disposable-pwnbox-for-autonomous-missions"></a>
 
-### [P-BOX] Predator's disposable Linux VM
+#### [P-BOX] Predator's disposable Linux VM
 
 **Give Predator a goal, confirm the VM, and watch it work.** P-BOX is a disposable Linux pwnbox for authorized CTF and HTB missions, spawned when a hosted Pwnbox is unavailable.
 
@@ -319,7 +282,7 @@ The GIF is from **Predator's GLM-5.3 Ghostlink mission in P-BOX**: 670 recorded 
 
 <a id="hack-the-box-modules-and-demos"></a>
 
-### Hack The Box: training and evidence
+#### Hack The Box: training and evidence
 
 **HTB is the test and training ground for Predator's agent and VM workflows.** Two examples: autonomous VM command work, and saved lab research with completion records and execution roles.
 
@@ -365,7 +328,7 @@ The [earlier Pwnbox console preview](docs/media/predator-pwnbox-ttl-preview.gif)
 <details>
 <summary><strong>The private CLI around it</strong></summary>
 
-### The private CLI around it
+#### The private CLI around it
 
 The private **Predator CLI** brings research, tools and persistent evidence into one conversation: choose an available Aether model, keep each run attached to its sources and approved scope, continue from saved work. Restart checks verify the task, worktree and memory-pool identity.
 
@@ -390,7 +353,7 @@ RC is in controlled private preview: the production viewer and relay have been e
 <a id="the-cli-crucible-and-the-research-loop"></a>
 <a id="crucible-adaptive-modeling-and-quantum-depth"></a>
 
-## Crucible: adaptive quantum threat modeling
+### Crucible: adaptive quantum threat modeling
 
 **Think of a lockpick. Hold tension, test one pin at a time, keep every pin that sets.** Crucible starts from a pinned source revision, a defined question and fixed acceptance checks; nothing already verified can slip while the next candidate is tested.
 
@@ -404,7 +367,7 @@ The four pins show a **research design**, not four measured workers or native ch
 <details>
 <summary><strong>The lock, part by part</strong></summary>
 
-### The lock, part by part
+#### The lock, part by part
 
 | In the lock | In Crucible | What it does |
 | :--- | :--- | :--- |
@@ -420,7 +383,7 @@ The four pins show a **research design**, not four measured workers or native ch
 <details>
 <summary><strong>What happens in one cycle</strong></summary>
 
-### What happens in one cycle
+#### What happens in one cycle
 
 | Step | What happens |
 | :--- | :--- |
@@ -439,7 +402,7 @@ The four pins show a **research design**, not four measured workers or native ch
 <details>
 <summary><strong>Quantum depth: how cycles chain together</strong></summary>
 
-### Quantum depth
+#### Quantum depth
 
 Each cycle leaves a checkpoint; each checkpoint seeds the next intervention. A failed check can reveal a missing constraint or a repair obligation that shapes the next pin.
 
@@ -475,7 +438,7 @@ Gen3 seeks attributable quantum advantage over credible AI-only and classical al
 
 <a id="mitre-attck-chain-library"></a>
 
-### Where the pins come from: the ATT&CK chain library
+#### Where the pins come from: the ATT&CK chain library
 
 The V17 library catalogs **426 research chains across 18 routing categories**. The V16 figures below retain their original snapshot of 424 chains. Historical recordings likewise use the component names in effect for each run.
 
@@ -499,7 +462,7 @@ The V17 library catalogs **426 research chains across 18 routing categories**. T
 
 **Research mode** follows chain and CVE references to develop cited hypotheses, counterexamples and proposed extensions; it is the c-stage of a pin. Source review and checks on the software must establish observed behavior before a modeled path becomes a finding.
 
-#### AX · Anthropic SDK
+##### AX · Anthropic SDK
 
 AX001, AX002 and AX003 mark conditional local research paths with **Collection**, **Credential Access** and **Execution** tactic lenses. They share one trust boundary and are shown separately in the [Anthropic research card](docs/assets/anthropic-sdk-crucible-private.svg). The map does not claim a sequential exploit, a deployed integration or a vendor-confirmed finding.
 
@@ -507,7 +470,7 @@ AX001, AX002 and AX003 mark conditional local research paths with **Collection**
 
 <a id="cve-research-catalog"></a>
 
-### CVE catalog and database
+#### CVE catalog and database
 
 **The vulnerability records the chains anchor to.** Predator keeps a catalog of CVE records, affected products, advisories, problem types and scoring data; CVE IDs tie those records to chain anchors so an investigation can follow the evidence.
 
@@ -521,7 +484,7 @@ AX001, AX002 and AX003 mark conditional local research paths with **Collection**
 
 **Drive** uses the approved mission's pinned evidence for investigation and validation. Coverage and freshness depend on completed imports and pinned snapshots.
 
-## How Predator chooses the next move
+### How Predator chooses the next move
 
 **Ordinary computer search stays in charge; quantum experiments must earn a role with evidence.** The [tests described here](docs/research/search-scaling.md) have not shown a quantum advantage.
 
@@ -567,7 +530,7 @@ Pins: the first seventeen reports at private commit [`a66d8f22…`](https://gith
 <a id="the-operator-workspace"></a>
 <a id="predator-features"></a>
 
-## CodePro and System-2: how the fanout runs
+### CodePro and System-2: how the fanout runs
 
 **Many workers, one evidence trail.** CodePro gives several workers the right context at once and reads their answers back as one record.
 
@@ -589,7 +552,7 @@ Pins: the first seventeen reports at private commit [`a66d8f22…`](https://gith
 
 </details>
 
-## AgentPool, CircuitPool, and Protocol 1
+### AgentPool, CircuitPool, and Protocol 1
 
 **Design view:** these are separate jobs in one evidence path—parallel investigation, reusable procedures, and an optional decision signal.
 
@@ -616,7 +579,7 @@ The native software check and its receipt remain the evidence gate. The public r
 
 <a id="genpool"></a>
 
-### GenPool: the wake/sleep learning controller
+#### GenPool: the wake/sleep learning controller
 
 **v0 · opt-in · plan-only.** GenPool sits beside AgentPool and CircuitPool. It takes pinned mission and corpus candidates from operators or agents and prepares the next learning cycle for Model 1. Its objective is to turn verified experience into better models and reusable capability, while planning efficient parallel trials on declared compute.
 
@@ -651,9 +614,62 @@ The next integrations are reviewed separately:
 
 **Execution remains blocked.** GenPool v0 refuses every runner and `--execute`, even with an authorized spend record. Actual training needs explicit owner spend approval plus separately reviewed executor wiring. The proposed approximately $5 GPU probe and any subsequent capped run each need approval; producing a plan grants none. v0 does not train, call paid generators, rent compute, submit IBM jobs, or release a checkpoint.
 
+## Research and results
+
+### Gen3 research and architecture
+
+[Crucible](#the-cli-crucible-and-the-research-loop) · [Model 1 and replay](#self-improvement-loop) · [Quantum experiments](#gen3-quantum-comm-ops) · [Software repair studies](#banked-scientific-results) · [Glossary](#glossary)
+
+<p align="center">
+  <img src="docs/assets/readme-hero.svg" width="100%" alt="Predator by Aether AI — Map the chain. Fix the risk. Prove the result.">
+</p>
+
+<p align="center">
+  <a href="#attack-chain-coverage"><img src="docs/assets/badge-attack-chains.svg" height="32" alt="424 source-bank Gen3 chains"></a>
+  <a href="#live-predator-red-team"><img src="docs/assets/badge-scoped-work.svg" height="32" alt="Scope before testing"></a>
+  <a href="#the-cli-crucible-and-the-research-loop"><img src="docs/assets/badge-gen3-research.svg" height="32" alt="Gen3 research is active"></a>
+</p>
+
+#### Status at a glance (November 2026)
+
+| Area | Status |
+| :--- | :--- |
+| **Gen3 work at the time** | Gen3 research, scoped demonstrations, and selected open-source studies. |
+| **Evidence rule** | Candidate rankings and model suggestions guide investigation; only supported results are banked. |
+| **Gen4 research** | [Atlas Delivery](#atlas-delivery) qualified one synthetic repair offline. Cost-aware compute, broader repair distribution, and gated learning are research directions. |
+| **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
+
+#### How to read our numbers
+
+| Label | Meaning |
+| :--- | :--- |
+| **MET** / **NOT MET** / **NOT RUN** | Every gate was preregistered before the run; the verdict is reported either way, misses included. |
+| **measured on IBM hardware** | A run on a real IBM quantum device, with IBM's billed time and signed receipt. |
+| **measured on a simulator** | A classical simulation of a quantum circuit (FakeFez models one IBM device). No hardware time. |
+| **measured on fixtures, no quantum-computer time** | A run on fixture tasks: tasks with a known answer, scored by a deterministic checker. |
+| **modelled** | Arithmetic from measured per-unit costs; not a run. |
+| **built, not yet run** | Code exists and passed offline tests; nothing paid has executed. |
+| **scripted agents** | Stand-ins that follow a fixed script; not reasoning models. |
+
+<details>
+<summary><strong>Gen3 research timeline and status · November 2026</strong></summary>
+
+#### Where Predator is today (November 2026)
+
+| Period | Recorded milestone |
+| --- | --- |
+| March–October | Gen2 research developed into scoped Gen3 repository and lab missions. The October bounty reports closed as informational. |
+| Late October–November | One IBM job carried 400 sealed briefings in five billed seconds. All arrived intact across three message sets. The figures measure batched communication. |
+| November | Model 1 reached 91% accuracy on 400 held-out synthetic cases. Later tests exposed false positives and weak performance on cases where the model got stuck. |
+| November 9–17 | Recorded and scripted comparisons tested how search order affected coverage. The Gen3 replay covered one mission. |
+
+[Model 1 results and controls](#self-improvement-loop) · [Communication experiments](#gen3-quantum-comm-ops) · [Search-order study](docs/research/search-order.md)
+
+</details>
+
 <a id="generations-in-plain-english"></a>
 
-## Generations in plain English
+### Generations in plain English
 
 **Aether's own labels for how its work has evolved**, not an industry standard, and not a ranking of anyone else's work.
 
@@ -664,7 +680,7 @@ The next integrations are reviewed separately:
 | **Gen3** | **Where Aether works now.** The system around the models, built to turn failures into verified, reusable capability. AI and quantum workflows run together across the Aether stack (Aether Agent, Aether Cloud, Nano, ATLAS, UCL, CodePro, AQRC, Predator) with a shared verified evidence bank, signed receipts, swarm coordination of hundreds of small agents, and Predator lanes for bounty, open-source (OSS), mission and training work. Predator is the public showcase. |
 | **Gen4** | Aether has [qualified one Atlas repair offline](#atlas-delivery). The [self-improvement loop](#self-improvement-loop) tracks the broader Gen4 research and promotion gates. |
 
-### Gen4 research and qualification
+#### Gen4 research and qualification
 
 [Atlas Delivery](#atlas-delivery) demonstrated receiver-controlled approval, offline apply, rollback, and signed closeout on an owned synthetic repair. The broader research direction connects verified repairs to customer-owned CI and observability, and routes tasks to qualified compute. Learning and scheduler changes have separate held-out promotion gates.
 
@@ -703,7 +719,7 @@ Another lab may reach Gen4 first; that is why the map is drawn now. Model labs n
 
 <a id="model-1-and-self-improvement-research"></a>
 
-## Gen3 → Gen4: the self-improvement loop
+### Gen3 → Gen4: the self-improvement loop
 
 The research loop starts where Model 1 gets stuck. It aims to verify a useful next step, save it, replay it, and train a later model on the result. The experiments below measure individual steps on synthetic code with planted answers. Researchers preregistered the runs and approved the compute budget. Sustained improvement across model generations remains unproven.
 
@@ -711,7 +727,7 @@ The research loop starts where Model 1 gets stuck. It aims to verify a useful ne
   <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-rsi-loop.svg" width="960" alt="Design figure with what each step has measured: the self-improvement loop. Model 1 works the pin; when it is stuck the exact point is saved. If evidence is missing, door 1, search: an adaptive energy tokenizer (Nano) makes a small search and a classical engine tries candidates, with a quantum oracle optional. If the evidence is on screen, door 2, absorb: train the decision (run D1). Both lead to an independent verifier, then the Atlas bank, then replay at about zero model inference and training into the next Model 1. Status: Model 1, halts, the search door and the verifier measured; the absorb door preregistered; the bank design; replay partly measured; fewer rescues next generation not measured."></a>
 </p>
 
-### What each part does
+#### What each part does
 
 | What it does | Picture it as | Our name | Where it stands |
 | :--- | :--- | :--- | :--- |
@@ -727,7 +743,7 @@ The research loop starts where Model 1 gets stuck. It aims to verify a useful ne
 
 <a id="three-engines"></a>
 
-### The three engines, in plain words
+#### The three engines, in plain words
 
 **1. Nano’s adaptive energy tokenizer** represents a stalled case as a small set of scored choices. [See the tokenizer figure and measured results](#how-nano-represents-a-stalled-case).
 
@@ -753,7 +769,7 @@ The research loop starts where Model 1 gets stuck. It aims to verify a useful ne
 - *Where it stands.* Toy networks only (parity, addition, a small 3-SAT puzzle), on a classical simulator, with many negative results. By its own record, nothing in AQRC itself has run on quantum hardware. It has never compiled a step of Model 1's. In the loop its job is design: turn a step Model 1 proved into a part the system can replay.
 
 
-### Two doors when Model 1 fails
+#### Two doors when Model 1 fails
 
 | Model 1 failed because… | Door | What happens |
 | :--- | :--- | :--- |
@@ -762,7 +778,7 @@ The research loop starts where Model 1 gets stuck. It aims to verify a useful ne
 
 The first test of the loop (PL1, below) found that 102 of Model 1's 164 stuck points were the second kind; on the 50 of them tested, every hint verified 0 or 1. So the next run trains the decision (D1); the search door is not shown to help yet, and D1 adds no Nano arm.
 
-### Replay at ~0 inference: solve once, run again without the model
+#### Replay at ~0 inference: solve once, run again without the model
 
 <p align="center">
   <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-replay.svg" width="960" alt="Design figure with first measurements: replay at about zero model inference. First time: Model 1 reasons, search and tools find the way, the verifier proves it, AQRC compiles a replayable step, Atlas stores it. Next time: a new pin arrives, it matches a stored step, the step is replayed, the result comes back, with model inference near zero. Measured on fixtures: a hand-written replay skill answered 8,400 of 8,400 pins on its home ground with no model but asserted false things on 5 of 11 unfamiliar code shapes; templates compiled from 400 verified traces of the hand-written walker answered 0 percent of unseen pins; replaying a proven path paid only when it handed over the decision, 27 of 32 findings against 13 to 14."></a>
@@ -776,7 +792,7 @@ The first test of the loop (PL1, below) found that 102 of Model 1's 164 stuck po
 
 <a id="replay-path"></a>
 
-#### Model 1's replay path, measured
+##### Model 1's replay path, measured
 
 Model 1 already has a replay path. The first steps of the teacher's proven path for a pin are replayed into that pin straight from the record, so the model writes nothing for them; then Model 1 takes over. The depth ladder (T3 stage A, November 15) started the same trained model at five points along the teacher's proven path, on 60 synthetic pins.
 
@@ -789,7 +805,7 @@ Model 1 already has a replay path. The first steps of the teacher's proven path 
 - **Exact.** Every start played back on a laptop to the same records and report, byte for byte.
 - **Not shown yet.** The replayed path is the teacher's, not Model 1's own, and replay did not cut false alarms (20 to 22 of 28 at every start). Hand-written replay steps answered 8,400 of 8,400 pins at home but asserted false things on 5 of 11 new code shapes; a check on what the tools showed stops that, except for hidden calls. Templates compiled from 400 walker traces answered 0 % of unseen pins. Nothing yet turns Model 1's own runs into replayable steps.
 
-### Three ways the system learns
+#### Three ways the system learns
 
 | Level | What learns | Where it stands |
 | :--- | :--- | :--- |
@@ -797,7 +813,7 @@ Model 1 already has a replay path. The first steps of the teacher's proven path 
 | **Procedural** | the bank of replayable steps | *partly measured*: hand-written steps replay at home; a teacher's path replays exactly into the same pin as a head start, with nothing stored; templates from the walker's traces answered 0 %; not yet tried on the model's own runs |
 | **Discovery** | the search backend finds what neither knows | *measured once*: no better than a random hint on Model 1's own stuck points |
 
-### What would count as self-improvement
+#### What would count as self-improvement
 
 The shape we are looking for across trained generations. **Not data**: no generation has been trained on its own rescues yet.
 
@@ -810,7 +826,7 @@ The shape we are looking for across trained generations. **Not data**: no genera
 
 A bigger bank alone is not the signal. All four have to move together.
 
-### What we have measured so far
+#### What we have measured so far
 
 <p align="center">
   <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-pl1.svg" width="960" alt="First test of the loop, PL1, measured on fixtures with no quantum-computer time: on 50 of Model 1's stuck points where evidence was missing, verified counts were placebo 9, Nano lockpick 15, random hint 17, 19, 15, 11 and 15 across five seeds, teacher's hint 18; noise floor 8. On 50 stuck points with the evidence on screen, every hint verified 0 or 1 and made 38 to 41 false alarms. Verdict: only the teacher's seat advances Model 1, not above guessing on both kinds of pin."></a>
@@ -941,7 +957,7 @@ Pins: sealed preregistration [`f121e626…`](https://github.com/AetherAI3/AETHER
 
 </details>
 
-## Gen3 Quantum Comm Ops
+### Gen3 Quantum Comm Ops
 
 **It sends each agent's briefing through a quantum computer and checks that it arrived intact.** A shared evidence bank holds verified findings; a compiler turns them into a short briefing per agent; each agent checks a tamper seal before using it; adaptive Custom Fanout Controls (CFC) decide which leads get more attention. The route is **Nano → ATLAS → an IBM backend**: first **FakeFez** (*measured on a simulator* of an IBM device), since October 31 the real **ibm_fez** and **ibm_kingston** on IBM's free open plan (*measured on IBM hardware*). A briefing selects or reconstructs a record; whether a model reasons well from it is a separate step, measured on fixtures.
 
@@ -951,7 +967,7 @@ Pins: sealed preregistration [`f121e626…`](https://github.com/AetherAI3/AETHER
 
 <a id="status-november-8-2026"></a>
 
-### Status, November 8, 2026
+#### Status, November 8, 2026
 
 One table for where comm ops stands; each row carries its [legend](#how-to-read-our-numbers) label. Detail sections are folded below; the [guide](docs/research/quantum-comm-ops.md#november-5-8-2026) and [JSON](docs/research/quantum-comm-ops.json) (block `status_2026_11_08`) carry the pins.
 
@@ -966,7 +982,7 @@ One table for where comm ops stands; each row carries its [legend](#how-to-read-
 
 No quantum advantage is claimed or demonstrated anywhere on this page. The hardware saving is IBM's billing for batched circuits that carry known bit patterns.
 
-### Measured on IBM hardware: 400 agents, 400 messages, one IBM job, five seconds
+#### Measured on IBM hardware: 400 agents, 400 messages, one IBM job, five seconds
 
 **400 scripted worker agents each need a short briefing. Comm ops writes all 400, sends each through an IBM quantum computer, and checks every agent got exactly the briefing meant for it.** Each briefing is a **96-bit message** cut into three tiny circuits (1,200 circuits a mission); the device runs each a few times (**shots**) and a majority vote gives the bits; a 32-bit **check code** acts as a tamper seal and a failed check triggers a re-send; IBM returns a **signed receipt**. "400/400 first try" means every seal matched with no re-send. The agents are **scripted** stand-ins; whether a model can use the briefing is tested separately.
 
@@ -1004,7 +1020,7 @@ The simulator milestone it builds on, **three fresh 400-agent runs at three shot
 <details>
 <summary><strong>Measured on fixtures, no quantum-computer time: what the agents measured (November 1)</strong></summary>
 
-### Measured on fixtures, no quantum-computer time: what the agents measured
+#### Measured on fixtures, no quantum-computer time: what the agents measured
 
 On November 1 the programme measured the **agents** on either side of the delivery step, on fixture tasks with known answers, following the same [lockpick](#crucible-adaptive-quantum-threat-modeling) Crucible uses.
 
@@ -1036,7 +1052,7 @@ Why it matters: a cheap agent that cannot tell a hard lead is real discards it, 
 <details>
 <summary><strong>First compounding mission (November 3–4, 2026): one 40-agent mission, all four lanes, sealed</strong></summary>
 
-### First compounding mission (November 3–4, 2026)
+#### First compounding mission (November 3–4, 2026)
 
 **One 40-agent, three-cycle mission ran all four lanes and sealed them into one package**: 249 records that verify **PASS** with the mission key and **PASS_UNSEALED** without it (Merkle root `sha256:63468836…`; key held off-repo).
 
@@ -1054,7 +1070,7 @@ Why it matters: a cheap agent that cannot tell a hard lead is real discards it, 
 <details>
 <summary><strong>Experiments L and M (November 3, 2026): the model lane, control packets, sealed package, economics and the model switch</strong></summary>
 
-### Built and reviewed offline: Experiments L and M (November 3, 2026)
+#### Built and reviewed offline: Experiments L and M (November 3, 2026)
 
 Built and reviewed offline on November 3, before anything paid ran (0 new IBM seconds, 0 GPU hours at that review). The model lane and the GPU rental have since run in the [first compounding mission](#first-compounding-mission); the rest stands as reviewed.
 
@@ -1089,11 +1105,11 @@ Built and reviewed offline on November 3, before anything paid ran (0 new IBM se
 
 <a id="joint5-compiler-the-ibm-fez-hardware-result"></a>
 
-## joint5 compiler and the IBM Fez result
+### joint5 compiler and the IBM Fez result
 
 **joint5 is another way to build a quantum circuit: on the IBM Fez pilot it used 28.5% fewer two-qubit gates, though not at every size in simulation; answer quality is measured separately.** AQRC translates the QUBO scorecard into instructions a simulator or device can run; joint5 is an alternative compilation path.
 
-### The IBM Fez hardware pilot
+#### The IBM Fez hardware pilot
 
 One six-variable fixture, its vulnerable and fixed poles, four circuits, 1,024 shots per circuit, one hardware job (3 seconds of billed QPU time):
 
@@ -1110,7 +1126,7 @@ Lower total-variation distance means closer agreement with the ideal output dist
 <details>
 <summary><strong>How the search and compiler scale (measured on a simulator)</strong></summary>
 
-### How the search and compiler scale
+#### How the search and compiler scale
 
 An **October 20, 2026 synthetic sweep** asked two questions: how close do sampled answers get to the best score, and does joint5 save hardware instructions as choices grow? Simulator and compilation tests, separate from the IBM Fez acquisition.
 
@@ -1129,7 +1145,7 @@ The proposed upgrade: **compare both circuit layouts, keep the smaller one, use 
 <a id="what-the-public-research-found"></a>
 <a id="banked-scientific-results"></a>
 
-## Gen3 OSS: banked scientific results
+### Gen3 OSS: banked scientific results
 
 **Two open-source test cases, published with their data and limits.** CharLS and QPACK carry deliberately introduced faults, so the loop can be scored against a known answer. "Banked" means the result and its evidence are kept and checkable.
 
@@ -1151,56 +1167,30 @@ The proposed upgrade: **compare both circuit layouts, keep the smaller one, use 
 
 Both studies used deliberately introduced faults. No newly discovered CVE finding has been published. Discovery, matched comparisons and quantum advantage remain research objectives.
 
-## Ways to work with Aether
+## Evidence and glossary
 
-The Gen3 service cards below show the historical engagement options. For current availability, see [Aether’s transition notice](https://aethersystems.net/).
+<a id="documentation"></a>
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="https://aethersystems.net/strikes/"><img src="docs/assets/card-strikes.svg" width="100%" alt="Predator Strikes: a focused CVE fix, discovery task, or repository repair."></a></td>
-    <td width="50%" valign="top"><a href="https://aethersystems.net/actions/design-partner"><img src="docs/assets/card-ci.svg" width="100%" alt="Predator CI: qualify a scoped profile and check one exact repository commit."></a></td>
-  </tr>
-</table>
+### Read the evidence
 
-| Path | Best fit | Start here |
-| :--- | :--- | :--- |
-| **Predator Strikes** | A known CVE fix, focused discovery, or chain analysis for one agreed repository surface | [Discuss a Strike →](https://aethersystems.net/strikes/) |
-| **Predator CI** | Repeatable checks against a qualified repository profile and exact commit; private preview | [Qualify a profile →](https://aethersystems.net/actions/design-partner) |
-| **Predator Red Team** | An authorized assessment of a live environment, with reviewed findings and remediation | [Scope an assessment →](https://aethersystems.net/defense-stack) |
+| Start with | Then explore |
+| :--- | :--- |
+| **[P-BOX feature showcase](#p-box)** | VM lifecycle, operator control, recorded guest session |
+| **[Atlas Delivery qualification](docs/research/atlas-delivery-qualification.md)** | Offline install, isolated reboot, rollback, revocation, and verifiable signed receipts |
+| **[HTB training evidence](docs/htb/README.md)** | Courses, tracks, machines, certificates, replay index |
+| **[Crucible](#crucible-adaptive-quantum-threat-modeling)** | The loop as a lockpick, with [MITRE chains](#mitre-attck-chain-library) and the [CVE catalog](#cve-research-catalog) |
+| **[CodePro and System-2](#codepro-and-system-2)** | How the fanout runs, and the private CLI around it |
+| **[Quantum Comm Ops](docs/research/quantum-comm-ops.md)** | [Status, November 8](#status-november-8-2026); [the 400-agent mission on IBM hardware](docs/research/quantum-comm-ops.md#ibm-hardware-missions); [the first compounding mission](docs/research/quantum-comm-ops.md#first-compounding-mission); [the November 5–8 rounds and the bus](docs/research/quantum-comm-ops.md#november-5-8-2026); [aggregate data with pins](docs/research/quantum-comm-ops.json) |
+| **[CharLS Q3](docs/research/charls-q3.md)** | [Public data](docs/research/charls-q3.json) and the completed dependent repair |
+| **[QPACK study](docs/research/gen3-qpack-experiment1.md)** | [Episode data](docs/research/gen3-qpack-experiment1.json), comparisons, missing outcomes |
+| **[joint5 IBM Fez pilot](docs/research/ibm-fez-pilot.md)** | [Public data](docs/research/ibm-pilot.json), uncertainty, the energy regression |
+| **[Self-improvement loop](#self-improvement-loop)** | Model-1 Phase A ([guide](docs/research/quantum-comm-ops.md#model-1-phase-a)), lane run R1 ([guide](docs/research/quantum-comm-ops.md#model-1-lane-run-r1)), compiled pathways ([guide](docs/research/quantum-comm-ops.md#model-1-compiled-pathways)), the harder mission, PL1 and D1 ([guide](docs/research/quantum-comm-ops.md#self-improvement-loop)); [JSON](docs/research/quantum-comm-ops.json) blocks `model1_phase_a_2026_11_11`, `model1_lane_run_r1_2026_11_12`, `model1_compiled_c001_2026_11_13`, `model1_trace_runs_2026_11_14_15`, `model1_pl1_2026_11_16`, `model1_rsi_loop_2026_11_17` |
+| **[Search order](docs/research/search-order.md)** | [Public data](docs/research/search-order.json), the seventeen steps, what is still open, and the pins |
+| **[Generations](docs/research/generations.md)** | [Generations in plain English](#generations-in-plain-english), the triggers for Gen4, sources, and the requirements for promoting research into qualified profiles |
+| **[Predator safety model](SAFETY.md)** | Required boundaries and the status of implemented controls |
+| **[Unlimited Context](https://github.com/AetherAI3/Unlimited-Context-LLM)** | [How it works](https://github.com/AetherAI3/Unlimited-Context-LLM#how-it-works) and [safety measures](https://github.com/AetherAI3/Unlimited-Context-LLM/blob/main/SAFETY.md) |
 
-<a id="join-the-early-gen3-and-predator-ci-conversation"></a>
-
-Agree the surface, acceptance checks and handoff before work begins; live assessments also need approved targets, methods, timing, contacts and stop conditions. The service pages list pricing and terms; broader engineering work starts with a [project inquiry](https://aethersystems.net/contact).
-
-> **[Read the safety model →](SAFETY.md)** Human-approved scope and budgets bound each run. Memory, model suggestions and quantum results supply evidence; authority comes from the approved mission. The guide separates required policy from controls proven in code.
-
-## Join the community
-
-Ask about the studies, suggest a public demo, or share feedback in [GitHub Discussions](https://github.com/AetherAI3/Predator/discussions). Use [issues](https://github.com/AetherAI3/Predator/issues/new/choose) for documentation corrections.
-
-[Contributing guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Security reporting](SECURITY.md)
-
-## Developers: join the research program
-
-Help build the CLI, repair chains, verification tools, or classical/quantum comparisons. Tell us what you have built and where you want to contribute; private research access is reviewed separately.
-
-[Apply to join →](https://aethersystems.net/contact?intent=general&product=site_wide&cta=footer_updates_contact)
-
-### Predator R3D and Predator BLU3
-
-<p align="center">
-  <img src="docs/assets/badge-predator-r3d.svg" height="32" alt="Predator R3D — Gen3 authorization gate">
-  <img src="docs/assets/badge-predator-blu3.svg" height="32" alt="Predator BLU3 — Gen3 authorization gate">
-</p>
-
-**Two authorization gates for Gen3 in the private Predator CLI.** Request access to **Predator R3D** or **Predator BLU3** from the CLI; requests are reviewed separately from developer-program applications.
-
-<p align="center">
-  <img src="docs/assets/predator-cli-console-preview.png" width="800" alt="Predator CLI console preview with red Predator branding, a mission label, and context indicators."><br>
-  <sub>Predator CLI console preview · illustrative layout and counters</sub>
-</p>
-
-## Glossary
+### Glossary
 
 | Term | Plain English |
 | :--- | :--- |
@@ -1232,25 +1222,55 @@ Help build the CLI, repair chains, verification tools, or classical/quantum comp
 | **quantum oracle** | An optional instrument: a bounded search encoded for a quantum computer, read back as ordinary numbers; design, not used in the loop. |
 | **self-improvement loop** | Failure → search → verify → remember → replay → train → a stronger model; design, not shown. |
 
-<a id="documentation"></a>
+## Access and participation
 
-## Read the evidence
+### Ways to work with Aether
 
-| Start with | Then explore |
-| :--- | :--- |
-| **[P-BOX feature showcase](#p-box)** | VM lifecycle, operator control, recorded guest session |
-| **[Atlas Delivery qualification](docs/research/atlas-delivery-qualification.md)** | Offline install, isolated reboot, rollback, revocation, and verifiable signed receipts |
-| **[HTB training evidence](docs/htb/README.md)** | Courses, tracks, machines, certificates, replay index |
-| **[Crucible](#crucible-adaptive-quantum-threat-modeling)** | The loop as a lockpick, with [MITRE chains](#mitre-attck-chain-library) and the [CVE catalog](#cve-research-catalog) |
-| **[CodePro and System-2](#codepro-and-system-2)** | How the fanout runs, and the private CLI around it |
-| **[Quantum Comm Ops](docs/research/quantum-comm-ops.md)** | [Status, November 8](#status-november-8-2026); [the 400-agent mission on IBM hardware](docs/research/quantum-comm-ops.md#ibm-hardware-missions); [the first compounding mission](docs/research/quantum-comm-ops.md#first-compounding-mission); [the November 5–8 rounds and the bus](docs/research/quantum-comm-ops.md#november-5-8-2026); [aggregate data with pins](docs/research/quantum-comm-ops.json) |
-| **[CharLS Q3](docs/research/charls-q3.md)** | [Public data](docs/research/charls-q3.json) and the completed dependent repair |
-| **[QPACK study](docs/research/gen3-qpack-experiment1.md)** | [Episode data](docs/research/gen3-qpack-experiment1.json), comparisons, missing outcomes |
-| **[joint5 IBM Fez pilot](docs/research/ibm-fez-pilot.md)** | [Public data](docs/research/ibm-pilot.json), uncertainty, the energy regression |
-| **[Self-improvement loop](#self-improvement-loop)** | Model-1 Phase A ([guide](docs/research/quantum-comm-ops.md#model-1-phase-a)), lane run R1 ([guide](docs/research/quantum-comm-ops.md#model-1-lane-run-r1)), compiled pathways ([guide](docs/research/quantum-comm-ops.md#model-1-compiled-pathways)), the harder mission, PL1 and D1 ([guide](docs/research/quantum-comm-ops.md#self-improvement-loop)); [JSON](docs/research/quantum-comm-ops.json) blocks `model1_phase_a_2026_11_11`, `model1_lane_run_r1_2026_11_12`, `model1_compiled_c001_2026_11_13`, `model1_trace_runs_2026_11_14_15`, `model1_pl1_2026_11_16`, `model1_rsi_loop_2026_11_17` |
-| **[Search order](docs/research/search-order.md)** | [Public data](docs/research/search-order.json), the seventeen steps, what is still open, and the pins |
-| **[Generations](docs/research/generations.md)** | [Generations in plain English](#generations-in-plain-english), the triggers for Gen4, sources, and the requirements for promoting research into qualified profiles |
-| **[Predator safety model](SAFETY.md)** | Required boundaries and the status of implemented controls |
-| **[Unlimited Context](https://github.com/AetherAI3/Unlimited-Context-LLM)** | [How it works](https://github.com/AetherAI3/Unlimited-Context-LLM#how-it-works) and [safety measures](https://github.com/AetherAI3/Unlimited-Context-LLM/blob/main/SAFETY.md) |
+The Gen3 service cards below show the historical engagement options. For current availability, see [Aether’s transition notice](https://aethersystems.net/).
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="https://aethersystems.net/strikes/"><img src="docs/assets/card-strikes.svg" width="100%" alt="Predator Strikes: a focused CVE fix, discovery task, or repository repair."></a></td>
+    <td width="50%" valign="top"><a href="https://aethersystems.net/actions/design-partner"><img src="docs/assets/card-ci.svg" width="100%" alt="Predator CI: qualify a scoped profile and check one exact repository commit."></a></td>
+  </tr>
+</table>
+
+| Path | Best fit | Start here |
+| :--- | :--- | :--- |
+| **Predator Strikes** | A known CVE fix, focused discovery, or chain analysis for one agreed repository surface | [Discuss a Strike →](https://aethersystems.net/strikes/) |
+| **Predator CI** | Repeatable checks against a qualified repository profile and exact commit; private preview | [Qualify a profile →](https://aethersystems.net/actions/design-partner) |
+| **Predator Red Team** | An authorized assessment of a live environment, with reviewed findings and remediation | [Scope an assessment →](https://aethersystems.net/defense-stack) |
+
+<a id="join-the-early-gen3-and-predator-ci-conversation"></a>
+
+Agree the surface, acceptance checks and handoff before work begins; live assessments also need approved targets, methods, timing, contacts and stop conditions. The service pages list pricing and terms; broader engineering work starts with a [project inquiry](https://aethersystems.net/contact).
+
+> **[Read the safety model →](SAFETY.md)** Human-approved scope and budgets bound each run. Memory, model suggestions and quantum results supply evidence; authority comes from the approved mission. The guide separates required policy from controls proven in code.
+
+### Join the community
+
+Ask about the studies, suggest a public demo, or share feedback in [GitHub Discussions](https://github.com/AetherAI3/Predator/discussions). Use [issues](https://github.com/AetherAI3/Predator/issues/new/choose) for documentation corrections.
+
+[Contributing guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Security reporting](SECURITY.md)
+
+### Developers: join the research program
+
+Help build the CLI, repair chains, verification tools, or classical/quantum comparisons. Tell us what you have built and where you want to contribute; private research access is reviewed separately.
+
+[Apply to join →](https://aethersystems.net/contact?intent=general&product=site_wide&cta=footer_updates_contact)
+
+#### Predator R3D and Predator BLU3
+
+<p align="center">
+  <img src="docs/assets/badge-predator-r3d.svg" height="32" alt="Predator R3D — Gen3 authorization gate">
+  <img src="docs/assets/badge-predator-blu3.svg" height="32" alt="Predator BLU3 — Gen3 authorization gate">
+</p>
+
+**Two authorization gates for Gen3 in the private Predator CLI.** Request access to **Predator R3D** or **Predator BLU3** from the CLI; requests are reviewed separately from developer-program applications.
+
+<p align="center">
+  <img src="docs/assets/predator-cli-console-preview.png" width="800" alt="Predator CLI console preview with red Predator branding, a mission label, and context indicators."><br>
+  <sub>Predator CLI console preview · illustrative layout and counters</sub>
+</p>
 
 <p align="center"><sub>Public overview and selected research notes · Private operator engines<br>© 2026 Aether AI LLC. All rights reserved. IBM is identified as a hardware provider; no affiliation or endorsement is implied. <a href="docs/assets/SOURCES.md">Visual sources</a>.</sub></p>
