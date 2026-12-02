@@ -491,6 +491,11 @@ The reviewer verified apply and rollback under two separate challenges and recov
 
 The private **Predator CLI** brings research, tools and persistent evidence into one conversation: choose an available Aether model, keep each run attached to its sources and approved scope, continue from saved work. Restart checks verify the task, worktree and memory-pool identity.
 
+<p align="center">
+  <img src="docs/assets/predator-cli-console-preview.png" width="800" alt="Predator CLI console preview with red Predator branding, a mission label, and context indicators."><br>
+  <sub>Predator CLI console preview · illustrative layout and counters</sub>
+</p>
+
 | Capability | What it does |
 | :--- | :--- |
 | **Research and Drive** | Cross-reference chains and CVEs, review candidates, run approved investigation and validation stages. |
@@ -506,48 +511,6 @@ Supported Pwnbox/noVNC sessions have recorded attachment, observation, reviewed 
 RC is in controlled private preview: the production viewer and relay have been exercised in an owner validation; the complete sign-in, mission selection and controller hand-back journey remains under validation. Browser and guest sessions need a fresh check after interruption.
 
 </details>
-
-### How Predator chooses the next move
-
-**Ordinary computer search stays in charge; quantum experiments must earn a role with evidence.** The [tests described here](docs/research/search-scaling.md) have not shown a quantum advantage.
-
-Predator picks from a menu of next moves that help, block or conflict with each other. A **QUBO** is the scorecard for those yes/no choices; **energy** is the score, lower is better. The score ranks candidates; only checks against the real software decide. Every run records which solver it used, including any quantum simulation or hardware.
-
-<a id="search-order"></a>
-
-**Search order: by mechanism, not by position (November 9–17).** Seventeen small, preregistered steps on the older Gen2 swarm taught one lesson: organise a search by mechanism (the kind of attack), not by where a candidate sits in a list. Recorded Gen3 outcomes point this way (not blind), the Nano lockpick's scripted result agrees, and the scripted steps measure what searching by mechanism is worth.
-
-<p align="center">
-  <a href="docs/research/search-order.md"><img src="docs/assets/search-order.svg" width="960" alt="Search by mechanism, not by position. Panel 1, recorded Gen3 outcomes, not blind: 125 recorded checks over 17 anonymised mechanisms; the mechanism alone predicts 111 of 125; one mechanism hit 17 of 18, another 0 of 45; the best 3 mechanisms hold 65 percent of the hits on 34 percent of the checks. Panel 2, scripted test targets, development round: targets reached of 200: every technique once, then focus, 200; no sweep 142; narrowing by position at 1, 2 and 3 levels 124, 111 and 107. On 200 fresh targets: 200 of 200 against 136 with no sweep, 5.4 times the hits. Panel 3, scripted: mechanisms found per target peak at 90 percent exploring (0.646) and fall to 0.371 with all digging; on fresh targets 0.660 against 0.600 for all exploring and 0.392 for all digging; worst loss 0.012 as the share of working variants moved. One IBM hardware run on ibm_marrakesh, where the hardware only carried the probes: narrowing found 1.7 to 3.4 times random order's good candidates per billed second, 27.0 billed seconds. A replay of recorded Gen3 missions (P18): 12 of 12 mechanisms against 11 for Gen3's current next-test rule on one mission; the win rests on one mechanism. Gen2 work: scripted targets, no real target, nothing replayed or trained into Model 1."></a>
-</p>
-
-- **What decides success.** In one Gen3 mission's recorded outcomes, the mechanism alone predicts 111 of 125 checks, and the best 3 of 17 mechanisms hold 65 % of the hits (*recorded data, not blind*).
-- **Try every technique once, then focus.** On 200 scripted test targets the swarm reached all 200, against 68 % with no sweep, with 5.4 times the hits, at the old 15 % explore rate. Narrowing by position in the list reached fewer targets than no sweep (*measured on fixtures*).
-- **Explore 90 %, dig 10 %.** That mix found the most distinct mechanisms per target; digging more finds more hits, but mostly repeats. It held when the test's key assumption changed (*measured on fixtures*).
-- **Once on IBM hardware.** On ibm_marrakesh, narrowing found 1.7 to 3.4 times as many good candidates per billed second as random order, using 27.0 of the experiment's 120 allowed seconds (*measured on IBM hardware*, one run, no repeat). The hardware only carried the probes, with no quantum computation in the search, and the smaller size passed by one billed second per job.
-- **Where it stands.** These are now the swarm's defaults, on a draft, not main; settings switch them back (the list order and the sweep together). It is Gen2 work: no real target, nothing replayed or trained into Model 1.
-- **Then in Gen3, as a replay (P18).** Replayed on recorded Gen3 missions at no cost, the rule reached all 12 mechanisms that hit on the one mission large enough to count, against 11 for Gen3's current next-test rule. The win rests on one mechanism that missed first and hit later, which the current rule drops after one miss. It passed its preregistered ship rule but is not wired into Gen3 yet: Gen3's step works in cycles, so that form must be built and replayed first.
-
-<details>
-<summary><strong>The eighteen steps in short, what is still open, and the pins</strong></summary>
-
-| Steps | What was tried | What happened |
-| :--- | :--- | :--- |
-| P1, P12 | The swarm's original sweep order (the owner's earlier method, kept private) | It did not home in on the good areas. Inside the swarm loop it moved on only when time ran out, and in 9 of 200 sessions it sent 3 of 5 agents past the end of the list |
-| P2–P5 | A new order, narrowing, on test fields where good items sit together | 4.5 to 20 times as many good items as random order |
-| P6, P9 | Narrowing as a hint inside a solver (P6), or as the solver (P9) | No net gain as a hint; as a solver it solved 4 to 5 times as many tasks as the unaligned order, but only 0.48 and 0.24 of them against a 0.50 line (NOT MET twice) |
-| P7 | Narrowing once on IBM hardware | 1.7 to 3.4 times the good candidates per billed second; 27.0 billed seconds, the only spend; the hardware only carried the probes |
-| P13, P14 | The swarm's real list, and recorded Gen3 outcomes | Success follows the mechanism; the list spreads each mechanism's variants evenly, so position carries little |
-| P15–P17 | Every technique once (P15), then 90 % explore (P16, P17) | All 200 test targets and 5.4 times the hits at the old explore rate; 90/10 then found the most mechanisms and held when the key assumption changed |
-| P18 | The rule against Gen3's current next-test rule, replayed on recorded missions | 12 of 12 mechanisms against 11 on the one counted mission; the win rests on one mechanism; not wired into Gen3 yet |
-
-**Still open.** A smaller swarm defect wastes 2.7 % of turns at the old explore rate (about 0.3 % at 90 %) when a focus zone is tiny. The live hardware repeat (P8) was never run. The Gen3 probe-mission driver (P11) has nothing calling it yet, and neither does the P18 rule until its cycle form is built and replayed. **Kept private for the loop:** a held-out set of 17 recorded mechanisms, to score a future Model 1 choice of which mechanism to test next, and 879 narrowing steps logged on the scripted test fields, which could become replayable steps in Atlas.
-
-Pins: the first seventeen reports at private commit [`a66d8f22…`](https://github.com/AetherAI3/AETHER-PREDATOR-M/tree/a66d8f223892bdd17f3debb46083486c863828b0/bench/qcomms/r_gen2_field) and the P18 result at [`1c3d9b21…`](https://github.com/AetherAI3/AETHER-PREDATOR-M/blob/1c3d9b2150265d64bdd8fb3e76c6fdc463850e32/bench/qcomms/r_gen2_field/REPORT_P18.md), on draft [PR #489](https://github.com/AetherAI3/AETHER-PREDATOR-M/pull/489) (into a feature branch, not main). [Guide](docs/research/search-order.md) · [data](docs/research/search-order.json).
-
-</details>
-
-[See the joint5 charts and measured limits →](#joint5-compiler-the-ibm-fez-hardware-result)
 
 <a id="codepro-and-system-2"></a>
 <a id="the-operator-workspace"></a>
@@ -639,28 +602,10 @@ The next integrations are reviewed separately:
 
 ## Research and results
 
-### Gen3 research and architecture
+[Software repair studies](#banked-scientific-results) · [Model 1](#model-1-experiments) · [Search order](#how-predator-chooses-the-next-move) · [Quantum communications](#gen3-quantum-comm-ops) · [Compiler benchmarks](#joint5-compiler-the-ibm-fez-hardware-result) · [Project history](#gen3-research-and-architecture)
 
-[Crucible](#the-cli-crucible-and-the-research-loop) · [Model 1 and replay](#self-improvement-loop) · [Quantum experiments](#gen3-quantum-comm-ops) · [Software repair studies](#banked-scientific-results) · [Glossary](#glossary)
-
-<p align="center">
-  <img src="docs/assets/readme-hero.svg" width="100%" alt="Predator by Aether AI — Map the chain. Fix the risk. Prove the result.">
-</p>
-
-<p align="center">
-  <a href="#attack-chain-coverage"><img src="docs/assets/badge-attack-chains.svg" height="32" alt="424 source-bank Gen3 chains"></a>
-  <a href="#live-predator-red-team"><img src="docs/assets/badge-scoped-work.svg" height="32" alt="Scope before testing"></a>
-  <a href="#the-cli-crucible-and-the-research-loop"><img src="docs/assets/badge-gen3-research.svg" height="32" alt="Gen3 research is active"></a>
-</p>
-
-#### Status at a glance (November 2026)
-
-| Area | Status |
-| :--- | :--- |
-| **Gen3 work at the time** | Gen3 research, scoped demonstrations, and selected open-source studies. |
-| **Evidence rule** | Candidate rankings and model suggestions guide investigation; only supported results are banked. |
-| **Gen4 research** | [Atlas Delivery](#atlas-delivery) qualified one synthetic repair offline. Cost-aware compute, broader repair distribution, and gated learning are research directions. |
-| **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
+<details>
+<summary>How to read the measurements</summary>
 
 #### How to read our numbers
 
@@ -674,68 +619,35 @@ The next integrations are reviewed separately:
 | **built, not yet run** | Code exists and passed offline tests; nothing paid has executed. |
 | **scripted agents** | Stand-ins that follow a fixed script; not reasoning models. |
 
-<details>
-<summary><strong>Gen3 research timeline and status · November 2026</strong></summary>
-
-#### Where Predator is today (November 2026)
-
-| Period | Recorded milestone |
-| --- | --- |
-| March–October | Gen2 research developed into scoped Gen3 repository and lab missions. The October bounty reports closed as informational. |
-| Late October–November | One IBM job carried 400 sealed briefings in five billed seconds. All arrived intact across three message sets. The figures measure batched communication. |
-| November | Model 1 reached 91% accuracy on 400 held-out synthetic cases. Later tests exposed false positives and weak performance on cases where the model got stuck. |
-| November 9–17 | Recorded and scripted comparisons tested how search order affected coverage. The Gen3 replay covered one mission. |
-
-[Model 1 results and controls](#self-improvement-loop) · [Communication experiments](#gen3-quantum-comm-ops) · [Search-order study](docs/research/search-order.md)
-
 </details>
 
-<a id="generations-in-plain-english"></a>
+<a id="gen3-oss"></a>
+<a id="what-the-public-research-found"></a>
+<a id="banked-scientific-results"></a>
 
-### Generations in plain English
+<a id="gen3-oss-banked-scientific-results"></a>
 
-**Aether's own labels for how its work has evolved**, not an industry standard, and not a ranking of anyone else's work.
+### Software repair studies · CharLS and QPACK
 
-| Generation | What it means |
-| :--- | :--- |
-| **Gen1** | Chat and copilot help: one model, one answer. |
-| **Gen2** | Agent loops: models that use tools, run multi-step tasks and check their own work. Most public agent work is here. |
-| **Gen3** | **Where Aether works now.** The system around the models, built to turn failures into verified, reusable capability. AI and quantum workflows run together across the Aether stack (Aether Agent, Aether Cloud, Nano, ATLAS, UCL, CodePro, AQRC, Predator) with a shared verified evidence bank, signed receipts, swarm coordination of hundreds of small agents, and Predator lanes for bounty, open-source (OSS), mission and training work. Predator is the public showcase. |
-| **Gen4** | Aether has [qualified one Atlas repair offline](#atlas-delivery). The [self-improvement loop](#self-improvement-loop) tracks the broader Gen4 research and promotion gates. |
+**Two open-source test cases, published with their data and limits.** CharLS and QPACK carry deliberately introduced faults, so the loop can be scored against a known answer. "Banked" means the result and its evidence are kept and checkable.
 
-#### Gen4 research and qualification
+<table>
+  <tr>
+    <th width="50%">CharLS Q3 repair</th>
+    <th width="50%">QPACK feedback study</th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/research/charls-q3.md"><img src="docs/assets/readme-start-q3.svg" width="100%" alt="CharLS Q3: 24 of 24 protected tests passed, eight new passes, and no earlier passes lost."></a></td>
+    <td width="50%" valign="top"><a href="docs/research/gen3-qpack-experiment1.md"><img src="docs/assets/card-qpack.svg" width="100%" alt="QPACK: five of eight controlled faults found with feedback, versus two of eight without feedback."></a></td>
+  </tr>
+</table>
 
-[Atlas Delivery](#atlas-delivery) demonstrated receiver-controlled approval, offline apply, rollback, and signed closeout on an owned synthetic repair. The broader research direction connects verified repairs to customer-owned CI and observability, and routes tasks to qualified compute. Learning and scheduler changes have separate held-out promotion gates.
+| Study | Recorded result | What it shows |
+| :--- | :--- | :--- |
+| **[CharLS Q3 repair](docs/research/charls-q3.md)** | **16/24 → 24/24** protected passes; eight gained, all earlier passes kept | The ratchet at work: a dependent repair at depth 3 closed the obligation left by depth 2, on real C++ source, without dropping an earlier pass. |
+| **[QPACK feedback study](docs/research/gen3-qpack-experiment1.md)** | **5/8** controlled faults found with feedback, **2/8** without | A second pass informed by the first pass's native checks found more in this exploratory campaign. The adaptive classical comparison was incomplete, so the quantum selector's own contribution was not isolated. |
 
-**What Gen3 is, concretely.** Aether does not train models from scratch; it builds systems around models:
-
-- **Weight adaptation.** A frontier model proposes an edit to at most 1 % of a small local model's weights; a judge it cannot see scores hidden tasks; only a clean gain is promoted. *Built, not yet run* on the real model.
-- **Model 1.** Two adapters were tested on synthetic code. One transferred to a held-out pattern. The other beat the scripted rule on one mission, with a fixture shortcut still possible. The [training section](#self-improvement-loop) lists controls, false alarms, and replay results.
-- **API model systems** (CodePro, AQRC, Predator). Fanout, compilation and evidence accounting around API models. *Measured on IBM hardware* (joint5 pilot, 400-agent delivery), *measured on a simulator* (CharLS, QPACK, search scaling), *measured on fixtures, no quantum-computer time* (agent lanes).
-- **Local model modifications.** Patch and model-switch plumbing for small open-weight models. Plumbing *measured on fixtures, no quantum-computer time*; the patch itself *built, not yet run*.
-- **Quantum cybersecurity research.** Crucible, the chain library, matched classical-vs-quantum selection on security tasks. *Measured on a simulator* and *on IBM hardware*; no quantum route has beaten the classical one so far.
-
-<details>
-<summary><strong>What ends Gen3, and Gen4 as far as we can see</strong></summary>
-
-**What ends Gen3.** Any one of these, whoever causes it:
-
-- Predator shows a quantum route beating the best classical route on a security task, preregistered, at matched budget, reproduced independently. Not shown so far; nothing here claims quantum advantage.
-- Another team shows the same on a relevant workload.
-- A lab demonstrates models that improve themselves without human-written training runs, and it holds up under review. Predator's own attempt is the [self-improvement loop](#self-improvement-loop); it has not shown this.
-
-Another lab may reach Gen4 first; that is why the map is drawn now. Model labs now publish threat-intelligence reports on AI-assisted operations; sources are in [why now](docs/research/generations.md#why-now).
-
-**Gen4, as far as we can see** (a direction, not a measurement):
-
-- Quantum-safe and post-quantum defense for the evidence bank and receipts, using the NIST post-quantum standards (FIPS 203, 204 and 205, finalized August 2024).
-- Authorized research into when quantum hardware becomes relevant to cryptography: resource estimation and testing post-quantum implementations.
-- The central hypothesis: hybrid AI/quantum workflows may matter before raw quantum hardware does.
-- No date is predicted.
-
-[The long version: generations, triggers and sources →](docs/research/generations.md#plain-english)
-
-</details>
+Both studies used deliberately introduced faults. No newly discovered CVE finding has been published. Discovery, matched comparisons and quantum advantage remain research objectives.
 
 <a id="model-1-experiments"></a>
 
@@ -743,28 +655,23 @@ Another lab may reach Gen4 first; that is why the map is drawn now. Model labs n
 
 The tables and recordings below document the training, replay, and verification results summarized in [Model 1](#model-1-and-self-improvement-research).
 
-#### What each part does
+#### What we have measured so far
 
-| Component | Role and measured status |
-| :--- | :--- |
-| Model 1 | Qwen3.5-9B with a trained adapter found 172 of 178 planted findings in a 400-case mission. |
-| Halt record | Saves the state where the model stalled. One run recorded 164 halts in 240 cases. |
-| [Nano tokenizer](#three-engines) | Scores a small set of choices. Its hints fell within the random baseline in PL1. |
-| Classical brute-force engine | Tested PL1’s choices on CPU. The optional quantum sampler was outside this experiment. |
-| Verifier | Checks claims independently. Indirect calls remain a blind spot. |
-| Atlas bank | Stores approved evidence. Its promotion gate has yet to accept a step from this loop. |
-| AQRC and replay | [Teacher-path replay](#replay-path) was measured on the same case. AQRC has yet to compile a Model 1 step. |
-| D1 training | Preregistered to test decisions the model got wrong. The record contains no run result. |
-| Controller | People and a frontier model write the plans. The owner approves each run. |
+<p align="center">
+  <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-pl1.svg" width="960" alt="First test of the loop, PL1, measured on fixtures with no quantum-computer time: on 50 of Model 1's stuck points where evidence was missing, verified counts were placebo 9, Nano lockpick 15, random hint 17, 19, 15, 11 and 15 across five seeds, teacher's hint 18; noise floor 8. On 50 stuck points with the evidence on screen, every hint verified 0 or 1 and made 38 to 41 false alarms. Verdict: only the teacher's seat advances Model 1, not above guessing on both kinds of pin."></a>
+</p>
 
-#### Two doors when Model 1 fails
+| When | Step of the loop | Result | Verdict |
+| :--- | :--- | :--- | :--- |
+| Nov 11 | Model 1 decides one pin | 0.91 correct on 400 held-out cases, against 0.49 untrained (the always-HIT score) | **TRANSFERS** |
+| Nov 12 | Model 1 runs a whole mission | 1,995 of 1,995 steps valid; 172 of 178 findings at 3 false alarms, against a scripted rule's 156 | **BEATS THE RULE** |
+| Nov 13 | Replay without the model | hand-written step: 8,400 of 8,400 at home, false on 5 of 11 new shapes; templates from 400 walker traces: 0 % | as predicted |
+| Nov 14 | Model 1 on a harder mission (tracing across functions) | 18 of 46 findings verified; below a coin-guessing operator once both kinds of pin count | **USES THE FORM** |
+| Nov 15 | Replay part of a proven path | 13–14 of 32 from any partial start; 27 of 32 only when the decision itself is handed over | **DEPTH PAYS** |
+| Nov 16 | First test of the loop (PL1) | 50 evidence-missing stuck points: teacher's hint 18, Nano lockpick 15, random hint 11–19, placebo 9. 50 evidence-on-screen stuck points: every hint verified 0 or 1 | **ONLY THE TEACHER'S SEAT ADVANCES MODEL 1, NOT ABOVE GUESSING ON BOTH KINDS OF PIN** |
+| next | Train the decision (D1) | 1,216 decisive rows; does Model 1 decide right with the evidence on screen? | **preregistered**, not yet run |
 
-| Model 1 failed because… | Door | What happens |
-| :--- | :--- | :--- |
-| it was missing a piece of evidence | **Search** (discovery) | the tokenizer makes a small search, the engine tries candidates, the verifier checks a hit |
-| it had the evidence on screen and still decided wrong | **Absorb** (training) | train the decision itself |
-
-The first test of the loop (PL1, below) found that 102 of Model 1's 164 stuck points were the second kind; on the 50 of them tested, every hint verified 0 or 1. So the next run trains the decision (D1); the search door is not shown to help yet, and D1 adds no Nano arm.
+The PL1 analysis reproduced byte-for-byte. On cases with the evidence already visible, hints rarely rescued the decision. Each training result used one seed and synthetic code. Training on the model’s own verified recoveries and sustained gains across generations remain unmeasured.
 
 <a id="replay-at-0-inference-solve-once-run-again-without-the-model"></a>
 
@@ -787,6 +694,32 @@ Model 1 already has a replay path. The first steps of the teacher's proven path 
 - **Exact.** Every start played back on a laptop to the same records and report, byte for byte.
 - **Not shown yet.** The replayed path is the teacher's, not Model 1's own, and replay did not cut false alarms (20 to 22 of 28 at every start). Hand-written replay steps answered 8,400 of 8,400 pins at home but asserted false things on 5 of 11 new code shapes; a check on what the tools showed stops that, except for hidden calls. Templates compiled from 400 walker traces answered 0 % of unseen pins. Nothing yet turns Model 1's own runs into replayable steps.
 
+<details>
+<summary>Model 1 components, training design, and criteria for self-improvement</summary>
+
+#### What each part does
+
+| Component | Role and measured status |
+| :--- | :--- |
+| Model 1 | Qwen3.5-9B with a trained adapter found 172 of 178 planted findings in a 400-case mission. |
+| Halt record | Saves the state where the model stalled. One run recorded 164 halts in 240 cases. |
+| [Nano tokenizer](#three-engines) | Scores a small set of choices. Its hints fell within the random baseline in PL1. |
+| Classical brute-force engine | Tested PL1’s choices on CPU. The optional quantum sampler was outside this experiment. |
+| Verifier | Checks claims independently. Indirect calls remain a blind spot. |
+| Atlas bank | Stores approved evidence. Its promotion gate has yet to accept a step from this loop. |
+| AQRC and replay | [Teacher-path replay](#replay-path) was measured on the same case. AQRC has yet to compile a Model 1 step. |
+| D1 training | Preregistered to test decisions the model got wrong. The record contains no run result. |
+| Controller | People and a frontier model write the plans. The owner approves each run. |
+
+#### Two doors when Model 1 fails
+
+| Model 1 failed because… | Door | What happens |
+| :--- | :--- | :--- |
+| it was missing a piece of evidence | **Search** (discovery) | the tokenizer makes a small search, the engine tries candidates, the verifier checks a hit |
+| it had the evidence on screen and still decided wrong | **Absorb** (training) | train the decision itself |
+
+The first test of the loop (PL1) found that 102 of Model 1's 164 stuck points were the second kind; on the 50 of them tested, every hint verified 0 or 1. So the next run trains the decision (D1); the search door is not shown to help yet, and D1 adds no Nano arm.
+
 #### Three ways the system learns
 
 | Level | What learns | Where it stands |
@@ -808,23 +741,7 @@ The shape we are looking for across trained generations. **Not data**: no genera
 
 A bigger bank alone is not the signal. All four have to move together.
 
-#### What we have measured so far
-
-<p align="center">
-  <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-pl1.svg" width="960" alt="First test of the loop, PL1, measured on fixtures with no quantum-computer time: on 50 of Model 1's stuck points where evidence was missing, verified counts were placebo 9, Nano lockpick 15, random hint 17, 19, 15, 11 and 15 across five seeds, teacher's hint 18; noise floor 8. On 50 stuck points with the evidence on screen, every hint verified 0 or 1 and made 38 to 41 false alarms. Verdict: only the teacher's seat advances Model 1, not above guessing on both kinds of pin."></a>
-</p>
-
-| When | Step of the loop | Result | Verdict |
-| :--- | :--- | :--- | :--- |
-| Nov 11 | Model 1 decides one pin | 0.91 correct on 400 held-out cases, against 0.49 untrained (the always-HIT score) | **TRANSFERS** |
-| Nov 12 | Model 1 runs a whole mission | 1,995 of 1,995 steps valid; 172 of 178 findings at 3 false alarms, against a scripted rule's 156 | **BEATS THE RULE** |
-| Nov 13 | Replay without the model | hand-written step: 8,400 of 8,400 at home, false on 5 of 11 new shapes; templates from 400 walker traces: 0 % | as predicted |
-| Nov 14 | Model 1 on a harder mission (tracing across functions) | 18 of 46 findings verified; below a coin-guessing operator once both kinds of pin count | **USES THE FORM** |
-| Nov 15 | Replay part of a proven path | 13–14 of 32 from any partial start; 27 of 32 only when the decision itself is handed over | **DEPTH PAYS** |
-| Nov 16 | First test of the loop (PL1) | 50 evidence-missing stuck points: teacher's hint 18, Nano lockpick 15, random hint 11–19, placebo 9. 50 evidence-on-screen stuck points: every hint verified 0 or 1 | **ONLY THE TEACHER'S SEAT ADVANCES MODEL 1, NOT ABOVE GUESSING ON BOTH KINDS OF PIN** |
-| next | Train the decision (D1) | 1,216 decisive rows; does Model 1 decide right with the evidence on screen? | **preregistered**, not yet run |
-
-The PL1 analysis reproduced byte-for-byte. On cases with the evidence already visible, hints rarely rescued the decision. Each training result used one seed and synthetic code. Training on the model’s own verified recoveries and sustained gains across generations remain unmeasured.
+</details>
 
 <details>
 <summary><strong>The quantum oracle and the ATLAS pieces, honestly</strong></summary>
@@ -932,6 +849,50 @@ D1 was preregistered on 1,216 training rows drawn from decisive steps. It tests 
 Pins: sealed preregistration [`f121e626…`](https://github.com/AetherAI3/AETHER-PREDATOR-M/blob/f121e626b4c8e73cfb9adcb61a8fd31c4d1ab10c/model/pm1/experiments/PM1-FRONTIER-DYNAMICS_NEXT_RUN_PREREG_DRAFT.md) (a pushed branch); owner note 10 [`4886047f…`](https://github.com/AetherAI3/AETHER-PREDATOR-M/blob/4886047fab36a68c978c23573523727f9b4eeae3/model/pm1/experiments/PM1-FRONTIER_OWNER_NOTE_10_D1_EVIDENCE_PRESENT.md). JSON block `model1_rsi_loop_2026_11_17`.
 
 </details>
+
+<a id="how-predator-chooses-the-next-move"></a>
+
+### Search-order experiments
+
+**Ordinary computer search stays in charge; quantum experiments must earn a role with evidence.** The [tests described here](docs/research/search-scaling.md) have not shown a quantum advantage.
+
+Predator picks from a menu of next moves that help, block or conflict with each other. A **QUBO** is the scorecard for those yes/no choices; **energy** is the score, lower is better. The score ranks candidates; only checks against the real software decide. Every run records which solver it used, including any quantum simulation or hardware.
+
+<a id="search-order"></a>
+
+**Search order: by mechanism, not by position (November 9–17).** Seventeen small, preregistered steps on the older Gen2 swarm taught one lesson: organise a search by mechanism (the kind of attack), not by where a candidate sits in a list. Recorded Gen3 outcomes point this way (not blind), the Nano lockpick's scripted result agrees, and the scripted steps measure what searching by mechanism is worth.
+
+<p align="center">
+  <a href="docs/research/search-order.md"><img src="docs/assets/search-order.svg" width="960" alt="Search by mechanism, not by position. Panel 1, recorded Gen3 outcomes, not blind: 125 recorded checks over 17 anonymised mechanisms; the mechanism alone predicts 111 of 125; one mechanism hit 17 of 18, another 0 of 45; the best 3 mechanisms hold 65 percent of the hits on 34 percent of the checks. Panel 2, scripted test targets, development round: targets reached of 200: every technique once, then focus, 200; no sweep 142; narrowing by position at 1, 2 and 3 levels 124, 111 and 107. On 200 fresh targets: 200 of 200 against 136 with no sweep, 5.4 times the hits. Panel 3, scripted: mechanisms found per target peak at 90 percent exploring (0.646) and fall to 0.371 with all digging; on fresh targets 0.660 against 0.600 for all exploring and 0.392 for all digging; worst loss 0.012 as the share of working variants moved. One IBM hardware run on ibm_marrakesh, where the hardware only carried the probes: narrowing found 1.7 to 3.4 times random order's good candidates per billed second, 27.0 billed seconds. A replay of recorded Gen3 missions (P18): 12 of 12 mechanisms against 11 for Gen3's current next-test rule on one mission; the win rests on one mechanism. Gen2 work: scripted targets, no real target, nothing replayed or trained into Model 1."></a>
+</p>
+
+- **What decides success.** In one Gen3 mission's recorded outcomes, the mechanism alone predicts 111 of 125 checks, and the best 3 of 17 mechanisms hold 65 % of the hits (*recorded data, not blind*).
+- **Try every technique once, then focus.** On 200 scripted test targets the swarm reached all 200, against 68 % with no sweep, with 5.4 times the hits, at the old 15 % explore rate. Narrowing by position in the list reached fewer targets than no sweep (*measured on fixtures*).
+- **Explore 90 %, dig 10 %.** That mix found the most distinct mechanisms per target; digging more finds more hits, but mostly repeats. It held when the test's key assumption changed (*measured on fixtures*).
+- **Once on IBM hardware.** On ibm_marrakesh, narrowing found 1.7 to 3.4 times as many good candidates per billed second as random order, using 27.0 of the experiment's 120 allowed seconds (*measured on IBM hardware*, one run, no repeat). The hardware only carried the probes, with no quantum computation in the search, and the smaller size passed by one billed second per job.
+- **Where it stands.** These are now the swarm's defaults, on a draft, not main; settings switch them back (the list order and the sweep together). It is Gen2 work: no real target, nothing replayed or trained into Model 1.
+- **Then in Gen3, as a replay (P18).** Replayed on recorded Gen3 missions at no cost, the rule reached all 12 mechanisms that hit on the one mission large enough to count, against 11 for Gen3's current next-test rule. The win rests on one mechanism that missed first and hit later, which the current rule drops after one miss. It passed its preregistered ship rule but is not wired into Gen3 yet: Gen3's step works in cycles, so that form must be built and replayed first.
+
+<details>
+<summary><strong>The eighteen steps in short, what is still open, and the pins</strong></summary>
+
+| Steps | What was tried | What happened |
+| :--- | :--- | :--- |
+| P1, P12 | The swarm's original sweep order (the owner's earlier method, kept private) | It did not home in on the good areas. Inside the swarm loop it moved on only when time ran out, and in 9 of 200 sessions it sent 3 of 5 agents past the end of the list |
+| P2–P5 | A new order, narrowing, on test fields where good items sit together | 4.5 to 20 times as many good items as random order |
+| P6, P9 | Narrowing as a hint inside a solver (P6), or as the solver (P9) | No net gain as a hint; as a solver it solved 4 to 5 times as many tasks as the unaligned order, but only 0.48 and 0.24 of them against a 0.50 line (NOT MET twice) |
+| P7 | Narrowing once on IBM hardware | 1.7 to 3.4 times the good candidates per billed second; 27.0 billed seconds, the only spend; the hardware only carried the probes |
+| P13, P14 | The swarm's real list, and recorded Gen3 outcomes | Success follows the mechanism; the list spreads each mechanism's variants evenly, so position carries little |
+| P15–P17 | Every technique once (P15), then 90 % explore (P16, P17) | All 200 test targets and 5.4 times the hits at the old explore rate; 90/10 then found the most mechanisms and held when the key assumption changed |
+| P18 | The rule against Gen3's current next-test rule, replayed on recorded missions | 12 of 12 mechanisms against 11 on the one counted mission; the win rests on one mechanism; not wired into Gen3 yet |
+
+**Still open.** A smaller swarm defect wastes 2.7 % of turns at the old explore rate (about 0.3 % at 90 %) when a focus zone is tiny. The live hardware repeat (P8) was never run. The Gen3 probe-mission driver (P11) has nothing calling it yet, and neither does the P18 rule until its cycle form is built and replayed. **Kept private for the loop:** a held-out set of 17 recorded mechanisms, to score a future Model 1 choice of which mechanism to test next, and 879 narrowing steps logged on the scripted test fields, which could become replayable steps in Atlas.
+
+Pins: the first seventeen reports at private commit [`a66d8f22…`](https://github.com/AetherAI3/AETHER-PREDATOR-M/tree/a66d8f223892bdd17f3debb46083486c863828b0/bench/qcomms/r_gen2_field) and the P18 result at [`1c3d9b21…`](https://github.com/AetherAI3/AETHER-PREDATOR-M/blob/1c3d9b2150265d64bdd8fb3e76c6fdc463850e32/bench/qcomms/r_gen2_field/REPORT_P18.md), on draft [PR #489](https://github.com/AetherAI3/AETHER-PREDATOR-M/pull/489) (into a feature branch, not main). [Guide](docs/research/search-order.md) · [data](docs/research/search-order.json).
+
+</details>
+
+[See the joint5 charts and measured limits →](#joint5-compiler-the-ibm-fez-hardware-result)
 
 ### Gen3 Quantum Comm Ops
 
@@ -1117,31 +1078,101 @@ The proposed upgrade: **compare both circuit layouts, keep the smaller one, use 
 
 </details>
 
-<a id="gen3-oss"></a>
-<a id="what-the-public-research-found"></a>
-<a id="banked-scientific-results"></a>
+<a id="gen3-research-and-architecture"></a>
 
-### Gen3 OSS: banked scientific results
+### Project history · Gen3 to Gen4
 
-**Two open-source test cases, published with their data and limits.** CharLS and QPACK carry deliberately introduced faults, so the loop can be scored against a known answer. "Banked" means the result and its evidence are kept and checkable.
+<details>
+<summary>November 2026 overview, timeline, and research milestones</summary>
 
-<table>
-  <tr>
-    <th width="50%">CharLS Q3 repair</th>
-    <th width="50%">QPACK feedback study</th>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/research/charls-q3.md"><img src="docs/assets/readme-start-q3.svg" width="100%" alt="CharLS Q3: 24 of 24 protected tests passed, eight new passes, and no earlier passes lost."></a></td>
-    <td width="50%" valign="top"><a href="docs/research/gen3-qpack-experiment1.md"><img src="docs/assets/card-qpack.svg" width="100%" alt="QPACK: five of eight controlled faults found with feedback, versus two of eight without feedback."></a></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/assets/readme-hero.svg" width="100%" alt="Predator by Aether AI — Map the chain. Fix the risk. Prove the result.">
+</p>
 
-| Study | Recorded result | What it shows |
-| :--- | :--- | :--- |
-| **[CharLS Q3 repair](docs/research/charls-q3.md)** | **16/24 → 24/24** protected passes; eight gained, all earlier passes kept | The ratchet at work: a dependent repair at depth 3 closed the obligation left by depth 2, on real C++ source, without dropping an earlier pass. |
-| **[QPACK feedback study](docs/research/gen3-qpack-experiment1.md)** | **5/8** controlled faults found with feedback, **2/8** without | A second pass informed by the first pass's native checks found more in this exploratory campaign. The adaptive classical comparison was incomplete, so the quantum selector's own contribution was not isolated. |
+<p align="center">
+  <a href="#attack-chain-coverage"><img src="docs/assets/badge-attack-chains.svg" height="32" alt="424 source-bank Gen3 chains"></a>
+  <a href="#live-predator-red-team"><img src="docs/assets/badge-scoped-work.svg" height="32" alt="Scope before testing"></a>
+  <a href="#the-cli-crucible-and-the-research-loop"><img src="docs/assets/badge-gen3-research.svg" height="32" alt="Gen3 research is active"></a>
+</p>
 
-Both studies used deliberately introduced faults. No newly discovered CVE finding has been published. Discovery, matched comparisons and quantum advantage remain research objectives.
+#### Status at a glance (November 2026)
+
+| Area | Status |
+| :--- | :--- |
+| **Gen3 work at the time** | Gen3 research, scoped demonstrations, and selected open-source studies. |
+| **Evidence rule** | Candidate rankings and model suggestions guide investigation; only supported results are banked. |
+| **Gen4 research** | [Atlas Delivery](#atlas-delivery) qualified one synthetic repair offline. Cost-aware compute, broader repair distribution, and gated learning are research directions. |
+| **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
+
+<details>
+<summary><strong>Gen3 research timeline and status · November 2026</strong></summary>
+
+#### Where Predator is today (November 2026)
+
+| Period | Recorded milestone |
+| --- | --- |
+| March–October | Gen2 research developed into scoped Gen3 repository and lab missions. The October bounty reports closed as informational. |
+| Late October–November | One IBM job carried 400 sealed briefings in five billed seconds. All arrived intact across three message sets. The figures measure batched communication. |
+| November | Model 1 reached 91% accuracy on 400 held-out synthetic cases. Later tests exposed false positives and weak performance on cases where the model got stuck. |
+| November 9–17 | Recorded and scripted comparisons tested how search order affected coverage. The Gen3 replay covered one mission. |
+
+[Model 1 results and controls](#self-improvement-loop) · [Communication experiments](#gen3-quantum-comm-ops) · [Search-order study](docs/research/search-order.md)
+
+</details>
+
+</details>
+
+<a id="generations-in-plain-english"></a>
+
+#### Generations in plain English
+
+**Aether's own labels for how its work has evolved**, not an industry standard, and not a ranking of anyone else's work.
+
+| Generation | What it means |
+| :--- | :--- |
+| **Gen1** | Chat and copilot help: one model, one answer. |
+| **Gen2** | Agent loops: models that use tools, run multi-step tasks and check their own work. Most public agent work is here. |
+| **Gen3** | The system around the models, built to turn failures into verified, reusable capability. AI and quantum workflows run together across the Aether stack (Aether Agent, Aether Cloud, Nano, ATLAS, UCL, CodePro, AQRC, Predator) with a shared verified evidence bank, signed receipts, swarm coordination of hundreds of small agents, and Predator lanes for bounty, open-source (OSS), mission and training work. Predator is the public showcase. |
+| **Gen4** | Aether has [qualified one Atlas repair offline](#atlas-delivery). The [self-improvement loop](#self-improvement-loop) tracks the broader Gen4 research and promotion gates. |
+
+<details>
+<summary>Gen4 qualification and research goals</summary>
+
+#### Gen4 research and qualification
+
+[Atlas Delivery](#atlas-delivery) demonstrated receiver-controlled approval, offline apply, rollback, and signed closeout on an owned synthetic repair. The broader research direction connects verified repairs to customer-owned CI and observability, and routes tasks to qualified compute. Learning and scheduler changes have separate held-out promotion gates.
+
+**What Gen3 is, concretely.** Aether does not train models from scratch; it builds systems around models:
+
+- **Weight adaptation.** A frontier model proposes an edit to at most 1 % of a small local model's weights; a judge it cannot see scores hidden tasks; only a clean gain is promoted. *Built, not yet run* on the real model.
+- **Model 1.** Two adapters were tested on synthetic code. One transferred to a held-out pattern. The other beat the scripted rule on one mission, with a fixture shortcut still possible. The [training section](#self-improvement-loop) lists controls, false alarms, and replay results.
+- **API model systems** (CodePro, AQRC, Predator). Fanout, compilation and evidence accounting around API models. *Measured on IBM hardware* (joint5 pilot, 400-agent delivery), *measured on a simulator* (CharLS, QPACK, search scaling), *measured on fixtures, no quantum-computer time* (agent lanes).
+- **Local model modifications.** Patch and model-switch plumbing for small open-weight models. Plumbing *measured on fixtures, no quantum-computer time*; the patch itself *built, not yet run*.
+- **Quantum cybersecurity research.** Crucible, the chain library, matched classical-vs-quantum selection on security tasks. *Measured on a simulator* and *on IBM hardware*; no quantum route has beaten the classical one so far.
+
+<details>
+<summary><strong>What ends Gen3, and Gen4 as far as we can see</strong></summary>
+
+**What ends Gen3.** Any one of these, whoever causes it:
+
+- Predator shows a quantum route beating the best classical route on a security task, preregistered, at matched budget, reproduced independently. Not shown so far; nothing here claims quantum advantage.
+- Another team shows the same on a relevant workload.
+- A lab demonstrates models that improve themselves without human-written training runs, and it holds up under review. Predator's own attempt is the [self-improvement loop](#self-improvement-loop); it has not shown this.
+
+Another lab may reach Gen4 first; that is why the map is drawn now. Model labs now publish threat-intelligence reports on AI-assisted operations; sources are in [why now](docs/research/generations.md#why-now).
+
+**Gen4, as far as we can see** (a direction, not a measurement):
+
+- Quantum-safe and post-quantum defense for the evidence bank and receipts, using the NIST post-quantum standards (FIPS 203, 204 and 205, finalized August 2024).
+- Authorized research into when quantum hardware becomes relevant to cryptography: resource estimation and testing post-quantum implementations.
+- The central hypothesis: hybrid AI/quantum workflows may matter before raw quantum hardware does.
+- No date is predicted.
+
+[The long version: generations, triggers and sources →](docs/research/generations.md#plain-english)
+
+</details>
+
+</details>
 
 ## Evidence and glossary
 
@@ -1149,60 +1180,76 @@ Both studies used deliberately introduced faults. No newly discovered CVE findin
 
 ### Read the evidence
 
-| Start with | Then explore |
+#### Platform and qualification
+
+| Record | What you can check |
 | :--- | :--- |
 | **[P-BOX feature showcase](#p-box)** | VM lifecycle, operator control, recorded guest session |
-| **[Atlas Delivery qualification](docs/research/atlas-delivery-qualification.md)** | Offline install, isolated reboot, rollback, revocation, and verifiable signed receipts |
 | **[HTB training evidence](docs/htb/README.md)** | Courses, tracks, machines, certificates, replay index |
 | **[Crucible](#crucible-adaptive-quantum-threat-modeling)** | The loop as a lockpick, with [MITRE chains](#mitre-attck-chain-library) and the [CVE catalog](#cve-research-catalog) |
+| **[Nano](#nano-language-and-its-search-mechanics)** | Compiler, deterministic runtime, and search experiments. [Public language repository](https://github.com/AetherAi4/Nano) |
+| **[BLU4 defense pilot](#defensive-swarm-and-watchdog)** | Route mismatch, watchdog hold, and verified recovery. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) |
+| **[Atlas Delivery qualification](docs/research/atlas-delivery-qualification.md)** | Offline install, isolated reboot, rollback, revocation, and verifiable signed receipts |
 | **[CodePro and System-2](#codepro-and-system-2)** | How the fanout runs, and the private CLI around it |
-| **[Quantum Comm Ops](docs/research/quantum-comm-ops.md)** | [Status, November 8](#status-november-8-2026); [the 400-agent mission on IBM hardware](docs/research/quantum-comm-ops.md#ibm-hardware-missions); [the first compounding mission](docs/research/quantum-comm-ops.md#first-compounding-mission); [the November 5–8 rounds and the bus](docs/research/quantum-comm-ops.md#november-5-8-2026); [aggregate data with pins](docs/research/quantum-comm-ops.json) |
+| **[Unlimited Context](https://github.com/AetherAI3/Unlimited-Context-LLM)** | [How it works](https://github.com/AetherAI3/Unlimited-Context-LLM#how-it-works) and [safety measures](https://github.com/AetherAI3/Unlimited-Context-LLM/blob/main/SAFETY.md) |
+| **[Predator safety model](SAFETY.md)** | Required boundaries and the status of implemented controls |
+
+#### Study reports and data
+
+| Record | What you can check |
+| :--- | :--- |
 | **[CharLS Q3](docs/research/charls-q3.md)** | [Public data](docs/research/charls-q3.json) and the completed dependent repair |
 | **[QPACK study](docs/research/gen3-qpack-experiment1.md)** | [Episode data](docs/research/gen3-qpack-experiment1.json), comparisons, missing outcomes |
-| **[joint5 IBM Fez pilot](docs/research/ibm-fez-pilot.md)** | [Public data](docs/research/ibm-pilot.json), uncertainty, the energy regression |
 | **[Self-improvement loop](#self-improvement-loop)** | Model-1 Phase A ([guide](docs/research/quantum-comm-ops.md#model-1-phase-a)), lane run R1 ([guide](docs/research/quantum-comm-ops.md#model-1-lane-run-r1)), compiled pathways ([guide](docs/research/quantum-comm-ops.md#model-1-compiled-pathways)), the harder mission, PL1 and D1 ([guide](docs/research/quantum-comm-ops.md#self-improvement-loop)); [JSON](docs/research/quantum-comm-ops.json) blocks `model1_phase_a_2026_11_11`, `model1_lane_run_r1_2026_11_12`, `model1_compiled_c001_2026_11_13`, `model1_trace_runs_2026_11_14_15`, `model1_pl1_2026_11_16`, `model1_rsi_loop_2026_11_17` |
 | **[Search order](docs/research/search-order.md)** | [Public data](docs/research/search-order.json), the seventeen steps, what is still open, and the pins |
+| **[Quantum Comm Ops](docs/research/quantum-comm-ops.md)** | [Status, November 8](#status-november-8-2026); [the 400-agent mission on IBM hardware](docs/research/quantum-comm-ops.md#ibm-hardware-missions); [the first compounding mission](docs/research/quantum-comm-ops.md#first-compounding-mission); [the November 5–8 rounds and the bus](docs/research/quantum-comm-ops.md#november-5-8-2026); [aggregate data with pins](docs/research/quantum-comm-ops.json) |
+| **[joint5 IBM Fez pilot](docs/research/ibm-fez-pilot.md)** | [Public data](docs/research/ibm-pilot.json), uncertainty, the energy regression |
 | **[Generations](docs/research/generations.md)** | [Generations in plain English](#generations-in-plain-english), the triggers for Gen4, sources, and the requirements for promoting research into qualified profiles |
-| **[Predator safety model](SAFETY.md)** | Required boundaries and the status of implemented controls |
-| **[Unlimited Context](https://github.com/AetherAI3/Unlimited-Context-LLM)** | [How it works](https://github.com/AetherAI3/Unlimited-Context-LLM#how-it-works) and [safety measures](https://github.com/AetherAI3/Unlimited-Context-LLM/blob/main/SAFETY.md) |
 
 ### Glossary
 
+<details>
+<summary>Look up a term (A–Z)</summary>
+
 | Term | Plain English |
 | :--- | :--- |
-| **shots** | How many times one quantum circuit is run and read out; a majority vote over the readings gives the answer. |
-| **receipt** | A signed record that a step happened (an IBM job, a verdict, a message), kept so it can be re-checked. |
-| **fixture** | A task with a known answer, scored by a deterministic checker; measures agents without quantum-computer time. |
-| **scripted agent** | A stand-in that follows a fixed script; not a reasoning model. |
-| **frontier model** | One of the strongest commercial models available; this page never names the product. |
-| **mid-cost / free-tier model** | Cheaper models called through a model gateway; mid-cost is well below the frontier price, free-tier costs almost nothing. |
-| **CFC** | Custom Fanout Controls: how many candidates to open, how long to look, when to stop. |
-| **QUBO / energy** | A scorecard for yes/no choices that interact; energy is the score, lower is better. |
-| **packet** | A short signed message (96 bits) telling an agent which record to use; a reference, never the record. |
-| **lane** | One stream of Predator work: bounty, open-source (OSS), mission or training. |
-| **evidence bank** | The shared store of verified records, each with its receipt, that briefings are built from. |
-| **promotion** | Accepting a change, such as a weight patch, because it passed the judge's preregistered gates. |
-| **modelled** | Arithmetic from measured per-unit costs; not a run. |
-| **pin (Model-1)** | One code function Predator is asked to judge: is the risky value protected before it reaches the sink? |
-| **pathway / replayable step** | A proven procedure the system can run again on a known kind of problem without the model; see replay. |
-| **halt** | The exact point where Model 1 got stuck on a pin, saved so the system can work from it. |
-| **seat** | A hint state built at a halt for Model 1 to read from once; PL1 compared four kinds. |
-| **adaptive energy tokenizer** | Part of Nano: writes a stuck point as a small search, a few choices each with an energy score, and narrows it after every try. |
-| **lockpick** | The tokenizer's first version: tries a choice, hears miss, colder, warmer or hit, and narrows where to look next. |
-| **brute-force engine** | Classical search that does not reason: it tries candidates one after another (PL1's search) or, when the problem is small, checks every option (the mission's selection step); two pieces of code, one idea. |
-| **AQRC** | Adaptive Quantum Reconstruction Compiler, part of ATLAS: rebuilds a trained network's checked steps as small parts and picks how each part runs, classical or quantum; toy networks so far. |
-| **replay (~0 inference)** | Running proven steps again from the record, so the model writes nothing for them; Model 1 then carries on from there. |
-| **circuit (of a run)** | What the ATLAS compiler builds from the graph of a run's steps: the run's shape, not a reading of the model's weights. |
 | **absorption** | Training the model on decisions it got wrong while the evidence was on screen. |
+| **adaptive energy tokenizer** | Part of Nano: writes a stuck point as a small search, a few choices each with an energy score, and narrows it after every try. |
+| **AQRC** | Adaptive Quantum Reconstruction Compiler, part of ATLAS: rebuilds a trained network's checked steps as small parts and picks how each part runs, classical or quantum; toy networks so far. |
+| **brute-force engine** | Classical search that does not reason: it tries candidates one after another (PL1's search) or, when the problem is small, checks every option (the mission's selection step); two pieces of code, one idea. |
+| **CFC** | Custom Fanout Controls: how many candidates to open, how long to look, when to stop. |
+| **circuit (of a run)** | What the ATLAS compiler builds from the graph of a run's steps: the run's shape, not a reading of the model's weights. |
+| **evidence bank** | The shared store of verified records, each with its receipt, that briefings are built from. |
+| **fixture** | A task with a known answer, scored by a deterministic checker; measures agents without quantum-computer time. |
+| **frontier model** | One of the strongest commercial models available; this page never names the product. |
+| **halt** | The exact point where Model 1 got stuck on a pin, saved so the system can work from it. |
+| **lane** | One stream of Predator work: bounty, open-source (OSS), mission or training. |
+| **lockpick** | The tokenizer's first version: tries a choice, hears miss, colder, warmer or hit, and narrows where to look next. |
+| **mid-cost / free-tier model** | Cheaper models called through a model gateway; mid-cost is well below the frontier price, free-tier costs almost nothing. |
+| **modelled** | Arithmetic from measured per-unit costs; not a run. |
 | **noise floor** | The smallest difference a comparison must beat to count; in PL1, 8 stuck points. |
+| **packet** | A short signed message (96 bits) telling an agent which record to use; a reference, never the record. |
+| **pathway / replayable step** | A proven procedure the system can run again on a known kind of problem without the model; see replay. |
+| **pin (Model-1)** | One code function Predator is asked to judge: is the risky value protected before it reaches the sink? |
+| **promotion** | Accepting a change, such as a weight patch, because it passed the judge's preregistered gates. |
 | **quantum oracle** | An optional instrument: a bounded search encoded for a quantum computer, read back as ordinary numbers; design, not used in the loop. |
+| **QUBO / energy** | A scorecard for yes/no choices that interact; energy is the score, lower is better. |
+| **receipt** | A signed record that a step happened (an IBM job, a verdict, a message), kept so it can be re-checked. |
+| **replay (~0 inference)** | Running proven steps again from the record, so the model writes nothing for them; Model 1 then carries on from there. |
+| **scripted agent** | A stand-in that follows a fixed script; not a reasoning model. |
+| **seat** | A hint state built at a halt for Model 1 to read from once; PL1 compared four kinds. |
 | **self-improvement loop** | Failure → search → verify → remember → replay → train → a stronger model; design, not shown. |
+| **shots** | How many times one quantum circuit is run and read out; a majority vote over the readings gives the answer. |
+
+</details>
 
 ## Access and participation
 
-### Ways to work with Aether
+<a id="ways-to-work-with-aether"></a>
 
-The Gen3 service cards below show the historical engagement options. For current availability, see [Aether’s transition notice](https://aethersystems.net/).
+### Clients and design partners
+
+These cards describe Gen3 engagements. For current availability, see [Aether’s transition notice](https://aethersystems.net/).
 
 <table>
   <tr>
@@ -1223,13 +1270,9 @@ Agree the surface, acceptance checks and handoff before work begins; live assess
 
 > **[Read the safety model →](SAFETY.md)** Human-approved scope and budgets bound each run. Memory, model suggestions and quantum results supply evidence; authority comes from the approved mission. The guide separates required policy from controls proven in code.
 
-### Join the community
+<a id="developers-join-the-research-program"></a>
 
-Ask about the studies, suggest a public demo, or share feedback in [GitHub Discussions](https://github.com/AetherAI3/Predator/discussions). Use [issues](https://github.com/AetherAI3/Predator/issues/new/choose) for documentation corrections.
-
-[Contributing guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Security reporting](SECURITY.md)
-
-### Developers: join the research program
+### Developers and research access
 
 Help build the CLI, repair chains, verification tools, or classical/quantum comparisons. Tell us what you have built and where you want to contribute; private research access is reviewed separately.
 
@@ -1244,9 +1287,12 @@ Help build the CLI, repair chains, verification tools, or classical/quantum comp
 
 **Two authorization gates for Gen3 in the private Predator CLI.** Request access to **Predator R3D** or **Predator BLU3** from the CLI; requests are reviewed separately from developer-program applications.
 
-<p align="center">
-  <img src="docs/assets/predator-cli-console-preview.png" width="800" alt="Predator CLI console preview with red Predator branding, a mission label, and context indicators."><br>
-  <sub>Predator CLI console preview · illustrative layout and counters</sub>
-</p>
+<a id="join-the-community"></a>
+
+### Community and security reporting
+
+Ask about the studies, suggest a public demo, or share feedback in [GitHub Discussions](https://github.com/AetherAI3/Predator/discussions). Use [issues](https://github.com/AetherAI3/Predator/issues/new/choose) for documentation corrections.
+
+[Contributing guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Security reporting](SECURITY.md)
 
 <p align="center"><sub>Public overview and selected research notes · Private operator engines<br>© 2026 Aether AI LLC. All rights reserved. IBM is identified as a hardware provider; no affiliation or endorsement is implied. <a href="docs/assets/SOURCES.md">Visual sources</a>.</sub></p>
