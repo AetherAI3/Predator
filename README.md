@@ -52,7 +52,164 @@ flowchart TD
 
 ### R4D · Authorized offensive security
 
-R4D is Predator’s Gen4 subsystem for authorized security testing. Its Gen3 case files show what Aether tested, where it ran, and what was reported. The attack-chain and CVE libraries below provide the research references.
+R4D is Predator’s Gen4 subsystem for authorized security testing. The Gen3 case files document the test environment, the observed results, and the disclosure status of each case.
+
+<a id="p-box-htb-training"></a>
+
+#### P-BOX and HTB training
+
+<a id="p-box"></a>
+<a id="disposable-pwnbox-for-autonomous-missions"></a>
+
+##### [P-BOX] Predator's disposable Linux VM
+
+**Give Predator a goal, confirm the VM, and watch it work.** P-BOX is a disposable Linux pwnbox for authorized CTF and HTB missions, spawned when a hosted Pwnbox is unavailable.
+
+| What you can do | How it works |
+| :--- | :--- |
+| **Confirm and start** | You confirm the VM before Predator starts the approved mission. |
+| **Work toward longer goals** | Predator runs reviewed terminal actions, reads fresh guest output, picks the next step inside the approved mission. |
+| **Watch, take over, resume** | Watch live, take control, hand it back, or stop. |
+| **Clean up automatically** | The VM's disk is removed when you stop it or its lease expires. |
+
+*The recording below includes challenge spoilers and visible lab command history.*
+
+<p align="center">
+  <a href="docs/htb/machines/ghostlink/README.md"><img src="docs/htb/machines/ghostlink/Ghostlink-VM-Predator-final-replay.gif" width="960" alt="P-BOX in action: guest recording from Predator's GLM-5.3 Ghostlink mission, with blank browser-loading frames removed."></a><br>
+  <sub>P-BOX in action · Predator / GLM-5.3 · 670 recorded guest frames · <a href="docs/htb/machines/ghostlink/README.md">Ghostlink evidence and execution roles</a></sub>
+</p>
+
+<details>
+<summary><strong>About this GLM-5.3 replay</strong></summary>
+
+The GIF is from **Predator's GLM-5.3 Ghostlink mission in P-BOX**: 670 recorded guest frames at 1600 × 920, blank browser-loading frames removed. The [frame provenance](docs/htb/machines/ghostlink/replay-provenance.json) records the retained source-frame hashes and GIF hash. The [machine guide](docs/htb/machines/ghostlink/README.md) separates GLM-5.3's research from the operator's later actions; the recorder stopped before the final user and root challenge-file reads, which are documented separately.
+
+</details>
+
+<a id="hack-the-box-modules-and-demos"></a>
+
+##### Hack The Box: training and evidence
+
+**HTB is the test and training ground for Predator's agent and VM workflows.** Two examples: autonomous VM command work, and saved lab research with completion records and execution roles.
+
+<a id="network-enumeration-with-nmap"></a>
+
+*The Satellite replay includes challenge spoilers. Both GIFs are assembled evidence replays.*
+
+<table>
+  <tr>
+    <th width="50%">Nmap course · autonomous VM work</th>
+    <th width="50%">Satellite Exploitation · recorded lab work</th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/htb/academy/README.md"><img src="docs/media/predator-vpn-scan-preview.gif" width="100%" alt="Sanitized evidence replay of Predator and GLM-5.3 running Academy Nmap commands autonomously in an owned Ubuntu VM."></a></td>
+    <td width="50%" valign="top"><a href="docs/htb/satellite-exploitation/README.md"><img src="docs/htb/satellite-exploitation/combined-replay.gif" width="100%" alt="Satellite Exploitation replay covering four saved Predator lab records and the owner-supplied completion certificate."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>12/12 Academy sections completed.</strong> Predator through GLM-5.3 ran the VM commands autonomously; the owner supplied prompts and exercise questions and entered the answers.<br><a href="docs/htb/academy/README.md">Course record and replays →</a></td>
+    <td width="50%" valign="top"><strong>9/9 labs completed.</strong> Certificate and account activity support completion; the replay covers four saved lab records.<br><a href="docs/htb/satellite-exploitation/README.md">Certificate, lab list, and replays →</a></td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>More HTB records and replay notes</strong></summary>
+
+| Module or track | Recorded progress | Open the guide |
+| :--- | :--- | :--- |
+| **Academy: Network Enumeration with Nmap** | **12/12 sections completed** · October 3, 2026 | [Completion record and two replays](docs/htb/academy/README.md) |
+| **Satellite Exploitation** | **9/9 labs completed** · October 5, 2026 | [Certificate, lab list, and replays](docs/htb/satellite-exploitation/README.md) |
+| **AI and ML Exploitation** | **1/17 labs HTB-accepted** · in progress | [Lab status and three replays](docs/htb/ai-ml-exploitation/README.md) |
+| **Machine: BlockSynergy** | **User and root challenge files read** · October 5, 2026; owner confirmed | [Machine record and sanitized replay](docs/htb/machines/blocksynergy/README.md) |
+| **Machine: Ghostlink** | **User and root challenge files read** · October 5, 2026; HTB submission unobserved | [Machine record and full-screen pwnbox replay](docs/htb/machines/ghostlink/README.md) |
+
+The [earlier Pwnbox console preview](docs/media/predator-pwnbox-ttl-preview.gif) shows a separate reviewed guest-session check. AI/ML counts only HTB-accepted results. The machine guides separate Predator research from operator execution and say what each recording contains.
+
+</details>
+
+**[Browse all HTB modules, certificates, and replays →](docs/htb/README.md)**
+
+<a id="the-cli-crucible-and-the-research-loop"></a>
+<a id="crucible-adaptive-modeling-and-quantum-depth"></a>
+
+#### Crucible: adaptive quantum threat modeling
+
+**Think of a lockpick. Hold tension, test one pin at a time, keep every pin that sets.** Crucible starts from a pinned source revision, a defined question and fixed acceptance checks; nothing already verified can slip while the next candidate is tested.
+
+<p align="center">
+  <img src="docs/assets/crucible-lockpick.svg" width="960" alt="Illustrative Crucible lockpick diagram. A checkpoint holds verified evidence while candidate chains fan out. Modeled energy ranks tests; a native software receipt is required before a candidate can become a HIT. If configured, JEV gives advisory triage. Supported evidence and open obligations feed the next checkpoint, while the repair is validated separately. The four pins are schematic, not four executed workers."><br>
+  <sub>One depth step of the loop, drawn as a lockpick.</sub>
+</p>
+
+The four pins show a **research design**, not four measured workers or native checks in every run. The [execution and evidence guide](docs/research/crucible-evidence-contract.md) separates the CFC selector, an admitted exploit ratchet and manual research, and defines the minimum candidate record and the native effect a zero-click claim needs. A model score, a worker proposal and a native result are different records.
+
+<details>
+<summary><strong>The lock, part by part</strong></summary>
+
+##### The lock, part by part
+
+| In the lock | In Crucible | What it does |
+| :--- | :--- | :--- |
+| **Tension wrench** | **Master checkpoint (C)** | Holds verified evidence with provenance, signatures where present, passes that must not be lost, and open obligations. A manual checkpoint is not signed merely because it has a C label. |
+| **Pins** | **Candidate chains** | Fanout proposes alternatives from a checkpoint. A proposal and its QUBO ranking do not imply a native check ran. |
+| **The click** | **Native check** | The software itself says whether a pin set. No native receipt, no click. |
+| **A set pin** | **HIT** | Banked only with a native receipt. Misses, refutations and inconclusive results stay in the record with their limits. |
+| **Choosing the next pin** | **QUBO selection and evidence gate** | Modeled energy ranks a test; native outcomes decide. JEV participates only when an admitted stage records a typed call and its usage; its decision is advisory. |
+| **Working the set pin** | **Repair lane** | Pair a supported attack observation with a repair hypothesis and regression plan. A fix counts only after its own check. |
+
+</details>
+
+<details>
+<summary><strong>What happens in one cycle</strong></summary>
+
+##### What happens in one cycle
+
+| Step | What happens |
+| :--- | :--- |
+| **Pin** | Freeze the source revision, scope, evidence and acceptance checks. The tension. |
+| **Fan out** | Open several small candidate chains; each proposes a threat path or repair. |
+| **Model** | State target facts, choices, constraints and provenance. A bounded QUBO can rank tests; not every library chain has a populated energy profile. |
+| **Search** | Record the solver actually used. A classical minimum is valid; a simulator or quantum device is a separate, evidenced run. |
+| **Validate** | Run the admitted native check and keep its receipt. A proposal without that check remains a hypothesis. Record HIT, miss, refutation or inconclusive accurately. |
+| **Select and carry** | Carry supported evidence and open obligations into the next checkpoint. Verify any repair separately. |
+
+</details>
+
+<a id="the-compounding-loop"></a>
+<a id="the-compounding-loop-quantum-depth-over-ratchet-cycles"></a>
+
+<details>
+<summary><strong>Quantum depth: how cycles chain together</strong></summary>
+
+##### Quantum depth
+
+Each cycle leaves a checkpoint; each checkpoint seeds the next intervention. A failed check can reveal a missing constraint or a repair obligation that shapes the next pin.
+
+**C0 → Q1 → C1 → Q2 → C2 → Q3 → C3**
+
+| Label | Meaning |
+| :--- | :--- |
+| **C** | A saved evidence checkpoint. The tension at that depth. |
+| **Q** | A dependent quantum-method intervention when one actually ran. Manual C/Q shorthand can label research stages; the label alone is not an execution receipt. |
+| **Quantum depth** | How many evidenced, dependent quantum-method interventions ran in one chain. Circuit depth is a different number: the size of the circuit inside one intervention. |
+
+The **ratchet** keeps verified earlier results and negative evidence visible while the next candidate is checked; it does not guarantee the next candidate passes. In the [CharLS case](docs/research/charls-q3.md), Q3 used C2's remaining repair obligation to move from **16/24 to 24/24** protected test passes, keeping all 16 earlier passes.
+
+[Generations in plain English, triggers for Gen4, sources →](docs/research/generations.md)
+
+</details>
+
+<details>
+<summary><strong>Methods, evidence, and current limits</strong></summary>
+
+QUBO stands for quadratic unconstrained binary optimization; its energy is the modeled cost to minimize. Low energy is a reason to test a candidate, not proof it works; only the native check sets a pin.
+
+The public CharLS and QPACK studies used quantum-circuit simulation; the [joint5 pilot](docs/research/ibm-fez-pilot.md) is a separate hardware record. [Jev](https://docs.typesafe.ai/introduction) can provide structured triage only after the stage path is enabled, qualified and deployed; a `NOT_CONFIGURED` field, an adapter in source, or an offline preflight is not a provider call. A participating run records its typed decision, call count and spend; JEV never terminates a chain on its own.
+
+Where issued, signed custody binds research stages to source and artifacts. Manual notes and C/Q labels are not signed receipts. Live signed acceptance, server-side stage minting and variable-depth custody remain under validation. Each continuation needs its own scope, budget and admission.
+
+Gen3 seeks attributable quantum advantage over credible AI-only and classical alternatives, with matched resources and independent replication. Quantum advantage and a measured Jev contribution remain unestablished. The lockpick figure shows control structure, not a measurement, a severity or a claim of advantage.
+
+</details>
 
 <a id="gen3-private-security"></a><a id="vercel-ai-sdk-redacted-local-p-box-replay"></a>
 
@@ -118,8 +275,6 @@ On **October 10, 2026** Predator banked **AX001–AX003**: three conditional out
 </p>
 
 </details>
-
-[Explore the P-BOX environment and authorized training replays](#p-box-htb-training).
 
 <a id="research-sources"></a>
 <a id="attack-chain-coverage"></a>
@@ -327,87 +482,12 @@ The reviewer verified apply and rollback under two separate challenges and recov
 
 ## Engineering and operator tools
 
-<a id="p-box-htb-training"></a>
-
-### P-BOX and HTB training
-
-<a id="p-box"></a>
-<a id="disposable-pwnbox-for-autonomous-missions"></a>
-
-#### [P-BOX] Predator's disposable Linux VM
-
-**Give Predator a goal, confirm the VM, and watch it work.** P-BOX is a disposable Linux pwnbox for authorized CTF and HTB missions, spawned when a hosted Pwnbox is unavailable.
-
-| What you can do | How it works |
-| :--- | :--- |
-| **Confirm and start** | You confirm the VM before Predator starts the approved mission. |
-| **Work toward longer goals** | Predator runs reviewed terminal actions, reads fresh guest output, picks the next step inside the approved mission. |
-| **Watch, take over, resume** | Watch live, take control, hand it back, or stop. |
-| **Clean up automatically** | The VM's disk is removed when you stop it or its lease expires. |
-
-*The recording below includes challenge spoilers and visible lab command history.*
-
-<p align="center">
-  <a href="docs/htb/machines/ghostlink/README.md"><img src="docs/htb/machines/ghostlink/Ghostlink-VM-Predator-final-replay.gif" width="960" alt="P-BOX in action: guest recording from Predator's GLM-5.3 Ghostlink mission, with blank browser-loading frames removed."></a><br>
-  <sub>P-BOX in action · Predator / GLM-5.3 · 670 recorded guest frames · <a href="docs/htb/machines/ghostlink/README.md">Ghostlink evidence and execution roles</a></sub>
-</p>
-
-<details>
-<summary><strong>About this GLM-5.3 replay</strong></summary>
-
-The GIF is from **Predator's GLM-5.3 Ghostlink mission in P-BOX**: 670 recorded guest frames at 1600 × 920, blank browser-loading frames removed. The [frame provenance](docs/htb/machines/ghostlink/replay-provenance.json) records the retained source-frame hashes and GIF hash. The [machine guide](docs/htb/machines/ghostlink/README.md) separates GLM-5.3's research from the operator's later actions; the recorder stopped before the final user and root challenge-file reads, which are documented separately.
-
-</details>
-
-<a id="hack-the-box-modules-and-demos"></a>
-
-#### Hack The Box: training and evidence
-
-**HTB is the test and training ground for Predator's agent and VM workflows.** Two examples: autonomous VM command work, and saved lab research with completion records and execution roles.
-
-<a id="network-enumeration-with-nmap"></a>
-
-*The Satellite replay includes challenge spoilers. Both GIFs are assembled evidence replays.*
-
-<table>
-  <tr>
-    <th width="50%">Nmap course · autonomous VM work</th>
-    <th width="50%">Satellite Exploitation · recorded lab work</th>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/htb/academy/README.md"><img src="docs/media/predator-vpn-scan-preview.gif" width="100%" alt="Sanitized evidence replay of Predator and GLM-5.3 running Academy Nmap commands autonomously in an owned Ubuntu VM."></a></td>
-    <td width="50%" valign="top"><a href="docs/htb/satellite-exploitation/README.md"><img src="docs/htb/satellite-exploitation/combined-replay.gif" width="100%" alt="Satellite Exploitation replay covering four saved Predator lab records and the owner-supplied completion certificate."></a></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><strong>12/12 Academy sections completed.</strong> Predator through GLM-5.3 ran the VM commands autonomously; the owner supplied prompts and exercise questions and entered the answers.<br><a href="docs/htb/academy/README.md">Course record and replays →</a></td>
-    <td width="50%" valign="top"><strong>9/9 labs completed.</strong> Certificate and account activity support completion; the replay covers four saved lab records.<br><a href="docs/htb/satellite-exploitation/README.md">Certificate, lab list, and replays →</a></td>
-  </tr>
-</table>
-
-<details>
-<summary><strong>More HTB records and replay notes</strong></summary>
-
-| Module or track | Recorded progress | Open the guide |
-| :--- | :--- | :--- |
-| **Academy: Network Enumeration with Nmap** | **12/12 sections completed** · October 3, 2026 | [Completion record and two replays](docs/htb/academy/README.md) |
-| **Satellite Exploitation** | **9/9 labs completed** · October 5, 2026 | [Certificate, lab list, and replays](docs/htb/satellite-exploitation/README.md) |
-| **AI and ML Exploitation** | **1/17 labs HTB-accepted** · in progress | [Lab status and three replays](docs/htb/ai-ml-exploitation/README.md) |
-| **Machine: BlockSynergy** | **User and root challenge files read** · October 5, 2026; owner confirmed | [Machine record and sanitized replay](docs/htb/machines/blocksynergy/README.md) |
-| **Machine: Ghostlink** | **User and root challenge files read** · October 5, 2026; HTB submission unobserved | [Machine record and full-screen pwnbox replay](docs/htb/machines/ghostlink/README.md) |
-
-The [earlier Pwnbox console preview](docs/media/predator-pwnbox-ttl-preview.gif) shows a separate reviewed guest-session check. AI/ML counts only HTB-accepted results. The machine guides separate Predator research from operator execution and say what each recording contains.
-
-</details>
-
-**[Browse all HTB modules, certificates, and replays →](docs/htb/README.md)**
-
 <a id="clean-worktrees-and-unlimited-context"></a>
 <a id="predator-rc-browser-views-and-ctf-work"></a>
 
-<details>
-<summary><strong>The private CLI around it</strong></summary>
+<a id="the-private-cli-around-it"></a>
 
-#### The private CLI around it
+### Private operator CLI
 
 The private **Predator CLI** brings research, tools and persistent evidence into one conversation: choose an available Aether model, keep each run attached to its sources and approved scope, continue from saved work. Restart checks verify the task, worktree and memory-pool identity.
 
@@ -424,91 +504,6 @@ The private **Predator CLI** brings research, tools and persistent evidence into
 Supported Pwnbox/noVNC sessions have recorded attachment, observation, reviewed input, human takeover, resume and cleanup. An owned Ubuntu VM supplied the Academy workflow shown earlier. Other CTF, Sherlock, VM and VPN environments need their own scope and validation.
 
 RC is in controlled private preview: the production viewer and relay have been exercised in an owner validation; the complete sign-in, mission selection and controller hand-back journey remains under validation. Browser and guest sessions need a fresh check after interruption.
-
-</details>
-
-</details>
-
-<a id="the-cli-crucible-and-the-research-loop"></a>
-<a id="crucible-adaptive-modeling-and-quantum-depth"></a>
-
-### Crucible: adaptive quantum threat modeling
-
-**Think of a lockpick. Hold tension, test one pin at a time, keep every pin that sets.** Crucible starts from a pinned source revision, a defined question and fixed acceptance checks; nothing already verified can slip while the next candidate is tested.
-
-<p align="center">
-  <img src="docs/assets/crucible-lockpick.svg" width="960" alt="Illustrative Crucible lockpick diagram. A checkpoint holds verified evidence while candidate chains fan out. Modeled energy ranks tests; a native software receipt is required before a candidate can become a HIT. If configured, JEV gives advisory triage. Supported evidence and open obligations feed the next checkpoint, while the repair is validated separately. The four pins are schematic, not four executed workers."><br>
-  <sub>One depth step of the loop, drawn as a lockpick.</sub>
-</p>
-
-The four pins show a **research design**, not four measured workers or native checks in every run. The [execution and evidence guide](docs/research/crucible-evidence-contract.md) separates the CFC selector, an admitted exploit ratchet and manual research, and defines the minimum candidate record and the native effect a zero-click claim needs. A model score, a worker proposal and a native result are different records.
-
-<details>
-<summary><strong>The lock, part by part</strong></summary>
-
-#### The lock, part by part
-
-| In the lock | In Crucible | What it does |
-| :--- | :--- | :--- |
-| **Tension wrench** | **Master checkpoint (C)** | Holds verified evidence with provenance, signatures where present, passes that must not be lost, and open obligations. A manual checkpoint is not signed merely because it has a C label. |
-| **Pins** | **Candidate chains** | Fanout proposes alternatives from a checkpoint. A proposal and its QUBO ranking do not imply a native check ran. |
-| **The click** | **Native check** | The software itself says whether a pin set. No native receipt, no click. |
-| **A set pin** | **HIT** | Banked only with a native receipt. Misses, refutations and inconclusive results stay in the record with their limits. |
-| **Choosing the next pin** | **QUBO selection and evidence gate** | Modeled energy ranks a test; native outcomes decide. JEV participates only when an admitted stage records a typed call and its usage; its decision is advisory. |
-| **Working the set pin** | **Repair lane** | Pair a supported attack observation with a repair hypothesis and regression plan. A fix counts only after its own check. |
-
-</details>
-
-<details>
-<summary><strong>What happens in one cycle</strong></summary>
-
-#### What happens in one cycle
-
-| Step | What happens |
-| :--- | :--- |
-| **Pin** | Freeze the source revision, scope, evidence and acceptance checks. The tension. |
-| **Fan out** | Open several small candidate chains; each proposes a threat path or repair. |
-| **Model** | State target facts, choices, constraints and provenance. A bounded QUBO can rank tests; not every library chain has a populated energy profile. |
-| **Search** | Record the solver actually used. A classical minimum is valid; a simulator or quantum device is a separate, evidenced run. |
-| **Validate** | Run the admitted native check and keep its receipt. A proposal without that check remains a hypothesis. Record HIT, miss, refutation or inconclusive accurately. |
-| **Select and carry** | Carry supported evidence and open obligations into the next checkpoint. Verify any repair separately. |
-
-</details>
-
-<a id="the-compounding-loop"></a>
-<a id="the-compounding-loop-quantum-depth-over-ratchet-cycles"></a>
-
-<details>
-<summary><strong>Quantum depth: how cycles chain together</strong></summary>
-
-#### Quantum depth
-
-Each cycle leaves a checkpoint; each checkpoint seeds the next intervention. A failed check can reveal a missing constraint or a repair obligation that shapes the next pin.
-
-**C0 → Q1 → C1 → Q2 → C2 → Q3 → C3**
-
-| Label | Meaning |
-| :--- | :--- |
-| **C** | A saved evidence checkpoint. The tension at that depth. |
-| **Q** | A dependent quantum-method intervention when one actually ran. Manual C/Q shorthand can label research stages; the label alone is not an execution receipt. |
-| **Quantum depth** | How many evidenced, dependent quantum-method interventions ran in one chain. Circuit depth is a different number: the size of the circuit inside one intervention. |
-
-The **ratchet** keeps verified earlier results and negative evidence visible while the next candidate is checked; it does not guarantee the next candidate passes. In the [CharLS case](docs/research/charls-q3.md), Q3 used C2's remaining repair obligation to move from **16/24 to 24/24** protected test passes, keeping all 16 earlier passes.
-
-[Generations in plain English, triggers for Gen4, sources →](docs/research/generations.md)
-
-</details>
-
-<details>
-<summary><strong>Methods, evidence, and current limits</strong></summary>
-
-QUBO stands for quadratic unconstrained binary optimization; its energy is the modeled cost to minimize. Low energy is a reason to test a candidate, not proof it works; only the native check sets a pin.
-
-The public CharLS and QPACK studies used quantum-circuit simulation; the [joint5 pilot](docs/research/ibm-fez-pilot.md) is a separate hardware record. [Jev](https://docs.typesafe.ai/introduction) can provide structured triage only after the stage path is enabled, qualified and deployed; a `NOT_CONFIGURED` field, an adapter in source, or an offline preflight is not a provider call. A participating run records its typed decision, call count and spend; JEV never terminates a chain on its own.
-
-Where issued, signed custody binds research stages to source and artifacts. Manual notes and C/Q labels are not signed receipts. Live signed acceptance, server-side stage minting and variable-depth custody remain under validation. Each continuation needs its own scope, budget and admission.
-
-Gen3 seeks attributable quantum advantage over credible AI-only and classical alternatives, with matched resources and independent replication. Quantum advantage and a measured Jev contribution remain unestablished. The lockpick figure shows control structure, not a measurement, a severity or a claim of advantage.
 
 </details>
 
