@@ -46,6 +46,8 @@ flowchart TD
     E -.-> B["Broader receiver rollout"]
 ```
 
+[Verify a Gen4 result on your machine](docs/research/atlas-receipt-verification.md)
+
 ## Security workflows
 
 <a id="live-predator-red-team"></a><a id="r4d--authorized-offensive-security"></a><a id="r4d--authorized-security-testing-in-p-box-and-htb"></a>

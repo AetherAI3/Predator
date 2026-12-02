@@ -1,0 +1,33 @@
+# Verify an ATL4S receipt offline
+
+Run from the root of a Predator checkout with Node.js 22 LTS or a newer LTS release. The verifier uses Node’s built-in Ed25519 support and runs without network access or package installation.
+
+## Published apply and rollback
+
+```sh
+node tools/verify-atlas-receipt.mjs --demo
+```
+
+The demo checks the Ed25519 signatures over the two published statements using the enrolled demo key. It displays the operation, generation, key fingerprint, and plan and package digests signed by that key. This authenticates what the client recorded during Aether’s earlier [offline qualification](atlas-delivery-qualification.md). Reproducing the repair requires a fresh run on an ATL4S client.
+
+## Fresh receipt
+
+Use the PEM Ed25519 public key you enrolled with the reviewer before the run. Get the expected SHA-256 plan and package digests and the intended outcome from the review record. Use the exact challenge the reviewer issued for this receipt. Replace the placeholders with those independently obtained values.
+
+```text
+node tools/verify-atlas-receipt.mjs --receipt receipt.json --trusted-key client-public.pem --expected-plan sha256:<plan-hex> --expected-package sha256:<package-hex> --expected-outcome APPLIED --challenge <reviewer-challenge>
+```
+
+For rollback, use the rollback receipt, `--expected-outcome ROLLED_BACK`, and its separate challenge. The signed rollback generation is `null` for `APPLIED` and higher than the apply generation for `ROLLED_BACK`.
+
+The verifier reports the signature status and each match individually. All four expectations must match a valid signature for exit status `0`. A failed check or unreadable input returns `1`. Challenge issuance and tracking belong to the reviewer. The fingerprint is SHA-256 over the public key’s DER SubjectPublicKeyInfo.
+
+## Signed encoding and tests
+
+Ed25519 signs the UTF-8 bytes of the `statement` object alone. Canonical JSON sorts all object keys by Unicode code point, preserves array order, uses compact separators and escapes non-ASCII characters as in Python’s `json.dumps(..., sort_keys=True, separators=(",", ":"))`. This verifier accepts unique object keys and safe integer numbers in the receipt.
+
+```sh
+node --test tools/verify-atlas-receipt.test.mjs
+```
+
+The verifier and its tests are available under the [MIT license](../../tools/LICENSE.atlas-receipt).
