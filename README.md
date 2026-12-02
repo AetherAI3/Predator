@@ -8,21 +8,203 @@
 
 Predator is Aether AI’s cybersecurity platform for authorized security testing, incident response, and offline repair delivery. This public repository contains the architecture, recordings, and experiment results. Aether maintains the operator software privately.
 
-<a id="what-has-been-validated"></a>
-<a id="platform-capabilities"></a>
+<a id="what-has-been-validated"></a><a id="platform-capabilities"></a><a id="start-here"></a>
 
-## Start here
+[R4D casework](#gen3-private-security) · [Nano](#nano-language-and-its-search-mechanics) · [BLU4 defense](#defensive-swarm-and-watchdog) · [ATL4S delivery](#atlas-delivery) · [Architecture and research](#gen3-research-and-architecture) · [Evidence index](#read-the-evidence)
 
-| Gen4 capability | What the record shows |
-| --- | --- |
-| **[ATL4S · Offline validation and delivery](#atlas-delivery)** | An operator applied a synthetic audit-logging repair on a disconnected Linux guest, verified it after reboot, and rolled it back. |
-| **[BLU4 · Defense and incident response](#defensive-swarm-and-watchdog)** | A route mismatch held a protected operation across restart. Fresh route and application checks cleared the hold. |
-| **[R4D · Authorized offensive security](#p-box-htb-training)** | Predator ran the checks in an authorized Academy lab. The operator supplied the exercise questions and submitted the answers. |
+<a id="live-predator-red-team"></a><a id="r4d--authorized-offensive-security"></a><a id="r4d--authorized-security-testing-in-p-box-and-htb"></a>
 
-**Explore the platform**  [System map](#predator-subsystem-map) · [Chain library and CVE data](#attack-chain-coverage) · [Model 1 and replay](#self-improvement-loop) · [Quantum research](#gen3-quantum-comm-ops) · [Evidence index](#read-the-evidence)
+## R4D · Authorized offensive security
 
-The V17 library catalogs **426 research chains across 18 routing categories**. The V16 figures below retain their original snapshot of 424 chains. Historical recordings likewise use the component names in effect for each run.
+R4D is Predator’s Gen4 red-team capability. Its research history includes five October 2026 case files covering the Vercel AI SDK, Gemini CLI, GitLab, and the Anthropic SDK. Each record identifies the environment tested and the disclosure status at the time.
 
+<a id="gen3-private-security"></a><a id="vercel-ai-sdk-redacted-local-p-box-replay"></a>
+
+### Gen3 Private Security · Vercel AI SDK
+
+Predator tested the Vercel AI SDK in an isolated Linux guest using synthetic values. The replay shows the recorded session with private commands and finding details redacted.
+
+<p align="center">
+  <a href="docs/pbox-vercel-ai-sdk-showcase.md"><img src="docs/media/predator-pbox-vercel-ai-sdk-public.gif" width="960" alt="Redacted Predator P-BOX replay of local Vercel AI SDK security research. Actual terminal execution remains visible; private commands and finding-specific output are blurred, while synthetic saved values remain redacted."></a><br>
+  <sub>Five actual guest captures · seven replay frames · selective FFmpeg blur · <a href="docs/pbox-vercel-ai-sdk-showcase.md">provenance and disclosure limits</a></sub>
+</p>
+
+| Target | Public material | Status |
+| :--- | :--- | :--- |
+| **Vercel AI SDK** | [Redacted local P-BOX replay](docs/pbox-vercel-ai-sdk-showcase.md) | Verified local result with synthetic values; no production access. |
+| **Gemini CLI** | [Sanitized Crucible sprint graphic](docs/assets/gemini-cli-crucible-sprint.svg) | Three private Google Cloud VRP reports were under triage at the time of the October record. |
+| **GitLab Duo** | [Private-research tactic map](docs/assets/gitlab-duo-crucible-private.svg) | Owner-controlled local validation; no vulnerability report filed. |
+| **GitLab for VS Code** | [Predator P-BOX research visual](docs/pbox-gitlab-extension-research-visual.md) | Private report filed; technical record private. |
+| **Anthropic SDK** | [Conditional AX research map](docs/assets/anthropic-sdk-crucible-private.svg) | Three owner-controlled local paths from one shared boundary; no report filed. |
+
+<details>
+<summary><strong>Gemini CLI, GitLab, and Anthropic SDK case files</strong></summary>
+
+### Gemini CLI: private Crucible sprint
+
+On **October 9, 2026** Predator's manual research workflow ran a deep Gemini CLI Crucible sprint across the **C1 → Q173 checkpoint span**. Three reports were filed privately with Google Cloud VRP that day; they remain under triage with no severity or reward assigned.
+
+<p align="center">
+  <img src="docs/assets/gemini-cli-crucible-sprint.svg" width="960" alt="Aether AI Predator Gemini CLI Crucible sprint, October 9, 2026: three private filings, C1 to Q173 checkpoint span, and a high-level MITRE ATT&amp;CK tactic map."><br>
+  <sub>Public taxonomy only: Defense Evasion → Execution → Credential Access → Exfiltration. No reproduction details or credential material.</sub>
+</p>
+
+#### Sanitized research energy
+
+<p align="center">
+  <img src="docs/assets/gemini-cli-crucible-energy-public.svg" width="960" alt="Two sanitized views of one caller-calibrated research model: generic additive terms and a conditional model comparison. The values are not measured vulnerability severity.">
+</p>
+
+Two views of **one caller-calibrated model checkpoint**, private attack-condition labels removed. Its weights are research bookkeeping: they do not verify a finding, measure exploit probability, establish quantum advantage, or set a Google bounty tier. Validation evidence stays in the private reports while triage is pending.
+
+### GitLab Duo: private Crucible research
+
+An owner-controlled GitLab Duo sprint began **October 9, 2026**; the graphic is a **C1 → Q48 snapshot from October 10**; later manual checkpoints remain private. Labels mark research checkpoints, not executed quantum interventions or a paid CFC run. The local result maps at the [MITRE ATT&CK](https://attack.mitre.org/tactics/) tactic level to **Execution → Credential Access → Exfiltration**: a research map of an owned test, not a claim about an attack on another user.
+
+**Private findings: technical details not disclosed, no vulnerability report filed, no severity or bounty assigned.** The saved evidence does not establish zero-click execution or a sandbox escape.
+
+<p align="center">
+  <img src="docs/assets/gitlab-duo-crucible-private.svg" width="960" alt="Aether AI Predator GitLab Duo private Crucible research, begun October 9, 2026. Manual C1 to Q48 checkpoint span and owner-controlled lab tactic map: Execution, Credential Access, Exfiltration. Not reported or technically disclosed."><br>
+  <sub>October 10 snapshot · owner-controlled validation · tactic names only · no reproduction steps, secrets, or third-party data</sub>
+</p>
+
+### GitLab for VS Code: private report filed
+
+An owner-controlled research record was banked and a private report filed. Technical details and evidence stay private while disclosure is coordinated.
+
+### Anthropic SDK: private Crucible research
+
+On **October 10, 2026** Predator banked **AX001–AX003**: three conditional outcomes of one shared trust boundary in owner-controlled local fixtures, with public [MITRE ATT&CK](https://attack.mitre.org/tactics/) lenses **Collection**, **Credential Access** and **Execution**. Parallel research paths, not one attack sequence or three confirmed vulnerabilities. The evidence does not establish a deployed lower-trust writer route, Claude-selected tool action, real credential exposure, or deployed code execution. **No vulnerability report filed; no severity or bounty assigned.** Reproduction details private.
+
+<p align="center">
+  <img src="docs/assets/anthropic-sdk-crucible-private.svg" width="960" alt="Aether AI Predator Anthropic SDK private Crucible research, banked October 10, 2026: AX001 Collection, AX002 Credential Access, and AX003 Execution as parallel conditional owner-controlled local paths. No deployed route, Claude-selected action, real secret, filed report, or assigned severity."><br>
+  <sub>Owner-controlled fixtures · parallel tactic lenses · no reproduction steps, secrets, or third-party data</sub>
+</p>
+
+</details>
+
+[Explore the P-BOX environment and authorized training replays](#p-box-htb-training).
+
+<a id="nano-language-and-its-search-mechanics"></a>
+
+## Nano · Language, runtime, and verification
+
+Nano compiles `.nano` programs into checked instructions and runs them with inputs from the host. The host decides which operations may run. Each run leaves a record that a separate verifier can check.
+
+```mermaid
+flowchart LR
+    S[".nano source"] --> C["Compiler<br/>lexer → parser → type checks"]
+    C --> IR["Validated IR"]
+    IR --> R["Deterministic runtime<br/>host-injected inputs"]
+    R --> G["Host gate<br/>scope + local authority"]
+    G --> L["Ordered run log + receipt"]
+    L --> V["Independent verifier"]
+    V -->|supported| B["Evidence / replay candidate"]
+    V -->|unknown or refuted| H["Record, halt, or review"]
+```
+
+**Keep two tokenizers distinct.** The compiler lexer tokenizes Nano source syntax. The adaptive energy tokenizer described below is a search mechanic: it maps a stuck state to a small set of scored choices. A separate classical brute-force engine tries those choices, or exhaustively checks a small finite space. Search can propose and rank candidates; native checks and the independent verifier decide whether a result holds. See [the three engines](#three-engines) for the measured limits.
+
+This diagram describes an execution boundary, not a claim that every component is shipped as a public product. Optional quantum search can supply candidates, but it does not decide truth or grant execution authority.
+
+### How Nano represents a stalled case
+
+<p align="center">
+  <a href="docs/assets/engine-nano-tokenizer.svg"><img src="docs/assets/engine-nano-tokenizer.svg" width="960" alt="Nano encodes a saved halt as bounded tool-call choices, assigns hand-written energy estimates without seeing the answer, and updates the next choice from blind feedback. A verifier-confirmed hit stops the search. The scripted reader improved search efficiency; Model 1's PL1 test showed no lift over random hints."></a>
+</p>
+
+- *What it does.* It writes the point where Model 1 got stuck as a handful of choices: here, which tool calls the pin should hold. Each choice gets one number, the energy: a guess at how close it is, made without seeing the answer.
+- *Why "adaptive".* After every try it narrows where to look next, from a one-word answer: miss, colder, warmer or hit. Its first version is called the lockpick.
+- *Where it stands.* With a scripted reader in Model 1's place, on 260 test stuck points, the lockpick reached a verified claim in about 2 tries, where random search needed about 23 (a miss counted as 32). Adding every possible call at once, the brute-force way, also took about 2. With Model 1 reading its hint (PL1, below), it did no better than a random hint: 15 against 11 to 19. Its score is hand-written for this one lane.
+- *Why features, not position.* Recorded Gen3 outcomes follow the attack mechanism, not where a candidate sits in a list ([search order](#search-order)). That agrees with how the tokenizer works: it describes a stuck point by its features.
+
+<a id="defensive-swarm-and-watchdog"></a>
+<a id="blu4--autonomous-defense-and-incident-response"></a>
+
+## BLU4 · Autonomous defense and incident response
+
+The application can still respond while traffic takes an unapproved route. The route-change test below shows when the watchdog paused the protected operation and what evidence allowed it to resume.
+
+### Live Scrambler rotation in P-BOX
+
+In an owned P-BOX guest, Scrambler completed three live NGINX cutovers between two canary backends. Each cutover began with a signed intent. AntiFlock signed the kernel route it observed, and a separate HTTPS probe checked the application through the selected backend. Predator made the protection decision locally.
+
+![Live BLU3 pilot showing a Scrambler cutover, a watchdog hold that survives restart, verified recovery, and Atlas reporting missing evidence](docs/media/predator-blu3-live-scrambler.gif)
+
+| Step | Observed result |
+| :--- | :--- |
+| **Healthy cutover** | The signed route matched the approved path and the HTTPS probe passed. Predator allowed the protected operation. |
+| **Route mismatch and restart** | The HTTPS probe passed. The signed route differed from the approved path, so Nano triggered a hold. The hold and redacted incident survived a receiver restart with the evidence source absent. |
+| **Verified recovery** | Fresh route and application evidence verified the last good path. Predator allowed the protected operation again. |
+| **Report removal** | Atlas showed missing coverage when the receiver report disappeared. |
+
+CircuitPool rechecked a separately signed historical review after reopening and marked it stale at expiry. The GIF includes seven native status captures from the disposable Debian guest. Atlas read the live receiver report over loopback, and Chrome rendered the recorded states in a replay test.
+
+### BLU3 watchdog terminal demo
+
+The left terminal sends a signed AntiFlock test event that reports a route change. The right terminal shows the enrolled BLU3 receiver handling it on the same Windows machine.
+
+![Two terminals showing a signed route change, Nano pausing, Atlas QOTC coordinating three workers, and a single owner alert](docs/media/predator-blu3-canary-demo.gif)
+
+Nano returned `PAUSE`. Atlas QOTC ran on the receiver's CPU and ordered checks for three sources. AgentPool read the signed route, endpoint, and identity evidence in parallel. The receiver requested review until independent evidence supported the change. CircuitPool then admitted the owner-authorized `ALERT_OWNER` action.
+
+The receiver reopened its inbox and processed the same signed event again. The inbox still held one alert. Removing the owner's grant sent the case back to `REQUEST_REVIEW`.
+
+This recording uses synthetic evidence sent over Windows loopback. The watchdog, QOTC planner, worker dispatch, policy checks, and inbox writes ran live in the local development build.
+
+### Proposed response architecture
+
+**Proposed architecture.** The swarm fans out evidence work across scoped workers. A local watchdog can pause or observe and fail closed; the receiving owner's policy gate controls any response.
+
+```mermaid
+flowchart TD
+    T["Host, network, and identity telemetry"] --> W["Nano watchdog<br/>pause / observe; fail closed"]
+    W --> F["Incident fanout<br/>AgentPool / CFC"]
+    F --> E["Evidence worker<br/>process / file / packet / auth"]
+    F --> S["Scope worker<br/>affected assets / identities"]
+    F --> B["Behavior worker<br/>TTP / chain / confidence"]
+    F --> C["Containment worker<br/>suggest lowest-risk step"]
+    E --> X["Correlated incident state<br/>confidence / contradictions / missing evidence"]
+    S --> X
+    B --> X
+    X --> G["Receiver policy gate<br/>local authority"]
+    C --> G
+    G -->|pre-authorized| A["Contain / revoke / isolate / alert"]
+    G -->|uncertain or outside policy| H["Observe / preserve / request review"]
+```
+
+The workers return evidence and scoped recommendations; fanout does not multiply authority. Correlation keeps confidence, contradictions, and missing evidence visible across identity, endpoint, network, application/source, and known-technique signals. No single telemetry stream defines the attacker.
+
+Attribute only as far as defense requires: **anomaly → compromised session or host → activity cluster → probable campaign or TTP → human actor**. A high-confidence local compromise can justify containment before campaign attribution is known. Automatic action must fit the receiver's pre-authorized local policy; otherwise the gate observes, preserves evidence, or asks for review.
+
+The watchdog and response flow are design direction. [SAFETY.md](SAFETY.md) distinguishes required policy from controls demonstrated in code; this section does not claim a deployed autonomous response feature.
+
+<a id="atlas-delivery"></a>
+<a id="atl4s--offline-validation-and-delivery"></a>
+
+## ATL4S · Offline validation and delivery
+
+**ATL4S is the Gen4 delivery capability.** The original Atlas Delivery run tested operator approval, offline installation, rollback, and signed receipts.
+
+We qualified one synthetic audit-logging repair on an owned, disconnected P-BOX Linux guest. Atlas installed from read-only media. The operator approved the exact plan. Atlas enabled audit logging and verified that the report stayed the same. The change survived a guest reboot. Rollback restored the original settings. After a signed revocation, Atlas refused a fresh attempt to apply the repair.
+
+![Atlas Delivery on a disconnected Linux guest. The operator approves the audit-logging change, applies it once, reboots, rolls it back, and hands signed receipts to a reviewer.](docs/media/predator-atlas-delivery.gif)
+
+The reviewer verified apply and rollback under two separate challenges and recovered both signed receipts after the transfer copies were removed.
+
+| Measured in this qualification | Result |
+| :--- | :--- |
+| Signed repair package | 978 bytes |
+| Offline installation | 4.88 seconds with dependencies staged |
+| First apply | 115 milliseconds |
+| Approved apply attempts / commits | 2 / 1 |
+| Model inference calls / QPU calls | 0 / 0 |
+
+[Read the qualification evidence and run conditions](docs/research/atlas-delivery-qualification.md)
+
+## Gen3 research and architecture
+
+[Subsystem map](#predator-subsystem-map) · [Model 1 and replay](#self-improvement-loop) · [Quantum experiments](#gen3-quantum-comm-ops) · [Software repair studies](#banked-scientific-results) · [Glossary](#glossary)
 
 ### Predator subsystem map
 
@@ -56,120 +238,56 @@ flowchart TD
     E -.-> B["Broader receiver rollout"]
 ```
 
-<a id="atlas-delivery"></a>
-<a id="atl4s--offline-validation-and-delivery"></a>
+<p align="center">
+  <img src="docs/assets/readme-hero.svg" width="100%" alt="Predator by Aether AI — Map the chain. Fix the risk. Prove the result.">
+</p>
 
-## ATL4S · Offline validation and delivery
+<p align="center">
+  <a href="#attack-chain-coverage"><img src="docs/assets/badge-attack-chains.svg" height="32" alt="424 source-bank Gen3 chains"></a>
+  <a href="#live-predator-red-team"><img src="docs/assets/badge-scoped-work.svg" height="32" alt="Scope before testing"></a>
+  <a href="#the-cli-crucible-and-the-research-loop"><img src="docs/assets/badge-gen3-research.svg" height="32" alt="Gen3 research is active"></a>
+</p>
 
-**ATL4S is the Gen4 delivery capability.** The original Atlas Delivery run tested operator approval, offline installation, rollback, and signed receipts.
+### Status at a glance (November 2026)
 
-We qualified one synthetic audit-logging repair on an owned, disconnected P-BOX Linux guest. Atlas installed from read-only media. The operator approved the exact plan. Atlas enabled audit logging and verified that the report stayed the same. The change survived a guest reboot. Rollback restored the original settings. After a signed revocation, Atlas refused a fresh attempt to apply the repair.
-
-![Atlas Delivery on a disconnected Linux guest. The operator approves the audit-logging change, applies it once, reboots, rolls it back, and hands signed receipts to a reviewer.](docs/media/predator-atlas-delivery.gif)
-
-The reviewer verified apply and rollback under two separate challenges and recovered both signed receipts after the transfer copies were removed.
-
-| Measured in this qualification | Result |
+| Area | Status |
 | :--- | :--- |
-| Signed repair package | 978 bytes |
-| Offline installation | 4.88 seconds with dependencies staged |
-| First apply | 115 milliseconds |
-| Approved apply attempts / commits | 2 / 1 |
-| Model inference calls / QPU calls | 0 / 0 |
+| **Gen3 work at the time** | Gen3 research, scoped demonstrations, and selected open-source studies. |
+| **Evidence rule** | Candidate rankings and model suggestions guide investigation; only supported results are banked. |
+| **Gen4 research** | [Atlas Delivery](#atlas-delivery) qualified one synthetic repair offline. Cost-aware compute, broader repair distribution, and gated learning are research directions. |
+| **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
 
-[Read the qualification evidence and run conditions](docs/research/atlas-delivery-qualification.md)
+### How to read our numbers
 
-<a id="defensive-swarm-and-watchdog"></a>
-<a id="blu4--autonomous-defense-and-incident-response"></a>
-
-## BLU4 · Autonomous defense and incident response
-
-**Proposed architecture.** The swarm fans out evidence work across scoped workers. A local watchdog can pause or observe and fail closed; the receiving owner's policy gate controls any response.
-
-```mermaid
-flowchart TD
-    T["Host, network, and identity telemetry"] --> W["Nano watchdog<br/>pause / observe; fail closed"]
-    W --> F["Incident fanout<br/>AgentPool / CFC"]
-    F --> E["Evidence worker<br/>process / file / packet / auth"]
-    F --> S["Scope worker<br/>affected assets / identities"]
-    F --> B["Behavior worker<br/>TTP / chain / confidence"]
-    F --> C["Containment worker<br/>suggest lowest-risk step"]
-    E --> X["Correlated incident state<br/>confidence / contradictions / missing evidence"]
-    S --> X
-    B --> X
-    X --> G["Receiver policy gate<br/>local authority"]
-    C --> G
-    G -->|pre-authorized| A["Contain / revoke / isolate / alert"]
-    G -->|uncertain or outside policy| H["Observe / preserve / request review"]
-```
-
-The workers return evidence and scoped recommendations; fanout does not multiply authority. Correlation keeps confidence, contradictions, and missing evidence visible across identity, endpoint, network, application/source, and known-technique signals. No single telemetry stream defines the attacker.
-
-Attribute only as far as defense requires: **anomaly → compromised session or host → activity cluster → probable campaign or TTP → human actor**. A high-confidence local compromise can justify containment before campaign attribution is known. Automatic action must fit the receiver's pre-authorized local policy; otherwise the gate observes, preserves evidence, or asks for review.
-
-The watchdog and response flow are design direction. [SAFETY.md](SAFETY.md) distinguishes required policy from controls demonstrated in code; this section does not claim a deployed autonomous response feature.
-
-### BLU3 watchdog terminal demo
-
-The left terminal sends a signed AntiFlock test event that reports a route change. The right terminal shows the enrolled BLU3 receiver handling it on the same Windows machine.
-
-![Two terminals showing a signed route change, Nano pausing, Atlas QOTC coordinating three workers, and a single owner alert](docs/media/predator-blu3-canary-demo.gif)
-
-Nano returned `PAUSE`. Atlas QOTC ran on the receiver's CPU and ordered checks for three sources. AgentPool read the signed route, endpoint, and identity evidence in parallel. The receiver requested review until independent evidence supported the change. CircuitPool then admitted the owner-authorized `ALERT_OWNER` action.
-
-The receiver reopened its inbox and processed the same signed event again. The inbox still held one alert. Removing the owner's grant sent the case back to `REQUEST_REVIEW`.
-
-This recording uses synthetic evidence sent over Windows loopback. The watchdog, QOTC planner, worker dispatch, policy checks, and inbox writes ran live in the local development build.
-
-### Live Scrambler rotation in P-BOX
-
-In an owned P-BOX guest, Scrambler completed three live NGINX cutovers between two canary backends. Each cutover began with a signed intent. AntiFlock signed the kernel route it observed, and a separate HTTPS probe checked the application through the selected backend. Predator made the protection decision locally.
-
-![Live BLU3 pilot showing a Scrambler cutover, a watchdog hold that survives restart, verified recovery, and Atlas reporting missing evidence](docs/media/predator-blu3-live-scrambler.gif)
-
-| Step | Observed result |
+| Label | Meaning |
 | :--- | :--- |
-| **Healthy cutover** | The signed route matched the approved path and the HTTPS probe passed. Predator allowed the protected operation. |
-| **Route mismatch and restart** | The HTTPS probe passed. The signed route differed from the approved path, so Nano triggered a hold. The hold and redacted incident survived a receiver restart with the evidence source absent. |
-| **Verified recovery** | Fresh route and application evidence verified the last good path. Predator allowed the protected operation again. |
-| **Report removal** | Atlas showed missing coverage when the receiver report disappeared. |
-
-CircuitPool rechecked a separately signed historical review after reopening and marked it stale at expiry. The GIF includes seven native status captures from the disposable Debian guest. Atlas read the live receiver report over loopback, and Chrome rendered the recorded states in a replay test.
-
-<a id="clean-worktrees-and-unlimited-context"></a>
-<a id="predator-rc-browser-views-and-ctf-work"></a>
+| **MET** / **NOT MET** / **NOT RUN** | Every gate was preregistered before the run; the verdict is reported either way, misses included. |
+| **measured on IBM hardware** | A run on a real IBM quantum device, with IBM's billed time and signed receipt. |
+| **measured on a simulator** | A classical simulation of a quantum circuit (FakeFez models one IBM device). No hardware time. |
+| **measured on fixtures, no quantum-computer time** | A run on fixture tasks: tasks with a known answer, scored by a deterministic checker. |
+| **modelled** | Arithmetic from measured per-unit costs; not a run. |
+| **built, not yet run** | Code exists and passed offline tests; nothing paid has executed. |
+| **scripted agents** | Stand-ins that follow a fixed script; not reasoning models. |
 
 <details>
-<summary><strong>The private CLI around it</strong></summary>
+<summary><strong>Gen3 research timeline and status · November 2026</strong></summary>
 
-### The private CLI around it
+### Where Predator is today (November 2026)
 
-The private **Predator CLI** brings research, tools and persistent evidence into one conversation: choose an available Aether model, keep each run attached to its sources and approved scope, continue from saved work. Restart checks verify the task, worktree and memory-pool identity.
+| Period | Recorded milestone |
+| --- | --- |
+| March–October | Gen2 research developed into scoped Gen3 repository and lab missions. The October bounty reports closed as informational. |
+| Late October–November | One IBM job carried 400 sealed briefings in five billed seconds. All arrived intact across three message sets. The figures measure batched communication. |
+| November | Model 1 reached 91% accuracy on 400 held-out synthetic cases. Later tests exposed false positives and weak performance on cases where the model got stuck. |
+| November 9–17 | Recorded and scripted comparisons tested how search order affected coverage. The Gen3 replay covered one mission. |
 
-| Capability | What it does |
-| :--- | :--- |
-| **Research and Drive** | Cross-reference chains and CVEs, review candidates, run approved investigation and validation stages. |
-| **Predator RC** | Follow browser and CLI activity through an encrypted relay, take over, hand control back. |
-| **[P-BOX](#p-box)** | Spawn a disposable Linux pwnbox for a confirmed mission, with live viewing, operator control and automatic cleanup. |
-| **Guest consoles** | Work through supported Pwnbox/noVNC sessions or an owned VM in an authorized training lab. |
-
-<details>
-<summary><strong>Browser, RC, and guest-session status</strong></summary>
-
-Supported Pwnbox/noVNC sessions have recorded attachment, observation, reviewed input, human takeover, resume and cleanup. An owned Ubuntu VM supplied the Academy workflow shown earlier. Other CTF, Sherlock, VM and VPN environments need their own scope and validation.
-
-RC is in controlled private preview: the production viewer and relay have been exercised in an owner validation; the complete sign-in, mission selection and controller hand-back journey remains under validation. Browser and guest sessions need a fresh check after interruption.
-
-</details>
+[Model 1 results and controls](#self-improvement-loop) · [Communication experiments](#gen3-quantum-comm-ops) · [Search-order study](docs/research/search-order.md)
 
 </details>
 
 <a id="p-box-htb-training"></a>
 
-<a id="live-predator-red-team"></a>
-<a id="r4d--authorized-offensive-security"></a>
-
-## R4D · Authorized security testing in P-BOX and HTB
+## P-BOX and HTB training
 
 <a id="p-box"></a>
 <a id="disposable-pwnbox-for-autonomous-missions"></a>
@@ -241,121 +359,31 @@ The [earlier Pwnbox console preview](docs/media/predator-pwnbox-ttl-preview.gif)
 
 **[Browse all HTB modules, certificates, and replays →](docs/htb/README.md)**
 
-<a id="gen3-private-security"></a>
-
-## Gen3 Private Security
-
-**Five scoped research records from October 2026, each with validation and disclosure status kept separate.** Gen3 names Predator's current research workflow and the evidence it leaves; it is a method, not a measured quantum advantage.
-
-| Target | Public material | Status |
-| :--- | :--- | :--- |
-| **Vercel AI SDK** | [Redacted local P-BOX replay](docs/pbox-vercel-ai-sdk-showcase.md) | Verified local result with synthetic values; no production access. |
-| **Gemini CLI** | [Sanitized Crucible sprint graphic](docs/assets/gemini-cli-crucible-sprint.svg) | Three private Google Cloud VRP reports under triage; no assigned severity or reward. |
-| **GitLab Duo** | [Private-research tactic map](docs/assets/gitlab-duo-crucible-private.svg) | Owner-controlled local validation; no vulnerability report filed. |
-| **GitLab for VS Code** | [Predator P-BOX research visual](docs/pbox-gitlab-extension-research-visual.md) | Private report filed; technical record private. |
-| **Anthropic SDK** | [Conditional AX research map](docs/assets/anthropic-sdk-crucible-private.svg) | Three owner-controlled local paths from one shared boundary; no report filed. |
+<a id="clean-worktrees-and-unlimited-context"></a>
+<a id="predator-rc-browser-views-and-ctf-work"></a>
 
 <details>
-<summary><strong>The five records, one by one (figures and disclosure limits)</strong></summary>
+<summary><strong>The private CLI around it</strong></summary>
 
-### Vercel AI SDK: redacted local P-BOX replay
+### The private CLI around it
 
-A **local security test of the Vercel AI SDK** in Predator's P-BOX. The public replay shows the disposable Linux desktop and a verified local result, with synthetic values; no Vercel production account or service was accessed.
+The private **Predator CLI** brings research, tools and persistent evidence into one conversation: choose an available Aether model, keep each run attached to its sources and approved scope, continue from saved work. Restart checks verify the task, worktree and memory-pool identity.
 
-<p align="center">
-  <a href="docs/pbox-vercel-ai-sdk-showcase.md"><img src="docs/media/predator-pbox-vercel-ai-sdk-public.gif" width="960" alt="Redacted Predator P-BOX replay of local Vercel AI SDK security research. Actual terminal execution remains visible; private commands and finding-specific output are blurred, while synthetic saved values remain redacted."></a><br>
-  <sub>Five actual guest captures · seven replay frames · selective FFmpeg blur · <a href="docs/pbox-vercel-ai-sdk-showcase.md">provenance and disclosure limits</a></sub>
-</p>
+| Capability | What it does |
+| :--- | :--- |
+| **Research and Drive** | Cross-reference chains and CVEs, review candidates, run approved investigation and validation stages. |
+| **Predator RC** | Follow browser and CLI activity through an encrypted relay, take over, hand control back. |
+| **[P-BOX](#p-box)** | Spawn a disposable Linux pwnbox for a confirmed mission, with live viewing, operator control and automatic cleanup. |
+| **Guest consoles** | Work through supported Pwnbox/noVNC sessions or an owned VM in an authorized training lab. |
 
-### Gemini CLI: private Crucible sprint
+<details>
+<summary><strong>Browser, RC, and guest-session status</strong></summary>
 
-On **October 9, 2026** Predator's manual research workflow ran a deep Gemini CLI Crucible sprint across the **C1 → Q173 checkpoint span**. Three reports were filed privately with Google Cloud VRP that day; they remain under triage with no severity or reward assigned.
+Supported Pwnbox/noVNC sessions have recorded attachment, observation, reviewed input, human takeover, resume and cleanup. An owned Ubuntu VM supplied the Academy workflow shown earlier. Other CTF, Sherlock, VM and VPN environments need their own scope and validation.
 
-<p align="center">
-  <img src="docs/assets/gemini-cli-crucible-sprint.svg" width="960" alt="Aether AI Predator Gemini CLI Crucible sprint, October 9, 2026: three private filings, C1 to Q173 checkpoint span, and a high-level MITRE ATT&amp;CK tactic map."><br>
-  <sub>Public taxonomy only: Defense Evasion → Execution → Credential Access → Exfiltration. No reproduction details or credential material.</sub>
-</p>
-
-#### Sanitized research energy
-
-<p align="center">
-  <img src="docs/assets/gemini-cli-crucible-energy-public.svg" width="960" alt="Two sanitized views of one caller-calibrated research model: generic additive terms and a conditional model comparison. The values are not measured vulnerability severity.">
-</p>
-
-Two views of **one caller-calibrated model checkpoint**, private attack-condition labels removed. Its weights are research bookkeeping: they do not verify a finding, measure exploit probability, establish quantum advantage, or set a Google bounty tier. Validation evidence stays in the private reports while triage is pending.
-
-### GitLab Duo: private Crucible research
-
-An owner-controlled GitLab Duo sprint began **October 9, 2026**; the graphic is a **C1 → Q48 snapshot from October 10**; later manual checkpoints remain private. Labels mark research checkpoints, not executed quantum interventions or a paid CFC run. The local result maps at the [MITRE ATT&CK](https://attack.mitre.org/tactics/) tactic level to **Execution → Credential Access → Exfiltration**: a research map of an owned test, not a claim about an attack on another user.
-
-**Private findings: technical details not disclosed, no vulnerability report filed, no severity or bounty assigned.** The saved evidence does not establish zero-click execution or a sandbox escape.
-
-<p align="center">
-  <img src="docs/assets/gitlab-duo-crucible-private.svg" width="960" alt="Aether AI Predator GitLab Duo private Crucible research, begun October 9, 2026. Manual C1 to Q48 checkpoint span and owner-controlled lab tactic map: Execution, Credential Access, Exfiltration. Not reported or technically disclosed."><br>
-  <sub>October 10 snapshot · owner-controlled validation · tactic names only · no reproduction steps, secrets, or third-party data</sub>
-</p>
-
-### GitLab for VS Code: private report filed
-
-An owner-controlled research record was banked and a private report filed. Technical details and evidence stay private while disclosure is coordinated.
-
-### Anthropic SDK: private Crucible research
-
-On **October 10, 2026** Predator banked **AX001–AX003**: three conditional outcomes of one shared trust boundary in owner-controlled local fixtures, with public [MITRE ATT&CK](https://attack.mitre.org/tactics/) lenses **Collection**, **Credential Access** and **Execution**. Parallel research paths, not one attack sequence or three confirmed vulnerabilities. The evidence does not establish a deployed lower-trust writer route, Claude-selected tool action, real credential exposure, or deployed code execution. **No vulnerability report filed; no severity or bounty assigned.** Reproduction details private.
-
-<p align="center">
-  <img src="docs/assets/anthropic-sdk-crucible-private.svg" width="960" alt="Aether AI Predator Anthropic SDK private Crucible research, banked October 10, 2026: AX001 Collection, AX002 Credential Access, and AX003 Execution as parallel conditional owner-controlled local paths. No deployed route, Claude-selected action, real secret, filed report, or assigned severity."><br>
-  <sub>Owner-controlled fixtures · parallel tactic lenses · no reproduction steps, secrets, or third-party data</sub>
-</p>
+RC is in controlled private preview: the production viewer and relay have been exercised in an owner validation; the complete sign-in, mission selection and controller hand-back journey remains under validation. Browser and guest sessions need a fresh check after interruption.
 
 </details>
-
-## Gen3 research and architecture
-
-<p align="center">
-  <img src="docs/assets/readme-hero.svg" width="100%" alt="Predator by Aether AI — Map the chain. Fix the risk. Prove the result.">
-</p>
-
-<p align="center">
-  <a href="#attack-chain-coverage"><img src="docs/assets/badge-attack-chains.svg" height="32" alt="424 source-bank Gen3 chains"></a>
-  <a href="#live-predator-red-team"><img src="docs/assets/badge-scoped-work.svg" height="32" alt="Scope before testing"></a>
-  <a href="#the-cli-crucible-and-the-research-loop"><img src="docs/assets/badge-gen3-research.svg" height="32" alt="Gen3 research is active"></a>
-</p>
-
-### Status at a glance (November 2026)
-
-| Area | Status |
-| :--- | :--- |
-| **Gen3 work at the time** | Gen3 research, scoped demonstrations, and selected open-source studies. |
-| **Evidence rule** | Candidate rankings and model suggestions guide investigation; only supported results are banked. |
-| **Gen4 research** | [Atlas Delivery](#atlas-delivery) qualified one synthetic repair offline. Cost-aware compute, broader repair distribution, and gated learning are research directions. |
-| **Not shown** | No bounty has paid, no self-improvement has been demonstrated, and no quantum advantage has been established. |
-
-### How to read our numbers
-
-| Label | Meaning |
-| :--- | :--- |
-| **MET** / **NOT MET** / **NOT RUN** | Every gate was preregistered before the run; the verdict is reported either way, misses included. |
-| **measured on IBM hardware** | A run on a real IBM quantum device, with IBM's billed time and signed receipt. |
-| **measured on a simulator** | A classical simulation of a quantum circuit (FakeFez models one IBM device). No hardware time. |
-| **measured on fixtures, no quantum-computer time** | A run on fixture tasks: tasks with a known answer, scored by a deterministic checker. |
-| **modelled** | Arithmetic from measured per-unit costs; not a run. |
-| **built, not yet run** | Code exists and passed offline tests; nothing paid has executed. |
-| **scripted agents** | Stand-ins that follow a fixed script; not reasoning models. |
-
-<details>
-<summary><strong>Gen3 research timeline and status · November 2026</strong></summary>
-
-### Where Predator is today (November 2026)
-
-| Period | Recorded milestone |
-| --- | --- |
-| March–October | Gen2 research developed into scoped Gen3 repository and lab missions. The October bounty reports closed as informational. |
-| Late October–November | One IBM job carried 400 sealed briefings in five billed seconds. All arrived intact across three message sets. The figures measure batched communication. |
-| November | Model 1 reached 91% accuracy on 400 held-out synthetic cases. Later tests exposed false positives and weak performance on cases where the model got stuck. |
-| November 9–17 | Recorded and scripted comparisons tested how search order affected coverage. The Gen3 replay covered one mission. |
-
-[Model 1 results and controls](#self-improvement-loop) · [Communication experiments](#gen3-quantum-comm-ops) · [Search-order study](docs/research/search-order.md)
 
 </details>
 
@@ -448,6 +476,8 @@ Gen3 seeks attributable quantum advantage over credible AI-only and classical al
 <a id="mitre-attck-chain-library"></a>
 
 ### Where the pins come from: the ATT&CK chain library
+
+The V17 library catalogs **426 research chains across 18 routing categories**. The V16 figures below retain their original snapshot of 424 chains. Historical recordings likewise use the component names in effect for each run.
 
 **424 source-bank chains · 18 routing buckets · October 10, 2026 V16 registry snapshot.** The library supplies chain definitions, prerequisites and references for candidate generation. 424 is **catalog coverage**, not 424 tested exploits or calibrated energy models; most profile slots are unmodeled. The map shows the [15 current MITRE ATT&CK Enterprise tactics](https://attack.mitre.org/tactics/) beside Aether's AI injection, [MCP](https://owasp.org/www-project-mcp-top-10/) and memory-safety research areas; Predator's routing labels are kept separate from MITRE's tactic names.
 
@@ -699,16 +729,7 @@ The research loop starts where Model 1 gets stuck. It aims to verify a useful ne
 
 ### The three engines, in plain words
 
-**1. Adaptive energy tokenizer (Nano): turns "stuck" into a small search.**
-
-<p align="center">
-  <a href="docs/assets/engine-nano-tokenizer.svg"><img src="docs/assets/engine-nano-tokenizer.svg" width="960" alt="Nano encodes a saved halt as bounded tool-call choices, assigns hand-written energy estimates without seeing the answer, and updates the next choice from blind feedback. A verifier-confirmed hit stops the search. The scripted reader improved search efficiency; Model 1's PL1 test showed no lift over random hints."></a>
-</p>
-
-- *What it does.* It writes the point where Model 1 got stuck as a handful of choices: here, which tool calls the pin should hold. Each choice gets one number, the energy: a guess at how close it is, made without seeing the answer.
-- *Why "adaptive".* After every try it narrows where to look next, from a one-word answer: miss, colder, warmer or hit. Its first version is called the lockpick.
-- *Where it stands.* With a scripted reader in Model 1's place, on 260 test stuck points, the lockpick reached a verified claim in about 2 tries, where random search needed about 23 (a miss counted as 32). Adding every possible call at once, the brute-force way, also took about 2. With Model 1 reading its hint (PL1, below), it did no better than a random hint: 15 against 11 to 19. Its score is hand-written for this one lane.
-- *Why features, not position.* Recorded Gen3 outcomes follow the attack mechanism, not where a candidate sits in a list ([search order](#search-order)). That agrees with how the tokenizer works: it describes a stuck point by its features.
+**1. Nano’s adaptive energy tokenizer** represents a stalled case as a small set of scored choices. [See the tokenizer figure and measured results](#how-nano-represents-a-stalled-case).
 
 **2. Brute-force engine: tries candidates, does not think.**
 
@@ -731,25 +752,6 @@ The research loop starts where Model 1 gets stuck. It aims to verify a useful ne
 - *Why "adaptive" and "quantum".* For each part it picks how to run it: pass straight through, a plain linear map, a compressed (low-rank) version of that map, or a 3-qubit quantum circuit. Each is judged against a classical version of the same size, and the classical options often win. The quantum compiler it builds on turns a QUBO scorecard into a circuit a device can run; on the IBM [Fez pilot](#joint5-compiler-the-ibm-fez-hardware-result) its joint5 path used 28.5 % fewer two-qubit gates, though not at every size in simulation.
 - *Where it stands.* Toy networks only (parity, addition, a small 3-SAT puzzle), on a classical simulator, with many negative results. By its own record, nothing in AQRC itself has run on quantum hardware. It has never compiled a step of Model 1's. In the loop its job is design: turn a step Model 1 proved into a part the system can replay.
 
-### Nano language and its search mechanics
-
-Nano is the deterministic language/runtime layer in this architecture. Its compiler turns `.nano` source into validated intermediate code; a deterministic runtime runs that code with host-provided inputs. The host gate keeps final execution authority local.
-
-```mermaid
-flowchart LR
-    S[".nano source"] --> C["Compiler<br/>lexer → parser → type checks"]
-    C --> IR["Validated IR"]
-    IR --> R["Deterministic runtime<br/>host-injected inputs"]
-    R --> G["Host gate<br/>scope + local authority"]
-    G --> L["Ordered run log + receipt"]
-    L --> V["Independent verifier"]
-    V -->|supported| B["Evidence / replay candidate"]
-    V -->|unknown or refuted| H["Record, halt, or review"]
-```
-
-**Keep two tokenizers distinct.** The compiler lexer tokenizes Nano source syntax. The adaptive energy tokenizer described above is a search mechanic: it maps a stuck state to a small set of scored choices. A separate classical brute-force engine tries those choices, or exhaustively checks a small finite space. Search can propose and rank candidates; native checks and the independent verifier decide whether a result holds. See [the three engines](#three-engines) for the measured limits.
-
-This diagram describes an execution boundary, not a claim that every component is shipped as a public product. Optional quantum search can supply candidates, but it does not decide truth or grant execution authority.
 
 ### Two doors when Model 1 fails
 
