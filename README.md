@@ -10,21 +10,13 @@ Predator is Aether AI’s cybersecurity platform for authorized security testing
 
 <a id="what-has-been-validated"></a><a id="platform-capabilities"></a><a id="start-here"></a>
 
-<details>
-<summary><strong>Contents</strong></summary>
+[Subsystem map](#predator-subsystem-map) · [R4D](#r4d--authorized-offensive-security) · [Nano](#nano-language-and-its-search-mechanics) · [Model 1](#model-1-and-self-improvement-research) · [BLU4](#defensive-swarm-and-watchdog) · [ATL4S](#atlas-delivery)
 
-- [Platform overview](#predator-subsystem-map) — subsystem map and evidence workflow
-- [Security workflows](#security-workflows) — [R4D and Gen3 casework](#gen3-private-security), [Nano](#nano-language-and-its-search-mechanics), [BLU4](#defensive-swarm-and-watchdog), [ATL4S](#atlas-delivery)
-- [Engineering and operator tools](#engineering-and-operator-tools) — P-BOX, HTB, the CLI, Crucible, the chain and CVE libraries, CodePro, and the pools
-- [Research and results](#research-and-results) — [Gen3 history](#gen3-research-and-architecture), generations, Model 1, quantum experiments, and software repair studies
-- [Evidence and glossary](#evidence-and-glossary) — [evidence index](#read-the-evidence) and terminology
-- [Access and participation](#access-and-participation) — engagements, community, and developer access
-
-</details>
+[Engineering](#engineering-and-operator-tools) · [Research and results](#research-and-results) · [Evidence and glossary](#evidence-and-glossary) · [Access](#access-and-participation)
 
 ## Predator subsystem map
 
-The map covers the operator interfaces, research loop, quantum backends, and BLU3 receiver. Solid arrows show documented or demonstrated handoffs. Dashed arrows and outlines mark optional, proposed, or plan-only paths.
+R4D is the red-team subsystem. Nano runs rules and records decisions. Model 1 is Aether’s training project. BLU4 handles defense and incident response, and ATL4S delivers approved repairs offline. In the map, solid lines show documented handoffs. Dashed lines mark proposed or optional paths.
 
 [![Predator subsystem map linking the CLI and MCP, research libraries, Crucible, System 1 and System 2, Nano, ATLAS, IBM hardware, BLU3, verification, replay, training, and Ship](docs/assets/predator-subsystem-map.svg)](docs/assets/predator-subsystem-map.svg)
 
@@ -60,7 +52,7 @@ flowchart TD
 
 ### R4D · Authorized offensive security
 
-R4D is Predator’s Gen4 red-team capability. Its research history includes five October 2026 case files covering the Vercel AI SDK, Gemini CLI, GitLab, and the Anthropic SDK. Each record identifies the environment tested and the disclosure status at the time.
+R4D is Predator’s Gen4 subsystem for authorized security testing. Its Gen3 case files show what Aether tested, where it ran, and what was reported. The attack-chain and CVE libraries below provide the research references.
 
 <a id="gen3-private-security"></a><a id="vercel-ai-sdk-redacted-local-p-box-replay"></a>
 
@@ -129,11 +121,64 @@ On **October 10, 2026** Predator banked **AX001–AX003**: three conditional out
 
 [Explore the P-BOX environment and authorized training replays](#p-box-htb-training).
 
+<a id="research-sources"></a>
+<a id="attack-chain-coverage"></a>
+
+<a id="mitre-attck-chain-library"></a>
+
+<a id="where-the-pins-come-from-the-attck-chain-library"></a>
+
+#### Attack-chain library
+
+V17 catalogs **426 research chains in 18 categories**. Each entry records a hypothesis, its prerequisites, and its sources. A finding requires separate verification. The October 2026 V16 figure shows the earlier count of **424** and distinguishes [MITRE ATT&CK Enterprise tactics](https://attack.mitre.org/tactics/) from Aether’s AI injection, [MCP](https://owasp.org/www-project-mcp-top-10/) and memory-safety research areas. Most entries have no calibrated energy model.
+
+<p align="center">
+  <img src="docs/assets/attack-buckets-v16.svg" width="960" alt="Predator research map: 424 source-bank chains, 15 MITRE ATT&amp;CK Enterprise tactic labels, 18 routing buckets, and separate Aether areas for AI injection, MCP Top 10, and memory-safety primitives. GX Gemini CLI, GLX GitLab Duo, and AX Anthropic SDK are case-family labels only."><br>
+  <sub><a href="docs/assets/attack-buckets-v16.svg">Open the full-size research map</a> · GX, GLX, and AX are public case-family labels; no exploit steps are shown.</sub>
+</p>
+
+<details>
+<summary><strong>What a chain contains, research mode, and the AX family</strong></summary>
+
+| What a chain contains | Why it helps |
+| :--- | :--- |
+| **Connected steps** | Show how a proposed path depends on earlier conditions. |
+| **Prerequisites and references** | Keep the model tied to stated assumptions and cited sources. |
+| **Routing category** | Organize the review around the relevant research surface. |
+
+<a id="research-mode-start-with-a-chain-follow-the-cves"></a>
+
+**Research mode** follows chain and CVE references to develop cited hypotheses, counterexamples and proposed extensions; it is the c-stage of a pin. Source review and checks on the software must establish observed behavior before a modeled path becomes a finding.
+
+##### AX · Anthropic SDK
+
+AX001, AX002 and AX003 mark conditional local research paths with **Collection**, **Credential Access** and **Execution** tactic lenses. They share one trust boundary and are shown separately in the [Anthropic research card](docs/assets/anthropic-sdk-crucible-private.svg). The map does not claim a sequential exploit, a deployed integration or a vendor-confirmed finding.
+
+</details>
+
+<a id="cve-research-catalog"></a>
+
+#### CVE catalog and database
+
+The CVE library connects chain references to vulnerability records by CVE ID. The source record describes affected products and links to advisories. Enrichment adds context for review.
+
+| Part of the catalog | What it contributes |
+| :--- | :--- |
+| **CVE source records** | [CVE JSON 5.x](https://github.com/CVEProject/cvelistV5) imports and affected-product information. |
+| **Enrichment** | NVD adds vulnerability information. CISA’s Known Exploited Vulnerabilities (KEV) catalog flags documented exploitation. FIRST EPSS estimates the probability of exploitation. |
+| **Research review** | Deep-cycle integration reads shortlisted full CVE cards before ranking and records what was reviewed. |
+
+<a id="cross-reference-in-research-mode-and-drive"></a>
+
+**Drive** uses the approved mission's pinned evidence for investigation and validation. Coverage and freshness depend on completed imports and pinned snapshots.
+
 <a id="nano-language-and-its-search-mechanics"></a>
 
-### Nano · Language, runtime, and verification
+<a id="nano--language-runtime-and-verification"></a>
 
-Nano compiles `.nano` programs into checked instructions and runs them with inputs from the host. The host decides which operations may run. Each run leaves a record that a separate verifier can check.
+### Nano · Rules, search, and replay
+
+Nano runs the same rule the same way on the same inputs and records each decision. In Predator, the BLU4 watchdog uses Nano to propose a hold. The receiving host decides whether to act. The public repository contains the language, compiler, runtime, and receipt format. [Nano repository](https://github.com/AetherAi4/Nano)
 
 ```mermaid
 flowchart LR
@@ -147,31 +192,71 @@ flowchart LR
     V -->|unknown or refuted| H["Record, halt, or review"]
 ```
 
-**Keep two tokenizers distinct.** The compiler lexer tokenizes Nano source syntax. The adaptive energy tokenizer described below is a search mechanic: it maps a stuck state to a small set of scored choices. A separate classical brute-force engine tries those choices, or exhaustively checks a small finite space. Search can propose and rank candidates; native checks and the independent verifier decide whether a result holds. See [the three engines](#three-engines) for the measured limits.
+<a id="three-engines"></a><a id="the-three-engines-in-plain-words"></a><a id="how-nano-represents-a-stalled-case"></a>
 
-This diagram describes an execution boundary, not a claim that every component is shipped as a public product. Optional quantum search can supply candidates, but it does not decide truth or grant execution authority.
+#### 1. Adaptive energy tokenizer
 
-#### How Nano represents a stalled case
+When a test stalls, the tokenizer describes a few possible choices and scores them. Feedback from each trial changes the next choice. The Nano compiler also has a lexer, which reads program syntax.
 
 <p align="center">
   <a href="docs/assets/engine-nano-tokenizer.svg"><img src="docs/assets/engine-nano-tokenizer.svg" width="960" alt="Nano encodes a saved halt as bounded tool-call choices, assigns hand-written energy estimates without seeing the answer, and updates the next choice from blind feedback. A verifier-confirmed hit stops the search. The scripted reader improved search efficiency; Model 1's PL1 test showed no lift over random hints."></a>
 </p>
 
-- *What it does.* It writes the point where Model 1 got stuck as a handful of choices: here, which tool calls the pin should hold. Each choice gets one number, the energy: a guess at how close it is, made without seeing the answer.
-- *Why "adaptive".* After every try it narrows where to look next, from a one-word answer: miss, colder, warmer or hit. Its first version is called the lockpick.
-- *Where it stands.* With a scripted reader in Model 1's place, on 260 test stuck points, the lockpick reached a verified claim in about 2 tries, where random search needed about 23 (a miss counted as 32). Adding every possible call at once, the brute-force way, also took about 2. With Model 1 reading its hint (PL1, below), it did no better than a random hint: 15 against 11 to 19. Its score is hand-written for this one lane.
-- *Why features, not position.* Recorded Gen3 outcomes follow the attack mechanism, not where a candidate sits in a list ([search order](#search-order)). That agrees with how the tokenizer works: it describes a stuck point by its features.
+On 260 synthetic cases, a scripted reader needed about two tries with the tokenizer, versus 23 with random search and about two with all calls supplied. A miss counted as 32 tries. With Model 1 reading the hints, the tokenizer scored 15 verified cases, within the random range of 11–19. The score was hand-written for this test. [Search-order evidence](#search-order)
+
+#### 2. Classical brute-force engine
+
+This engine tests the choices on a CPU. In the tokenizer experiment it stopped at an independently verified result or after 32 tries. On a separate finite selection task, it checked all 65,536 combinations in each block of 16 and cross-checked the winner.
+
+<p align="center">
+  <a href="docs/assets/engine-classical-search.svg"><img src="docs/assets/engine-classical-search.svg" width="960" alt="The classical engine replays one candidate's tool calls, receives blind feedback, and tries another candidate while the 32-try budget remains. A scripted reader makes a candidate claim; only independent verification ends with a hit. Exhaustion stops without a hit. No model runs inside the engine, and the optional quantum sampler is not wired into this loop."></a>
+</p>
+
+The optional quantum sampler played no part in these runs. A separate Gen2 experiment favored a 90/10 exploration split. A historical Gen3 replay favored the same split on one mission. [Search-order results](#search-order)
+
+#### 3. Reconstruction and replay
+
+Replay runs a previously recorded step. Predator has demonstrated two forms on synthetic tests: a hand-written procedure and a recorded teacher path replayed into the same case. AQRC, the reconstruction compiler in ATLAS, is a separate experiment in making reusable parts from a trained network.
+
+<p align="center">
+  <a href="docs/assets/engine-aqrc-reconstruction.svg"><img src="docs/assets/engine-aqrc-reconstruction.svg" width="960" alt="AQRC checks that a toy-network step repeats across retraining, keeps its function, and affects the output when broken. Passing steps are reconstructed through bypass, linear, low-rank, or simulated 3-qubit routes, compared with a same-size classical baseline, and retained only if behavior matches. These are toy-network simulator results; AQRC has not compiled Model 1 or run on quantum hardware."></a>
+</p>
+
+AQRC checked whether a step recurred after retraining, kept its function, and affected the output. On toy networks, it compared direct, linear, low-rank, and simulated three-qubit replacements against classical baselines. Its results cover simulation only. Compiling Model 1’s own steps remains a research goal. [Separate IBM Fez compiler pilot](#joint5-compiler-the-ibm-fez-hardware-result)
+
+<p align="center">
+  <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-replay.svg" width="960" alt="Design figure with first measurements: replay at about zero model inference. First time: Model 1 reasons, search and tools find the way, the verifier proves it, AQRC compiles a replayable step, Atlas stores it. Next time: a new pin arrives, it matches a stored step, the step is replayed, the result comes back, with model inference near zero. Measured on fixtures: a hand-written replay skill answered 8,400 of 8,400 pins on its home ground with no model but asserted false things on 5 of 11 unfamiliar code shapes; templates compiled from 400 verified traces of the hand-written walker answered 0 percent of unseen pins; replaying a proven path paid only when it handed over the decision, 27 of 32 findings against 13 to 14."></a>
+</p>
+
+A hand-written procedure passed 8,400 checks on familiar inputs and made false assertions on five of 11 unfamiliar shapes. Templates from 400 traces solved 0% of unseen cases. The figure shows the longer-term design for storing verified steps. [Measured teacher-path replay](#replay-path)
+
+<a id="gen3-adaptive-training"></a>
+<a id="self-improvement-loop"></a>
+
+<a id="model-1-and-self-improvement-research"></a>
+
+<a id="gen3--gen4-the-self-improvement-loop"></a>
+
+### Model 1 · Training and replay
+
+Aether trains adapters for a nine-billion-parameter model on synthetic cases with known answers. On 400 held-out cases, accuracy rose from 49% to 91%. On a harder cross-function task, the model verified 18 of 46 planted findings. These runs measure individual skills. Sustained improvement across generations is still an open question.
+
+<p align="center">
+  <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-rsi-loop.svg" width="960" alt="Design figure with what each step has measured: the self-improvement loop. Model 1 works the pin; when it is stuck the exact point is saved. If evidence is missing, door 1, search: an adaptive energy tokenizer (Nano) makes a small search and a classical engine tries candidates, with a quantum oracle optional. If the evidence is on screen, door 2, absorb: train the decision (run D1). Both lead to an independent verifier, then the Atlas bank, then replay at about zero model inference and training into the next Model 1. Status: Model 1, halts, the search door and the verifier measured; the absorb door preregistered; the bank design; replay partly measured; fewer rescues next generation not measured."></a>
+</p>
+
+In a 60-case replay test, an independent verifier confirmed 13–14 of 32 findings when the model started from partial teacher paths and 27 from the full path. False alarms stayed high at every depth. The next registered experiment, D1, tests whether training helps the model decide correctly when the evidence is already visible. [Model 1 experiments, figures, and limitations](#model-1-experiments)
 
 <a id="defensive-swarm-and-watchdog"></a>
 <a id="blu4--autonomous-defense-and-incident-response"></a>
 
 ### BLU4 · Autonomous defense and incident response
 
-The application can still respond while traffic takes an unapproved route. The route-change test below shows when the watchdog paused the protected operation and what evidence allowed it to resume.
+BLU4 checks whether a protected operation can continue and records the incident when it pauses. In the recorded BLU3 pilot, AntiFlock signed the network route it observed, an HTTPS probe checked the application, and the Nano watchdog requested a hold when the route differed from the approved one. The receiver enforced local policy. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) · [Nano repository](https://github.com/AetherAi4/Nano)
 
 #### Live Scrambler rotation in P-BOX
 
-In an owned P-BOX guest, Scrambler completed three live NGINX cutovers between two canary backends. Each cutover began with a signed intent. AntiFlock signed the kernel route it observed, and a separate HTTPS probe checked the application through the selected backend. Predator made the protection decision locally.
+In an Aether-owned P-BOX guest, Scrambler switched three times between two NGINX backends. Each switch began with a signed request.
 
 ![Live BLU3 pilot showing a Scrambler cutover, a watchdog hold that survives restart, verified recovery, and Atlas reporting missing evidence](docs/media/predator-blu3-live-scrambler.gif)
 
@@ -190,15 +275,13 @@ The left terminal sends a signed AntiFlock test event that reports a route chang
 
 ![Two terminals showing a signed route change, Nano pausing, Atlas QOTC coordinating three workers, and a single owner alert](docs/media/predator-blu3-canary-demo.gif)
 
-Nano returned `PAUSE`. Atlas QOTC ran on the receiver's CPU and ordered checks for three sources. AgentPool read the signed route, endpoint, and identity evidence in parallel. The receiver requested review until independent evidence supported the change. CircuitPool then admitted the owner-authorized `ALERT_OWNER` action.
-
-The receiver reopened its inbox and processed the same signed event again. The inbox still held one alert. Removing the owner's grant sent the case back to `REQUEST_REVIEW`.
+Nano requested a pause. Three local workers checked the route, endpoint, and identity. The receiver requested review, then issued one owner-authorized alert. After the receiver reopened its inbox, replaying the signed event produced no duplicate. Removing the owner’s grant returned the case to review.
 
 This recording uses synthetic evidence sent over Windows loopback. The watchdog, QOTC planner, worker dispatch, policy checks, and inbox writes ran live in the local development build.
 
 #### Proposed response architecture
 
-**Proposed architecture.** The swarm fans out evidence work across scoped workers. A local watchdog can pause or observe and fail closed; the receiving owner's policy gate controls any response.
+The proposed response extends the local pilot. Workers gather evidence and recommend actions. The receiving owner sets the policy for containment, revocation, isolation, or notification.
 
 ```mermaid
 flowchart TD
@@ -217,20 +300,16 @@ flowchart TD
     G -->|uncertain or outside policy| H["Observe / preserve / request review"]
 ```
 
-The workers return evidence and scoped recommendations; fanout does not multiply authority. Correlation keeps confidence, contradictions, and missing evidence visible across identity, endpoint, network, application/source, and known-technique signals. No single telemetry stream defines the attacker.
-
-Attribute only as far as defense requires: **anomaly → compromised session or host → activity cluster → probable campaign or TTP → human actor**. A high-confidence local compromise can justify containment before campaign attribution is known. Automatic action must fit the receiver's pre-authorized local policy; otherwise the gate observes, preserves evidence, or asks for review.
-
-The watchdog and response flow are design direction. [SAFETY.md](SAFETY.md) distinguishes required policy from controls demonstrated in code; this section does not claim a deployed autonomous response feature.
+Workers report confidence, contradictions, and gaps across host, network, identity, and application evidence. A receiver can contain a verified compromise before it knows who was responsible. Uncertain cases go to review. [Demonstrated controls and response policy](SAFETY.md)
 
 <a id="atlas-delivery"></a>
 <a id="atl4s--offline-validation-and-delivery"></a>
 
 ### ATL4S · Offline validation and delivery
 
-**ATL4S is the Gen4 delivery capability.** The original Atlas Delivery run tested operator approval, offline installation, rollback, and signed receipts.
+ATL4S delivers a signed repair that a client can apply on a disconnected machine. The operator approves the exact change locally. A reviewer can later verify the signed apply and rollback receipts.
 
-We qualified one synthetic audit-logging repair on an owned, disconnected P-BOX Linux guest. Atlas installed from read-only media. The operator approved the exact plan. Atlas enabled audit logging and verified that the report stayed the same. The change survived a guest reboot. Rollback restored the original settings. After a signed revocation, Atlas refused a fresh attempt to apply the repair.
+The Atlas Delivery qualification covered **one synthetic audit-logging repair** on an Aether-owned Linux guest with no network adapter. The client installed the package from read-only media and the operator approved the change. Logging turned on, report behavior stayed the same, and the repair survived reboot. Repeating the request produced one commit. Rollback restored the original settings, and a signed revocation blocked a fresh apply.
 
 ![Atlas Delivery on a disconnected Linux guest. The operator approves the audit-logging change, applies it once, reboots, rolls it back, and hands signed receipts to a reviewer.](docs/media/predator-atlas-delivery.gif)
 
@@ -432,57 +511,6 @@ Where issued, signed custody binds research stages to source and artifacts. Manu
 Gen3 seeks attributable quantum advantage over credible AI-only and classical alternatives, with matched resources and independent replication. Quantum advantage and a measured Jev contribution remain unestablished. The lockpick figure shows control structure, not a measurement, a severity or a claim of advantage.
 
 </details>
-
-<a id="research-sources"></a>
-<a id="attack-chain-coverage"></a>
-
-<a id="mitre-attck-chain-library"></a>
-
-#### Where the pins come from: the ATT&CK chain library
-
-The V17 library catalogs **426 research chains across 18 routing categories**. The V16 figures below retain their original snapshot of 424 chains. Historical recordings likewise use the component names in effect for each run.
-
-**424 source-bank chains · 18 routing buckets · October 10, 2026 V16 registry snapshot.** The library supplies chain definitions, prerequisites and references for candidate generation. 424 is **catalog coverage**, not 424 tested exploits or calibrated energy models; most profile slots are unmodeled. The map shows the [15 current MITRE ATT&CK Enterprise tactics](https://attack.mitre.org/tactics/) beside Aether's AI injection, [MCP](https://owasp.org/www-project-mcp-top-10/) and memory-safety research areas; Predator's routing labels are kept separate from MITRE's tactic names.
-
-<p align="center">
-  <img src="docs/assets/attack-buckets-v16.svg" width="960" alt="Predator research map: 424 source-bank chains, 15 MITRE ATT&amp;CK Enterprise tactic labels, 18 routing buckets, and separate Aether areas for AI injection, MCP Top 10, and memory-safety primitives. GX Gemini CLI, GLX GitLab Duo, and AX Anthropic SDK are case-family labels only."><br>
-  <sub><a href="docs/assets/attack-buckets-v16.svg">Open the full-size research map</a> · GX, GLX, and AX are public case-family labels; no exploit steps are shown.</sub>
-</p>
-
-<details>
-<summary><strong>What a chain contains, research mode, and the AX family</strong></summary>
-
-| What a chain contains | Why it helps |
-| :--- | :--- |
-| **Connected steps** | Show how a proposed path depends on earlier conditions. |
-| **Prerequisites and references** | Keep the model tied to stated assumptions and cited sources. |
-| **Routing category** | Organize the review around the relevant research surface. |
-
-<a id="research-mode-start-with-a-chain-follow-the-cves"></a>
-
-**Research mode** follows chain and CVE references to develop cited hypotheses, counterexamples and proposed extensions; it is the c-stage of a pin. Source review and checks on the software must establish observed behavior before a modeled path becomes a finding.
-
-##### AX · Anthropic SDK
-
-AX001, AX002 and AX003 mark conditional local research paths with **Collection**, **Credential Access** and **Execution** tactic lenses. They share one trust boundary and are shown separately in the [Anthropic research card](docs/assets/anthropic-sdk-crucible-private.svg). The map does not claim a sequential exploit, a deployed integration or a vendor-confirmed finding.
-
-</details>
-
-<a id="cve-research-catalog"></a>
-
-#### CVE catalog and database
-
-**The vulnerability records the chains anchor to.** Predator keeps a catalog of CVE records, affected products, advisories, problem types and scoring data; CVE IDs tie those records to chain anchors so an investigation can follow the evidence.
-
-| Part of the catalog | What it contributes |
-| :--- | :--- |
-| **CVE source records** | [CVE JSON 5.x](https://github.com/CVEProject/cvelistV5) imports and affected-product information. |
-| **Separate enrichment** | NVD, CISA KEV and FIRST EPSS data beside the source records. |
-| **Research review** | Deep-cycle integration reads shortlisted full CVE cards before ranking and records what was reviewed. |
-
-<a id="cross-reference-in-research-mode-and-drive"></a>
-
-**Drive** uses the approved mission's pinned evidence for investigation and validation. Coverage and freshness depend on completed imports and pinned snapshots.
 
 ### How Predator chooses the next move
 
@@ -714,60 +742,25 @@ Another lab may reach Gen4 first; that is why the map is drawn now. Model labs n
 
 </details>
 
-<a id="gen3-adaptive-training"></a>
-<a id="self-improvement-loop"></a>
+<a id="model-1-experiments"></a>
 
-<a id="model-1-and-self-improvement-research"></a>
+### Model 1 experiment records
 
-### Gen3 → Gen4: the self-improvement loop
-
-The research loop starts where Model 1 gets stuck. It aims to verify a useful next step, save it, replay it, and train a later model on the result. The experiments below measure individual steps on synthetic code with planted answers. Researchers preregistered the runs and approved the compute budget. Sustained improvement across model generations remains unproven.
-
-<p align="center">
-  <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-rsi-loop.svg" width="960" alt="Design figure with what each step has measured: the self-improvement loop. Model 1 works the pin; when it is stuck the exact point is saved. If evidence is missing, door 1, search: an adaptive energy tokenizer (Nano) makes a small search and a classical engine tries candidates, with a quantum oracle optional. If the evidence is on screen, door 2, absorb: train the decision (run D1). Both lead to an independent verifier, then the Atlas bank, then replay at about zero model inference and training into the next Model 1. Status: Model 1, halts, the search door and the verifier measured; the absorb door preregistered; the bank design; replay partly measured; fewer rescues next generation not measured."></a>
-</p>
+The tables and recordings below document the training, replay, and verification results summarized in [Model 1](#model-1-and-self-improvement-research).
 
 #### What each part does
 
-| What it does | Picture it as | Our name | Where it stands |
-| :--- | :--- | :--- | :--- |
-| Reasons and acts on each step of a mission | the student | **Model 1**: a 9-billion-parameter open model (Qwen3.5-9B) with a small trained adapter | *measured*: drove a whole 400-pin mission, 172 of 178 findings |
-| Saves the exact point where the model got stuck | a bookmark | **halt** | *measured*: 164 halts in 240 pins |
-| Turns the stuck point into a small search: a few choices to try, each with a score | the assistant's map | **adaptive energy tokenizer**, part of **Nano** ([in plain words](#three-engines)) | *measured once, with Model 1 reading*: its first version, the lockpick, did no better than a random hint |
-| Tries the choices one after another and answers miss, colder, warmer or hit | the assistant's hands | **brute-force engine** (classical); optionally a **quantum oracle** | *measured*: ran PL1's searches; the quantum oracle is not in the loop |
-| Proves a result is really right, apart from whoever found it | the teacher grading the work | **verifier** | *measured*: holds on its checks; tightened after our attack; still blind to indirect calls |
-| Keeps every proven step and where it came from | the notebook | **Atlas** bank | **built**: a bank and a promotion gate exist; nothing from the loop promoted yet |
-| Rebuilds a proven step as a small part the system runs again without the model | a recipe card | **AQRC** (Adaptive Quantum Reconstruction Compiler, in ATLAS) and **replay** | *partly measured*: a teacher's path replayed into the same pin is [measured](#replay-path); AQRC has not compiled a step of Model 1's |
-| Teaches the model the decisions it got wrong | studying | **training**; first run **D1** | **preregistered**: go given, not yet run |
-| Chooses what to search or train next | the planner | **controller** | today people and a frontier model write each plan; the owner approves each run |
-
-<a id="three-engines"></a>
-
-#### The three engines, in plain words
-
-**1. Nano’s adaptive energy tokenizer** represents a stalled case as a small set of scored choices. [See the tokenizer figure and measured results](#how-nano-represents-a-stalled-case).
-
-**2. Brute-force engine: tries candidates, does not think.**
-
-<p align="center">
-  <a href="docs/assets/engine-classical-search.svg"><img src="docs/assets/engine-classical-search.svg" width="960" alt="The classical engine replays one candidate's tool calls, receives blind feedback, and tries another candidate while the 32-try budget remains. A scripted reader makes a candidate claim; only independent verification ends with a hit. Exhaustion stops without a hit. No model runs inside the engine, and the optional quantum sampler is not wired into this loop."></a>
-</p>
-
-- *What it does.* It runs the search Nano wrote, one candidate at a time. A plain evaluator replays the candidate's tool calls into the pin, and a blind score answers miss, colder or warmer. No model sits inside it. For a hit, a scripted reader makes a claim from the candidate and the verifier must confirm it. It stops at a hit or after 32 tries.
-- *The same idea, exact, in other code.* When a problem is small, brute force checks every option. The 400-pin mission's selection step (R1) cut the pins into blocks of 16, checked all 65,536 keep-or-park combinations of each block, then checked the winner a second way. All on an ordinary CPU.
-- *Where quantum could fit.* A quantum sampler could become one more source of candidates (the quantum oracle). It is not in this loop, and nothing here is a quantum result.
-- *A rule worth reusing.* Check every option once, then mostly explore with a little digging: in the Gen2 swarm, 90/10 found the most, and more digging mostly re-found the same hits ([search order](#search-order)). A first replay against Gen3's current next-test rule favoured it on one recorded mission (P18); it is not wired into Gen3 yet.
-
-**3. AQRC, the Adaptive Quantum Reconstruction Compiler (ATLAS): rebuilds a trained network's checked steps as small parts that run on their own.**
-
-<p align="center">
-  <a href="docs/assets/engine-aqrc-reconstruction.svg"><img src="docs/assets/engine-aqrc-reconstruction.svg" width="960" alt="AQRC checks that a toy-network step repeats across retraining, keeps its function, and affects the output when broken. Passing steps are reconstructed through bypass, linear, low-rank, or simulated 3-qubit routes, compared with a same-size classical baseline, and retained only if behavior matches. These are toy-network simulator results; AQRC has not compiled Model 1 or run on quantum hardware."></a>
-</p>
-
-- *What it does.* It watches a trained network work and finds the steps inside it. It keeps only steps that pass three checks: they come back when the network is trained again, they do the same job, and breaking them breaks the output. Each kept step is rebuilt as a small part, kept only if it behaves like the original.
-- *Why "adaptive" and "quantum".* For each part it picks how to run it: pass straight through, a plain linear map, a compressed (low-rank) version of that map, or a 3-qubit quantum circuit. Each is judged against a classical version of the same size, and the classical options often win. The quantum compiler it builds on turns a QUBO scorecard into a circuit a device can run; on the IBM [Fez pilot](#joint5-compiler-the-ibm-fez-hardware-result) its joint5 path used 28.5 % fewer two-qubit gates, though not at every size in simulation.
-- *Where it stands.* Toy networks only (parity, addition, a small 3-SAT puzzle), on a classical simulator, with many negative results. By its own record, nothing in AQRC itself has run on quantum hardware. It has never compiled a step of Model 1's. In the loop its job is design: turn a step Model 1 proved into a part the system can replay.
-
+| Component | Role and measured status |
+| :--- | :--- |
+| Model 1 | Qwen3.5-9B with a trained adapter found 172 of 178 planted findings in a 400-case mission. |
+| Halt record | Saves the state where the model stalled. One run recorded 164 halts in 240 cases. |
+| [Nano tokenizer](#three-engines) | Scores a small set of choices. Its hints fell within the random baseline in PL1. |
+| Classical brute-force engine | Tested PL1’s choices on CPU. The optional quantum sampler was outside this experiment. |
+| Verifier | Checks claims independently. Indirect calls remain a blind spot. |
+| Atlas bank | Stores approved evidence. Its promotion gate has yet to accept a step from this loop. |
+| AQRC and replay | [Teacher-path replay](#replay-path) was measured on the same case. AQRC has yet to compile a Model 1 step. |
+| D1 training | Preregistered to test decisions the model got wrong. The record contains no run result. |
+| Controller | People and a frontier model write the plans. The owner approves each run. |
 
 #### Two doors when Model 1 fails
 
@@ -778,17 +771,11 @@ The research loop starts where Model 1 gets stuck. It aims to verify a useful ne
 
 The first test of the loop (PL1, below) found that 102 of Model 1's 164 stuck points were the second kind; on the 50 of them tested, every hint verified 0 or 1. So the next run trains the decision (D1); the search door is not shown to help yet, and D1 adds no Nano arm.
 
-#### Replay at ~0 inference: solve once, run again without the model
+<a id="replay-at-0-inference-solve-once-run-again-without-the-model"></a>
 
-<p align="center">
-  <a href="docs/research/quantum-comm-ops.md#self-improvement-loop"><img src="docs/assets/model1-replay.svg" width="960" alt="Design figure with first measurements: replay at about zero model inference. First time: Model 1 reasons, search and tools find the way, the verifier proves it, AQRC compiles a replayable step, Atlas stores it. Next time: a new pin arrives, it matches a stored step, the step is replayed, the result comes back, with model inference near zero. Measured on fixtures: a hand-written replay skill answered 8,400 of 8,400 pins on its home ground with no model but asserted false things on 5 of 11 unfamiliar code shapes; templates compiled from 400 verified traces of the hand-written walker answered 0 percent of unseen pins; replaying a proven path paid only when it handed over the decision, 27 of 32 findings against 13 to 14."></a>
-</p>
+#### Recorded replay and model inference
 
-- **First time (design):** Model 1 reasons, a search finds the way, the verifier proves it, AQRC turns it into a replayable step, Atlas stores it.
-- **Next time (design):** the system matches the situation to a stored step and replays it. Model inference needed: about zero. Today only hand-written steps work this way; separately, a teacher's proven path for the same pin can be replayed as a head start ([below](#replay-path)).
-- **Not retrieval.** Retrieval (RAG) hands the model notes to read and reason about again. Replay runs the proven step itself.
-- **Why it could matter for a small model (hypothesis).** The bank of runnable steps could grow far larger than the model; the model would only decide when a stored step applies, and when to make a new one.
-- **What "circuit" means here.** A run's steps form a graph: which call led to which, and which lines back the claim. In Model 1's bridge to ATLAS, the compiler turns that graph into a circuit, a description of the run's shape. It is not a reading of the model's weights, and it does not say whether the claim is right. Built; nothing in it has run on quantum hardware.
+A stored procedure can run directly. A partially replayed path still needs model inference for the remaining decisions. The bridge to ATLAS records the sequence of calls and supporting evidence as a graph. Its proposed use as a bank of model-derived procedures remains untested.
 
 <a id="replay-path"></a>
 
@@ -842,13 +829,7 @@ A bigger bank alone is not the signal. All four have to move together.
 | Nov 16 | First test of the loop (PL1) | 50 evidence-missing stuck points: teacher's hint 18, Nano lockpick 15, random hint 11–19, placebo 9. 50 evidence-on-screen stuck points: every hint verified 0 or 1 | **ONLY THE TEACHER'S SEAT ADVANCES MODEL 1, NOT ABOVE GUESSING ON BOTH KINDS OF PIN** |
 | next | Train the decision (D1) | 1,216 decisive rows; does Model 1 decide right with the evidence on screen? | **preregistered**, not yet run |
 
-**What it means, plainly.**
-- PL1's harness held (stuck point → hint → one read → verifier): every run played back byte for byte, and a separate re-run of the analysis from rebuilt inputs gave the same verdict file byte for byte. The bank, replay of model-found steps and training on rescues have not run.
-- Our reading, not a rule: the bottleneck is the decision, not the search. With the evidence on screen, Model 1 still claimed findings on protected pins.
-- The search door is not shown yet: Nano's lockpick did no better than a random hint on Model 1's own stuck points.
-- Replay works so far only for hand-written steps on their home ground.
-- Self-improvement itself is not measured: it needs at least two trained generations.
-- One seed each, synthetic code, no real-code result. Predator does not find vulnerabilities on real code by itself.
+The PL1 analysis reproduced byte-for-byte. On cases with the evidence already visible, hints rarely rescued the decision. Each training result used one seed and synthetic code. Training on the model’s own verified recoveries and sustained gains across generations remain unmeasured.
 
 <details>
 <summary><strong>The quantum oracle and the ATLAS pieces, honestly</strong></summary>
