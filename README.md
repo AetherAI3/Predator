@@ -10,7 +10,39 @@ Predator is Aether AI’s cybersecurity platform for authorized security testing
 
 <a id="what-has-been-validated"></a><a id="platform-capabilities"></a><a id="start-here"></a>
 
-[R4D casework](#gen3-private-security) · [Nano](#nano-language-and-its-search-mechanics) · [BLU4 defense](#defensive-swarm-and-watchdog) · [ATL4S delivery](#atlas-delivery) · [Architecture and research](#gen3-research-and-architecture) · [Evidence index](#read-the-evidence)
+[Subsystem map](#predator-subsystem-map) · [R4D casework](#gen3-private-security) · [Nano](#nano-language-and-its-search-mechanics) · [BLU4 defense](#defensive-swarm-and-watchdog) · [ATL4S delivery](#atlas-delivery) · [Architecture and research](#gen3-research-and-architecture) · [Evidence index](#read-the-evidence)
+
+## Predator subsystem map
+
+The map covers the operator interfaces, research loop, quantum backends, and BLU3 receiver. Solid arrows show documented or demonstrated handoffs. Dashed arrows and outlines mark optional, proposed, or plan-only paths.
+
+[![Predator subsystem map linking the CLI and MCP, research libraries, Crucible, System 1 and System 2, Nano, ATLAS, IBM hardware, BLU3, verification, replay, training, and Ship](docs/assets/predator-subsystem-map.svg)](docs/assets/predator-subsystem-map.svg)
+
+<details>
+<summary><strong>Read the subsystem map as text</strong></summary>
+
+- **Operator interfaces.** The Predator CLI and RC provide a console and remote control. The local MCP bridge and Aether Cloud MCP expose separately scoped capabilities. The tool registry covers HTTP, Agent Browser and source tools. P-BOX runs disposable VMs for scoped work and HTB training with reviewed control, viewing and cleanup.
+- **Research and decisions.** Drive tracks scope, revisions, hosts, budget and mission receipts. The MITRE ATT&CK chain bank, CVE catalog and source-grounded energy profiles inform Crucible. System 2, CodePro and CFC coordinate scoped AgentPool workers through shared IR and UCL memory. JEV can advise between Crucible stages. The opt-in System 1 gate applies a separate allow, ask or deny decision to tool calls using policy rules, operator review, or a configured JEV adapter.
+- **Nano and quantum research.** Nano parses words and syntax into checked IR, executes deterministic rules and includes an adaptive energy tokenizer. The classical brute-force engine tests bounded candidates. ATLAS houses AQRC, the third engine in the research architecture. Its reconstruction and replay work is distinct from QUBO circuit compilation, where AQRC and joint5 feed Qiskit. Qiskit can use Aer or FakeFez for simulation and IBM Runtime for authorized physical QPU jobs. Quantum Comm Ops demonstrated sealed briefing delivery on IBM hardware. Its mission bus was tested in shadow mode. The optional Quantum Oracle is a bounded candidate source.
+- **BLU3 defense.** Scrambler rotates approved routes. AntiFlock signs route observations, independent probes check the service, and the Nano watchdog can hold an operation. In the local demonstration, ATLAS QOTC ordered checks on CPU and AgentPool collected evidence. Receiver policy controls CircuitPool replay, review and owner alerts.
+- **Verification, reuse, learning and Ship.** Native reproduction, ASan and regression checks can run under qualified Predator CI profiles or self-hosted runners. Verified receipts feed the ATLAS evidence bank and Observatory. CircuitPool revalidates preconditions before local replay. Its opt-in ModelPool provides bounded model routing for CircuitPool callers. GenPool is opt-in and plan-only. Aether's Model 1 training experiments have separate evaluation and promotion gates. Predator Ship hands a bound PR draft to Aether Agent Ship for reviewed publication.
+
+</details>
+
+### How a mission becomes reusable evidence
+
+The solid paths show the research loop and one qualified offline Atlas repair. The dashed path shows the direction for broader receiver rollout.
+
+```mermaid
+flowchart TD
+    S["Set authorized scope"] --> C["Propose finding or repair"]
+    C --> V["Verify the result"]
+    V -->|Supported| E["Bank evidence"]
+    V -->|Unknown or refuted| H["Halt or request review"]
+    E -->|One qualified repair| A["Deliver offline with Atlas"]
+    A --> R["Verify signed closeout"]
+    E -.-> B["Broader receiver rollout"]
+```
 
 <a id="live-predator-red-team"></a><a id="r4d--authorized-offensive-security"></a><a id="r4d--authorized-security-testing-in-p-box-and-htb"></a>
 
@@ -204,39 +236,7 @@ The reviewer verified apply and rollback under two separate challenges and recov
 
 ## Gen3 research and architecture
 
-[Subsystem map](#predator-subsystem-map) · [Model 1 and replay](#self-improvement-loop) · [Quantum experiments](#gen3-quantum-comm-ops) · [Software repair studies](#banked-scientific-results) · [Glossary](#glossary)
-
-### Predator subsystem map
-
-The map covers the operator interfaces, research loop, quantum backends, and BLU3 receiver. Solid arrows show documented or demonstrated handoffs. Dashed arrows and outlines mark optional, proposed, or plan-only paths.
-
-[![Predator subsystem map linking the CLI and MCP, research libraries, Crucible, System 1 and System 2, Nano, ATLAS, IBM hardware, BLU3, verification, replay, training, and Ship](docs/assets/predator-subsystem-map.svg)](docs/assets/predator-subsystem-map.svg)
-
-<details>
-<summary><strong>Read the subsystem map as text</strong></summary>
-
-- **Operator interfaces.** The Predator CLI and RC provide a console and remote control. The local MCP bridge and Aether Cloud MCP expose separately scoped capabilities. The tool registry covers HTTP, Agent Browser and source tools. P-BOX runs disposable VMs for scoped work and HTB training with reviewed control, viewing and cleanup.
-- **Research and decisions.** Drive tracks scope, revisions, hosts, budget and mission receipts. The MITRE ATT&CK chain bank, CVE catalog and source-grounded energy profiles inform Crucible. System 2, CodePro and CFC coordinate scoped AgentPool workers through shared IR and UCL memory. JEV can advise between Crucible stages. The opt-in System 1 gate applies a separate allow, ask or deny decision to tool calls using policy rules, operator review, or a configured JEV adapter.
-- **Nano and quantum research.** Nano parses words and syntax into checked IR, executes deterministic rules and includes an adaptive energy tokenizer. The classical brute-force engine tests bounded candidates. ATLAS houses AQRC, the third engine in the research architecture. Its reconstruction and replay work is distinct from QUBO circuit compilation, where AQRC and joint5 feed Qiskit. Qiskit can use Aer or FakeFez for simulation and IBM Runtime for authorized physical QPU jobs. Quantum Comm Ops demonstrated sealed briefing delivery on IBM hardware. Its mission bus was tested in shadow mode. The optional Quantum Oracle is a bounded candidate source.
-- **BLU3 defense.** Scrambler rotates approved routes. AntiFlock signs route observations, independent probes check the service, and the Nano watchdog can hold an operation. In the local demonstration, ATLAS QOTC ordered checks on CPU and AgentPool collected evidence. Receiver policy controls CircuitPool replay, review and owner alerts.
-- **Verification, reuse, learning and Ship.** Native reproduction, ASan and regression checks can run under qualified Predator CI profiles or self-hosted runners. Verified receipts feed the ATLAS evidence bank and Observatory. CircuitPool revalidates preconditions before local replay. Its opt-in ModelPool provides bounded model routing for CircuitPool callers. GenPool is opt-in and plan-only. Aether's Model 1 training experiments have separate evaluation and promotion gates. Predator Ship hands a bound PR draft to Aether Agent Ship for reviewed publication.
-
-</details>
-
-### How a mission becomes reusable evidence
-
-The solid paths show the research loop and one qualified offline Atlas repair. The dashed path shows the direction for broader receiver rollout.
-
-```mermaid
-flowchart TD
-    S["Set authorized scope"] --> C["Propose finding or repair"]
-    C --> V["Verify the result"]
-    V -->|Supported| E["Bank evidence"]
-    V -->|Unknown or refuted| H["Halt or request review"]
-    E -->|One qualified repair| A["Deliver offline with Atlas"]
-    A --> R["Verify signed closeout"]
-    E -.-> B["Broader receiver rollout"]
-```
+[Crucible](#the-cli-crucible-and-the-research-loop) · [Model 1 and replay](#self-improvement-loop) · [Quantum experiments](#gen3-quantum-comm-ops) · [Software repair studies](#banked-scientific-results) · [Glossary](#glossary)
 
 <p align="center">
   <img src="docs/assets/readme-hero.svg" width="100%" alt="Predator by Aether AI — Map the chain. Fix the risk. Prove the result.">
