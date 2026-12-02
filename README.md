@@ -409,6 +409,12 @@ In a 60-case replay test, an independent verifier confirmed 13–14 of 32 findin
 
 BLU4 checks whether a protected operation can continue and records the incident when it pauses. In the recorded BLU3 pilot, AntiFlock signed the network route it observed, an HTTPS probe checked the application, and the Nano watchdog requested a hold when the route differed from the approved one. The receiver enforced local policy. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) · [Nano repository](https://github.com/AetherAi4/Nano)
 
+#### Route hold walkthrough
+
+In a local Windows run with signed synthetic route evidence, the BLU3 receiver held a protected operation while the application’s HTTPS health check returned `204`. The hold survived a restart with route evidence missing. Fresh route and health evidence cleared it.
+
+Replaying the same signed event after restart kept one owner alert. Withdrawing the owner grant before delivery sent the case to review with no new alert. [Six-case walkthrough and public component tests](docs/research/blu4-route-hold-demo.md)
+
 #### Live Scrambler rotation in P-BOX
 
 In an Aether-owned P-BOX guest, Scrambler switched three times between two NGINX backends. Each switch began with a signed request.
