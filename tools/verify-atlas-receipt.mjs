@@ -13,6 +13,8 @@ const usage = [
   'node tools/verify-atlas-receipt.mjs --receipt FILE --trusted-key PEM',
   '  --expected-plan sha256:HEX --expected-package sha256:HEX',
   '  --expected-outcome APPLIED|ROLLED_BACK --challenge CHALLENGE',
+  'node tools/verify-atlas-receipt.mjs --expectations FILE --trusted-key PEM',
+  '  --apply-receipt FILE --rollback-receipt FILE',
 ].join('\n');
 
 function isObject(value) {
@@ -35,12 +37,12 @@ function readInput(path, label) {
   }
 }
 
-function parseReceipt(text) {
-  let receipt;
+function parseJson(text, label) {
+  let value;
   try {
-    receipt = JSON.parse(text);
+    value = JSON.parse(text);
   } catch {
-    throw new Error('Malformed receipt: invalid JSON.');
+    throw new Error('Malformed ' + label + ': invalid JSON.');
   }
 
   // JSON.parse discards duplicate members and collapses 1 and 1.0 to one
@@ -65,17 +67,21 @@ function parseReceipt(text) {
         if (!memberSeparator.test(text)) break;
         const members = containers.at(-1);
         const key = JSON.parse(raw);
-        if (members.has(key)) throw new Error('Malformed receipt: duplicate JSON object key.');
+        if (members.has(key)) throw new Error('Malformed ' + label + ': duplicate JSON object key.');
         members.add(key);
         break;
       }
       default:
         if (!/^-?\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
-          throw new Error('Malformed receipt: JSON numbers must be safe integers.');
+          throw new Error('Malformed ' + label + ': JSON numbers must be safe integers.');
         }
     }
   }
+  return value;
+}
 
+function parseReceipt(text) {
+  const receipt = parseJson(text, 'receipt');
   if (!isObject(receipt) || !isObject(receipt.statement) || Object.keys(receipt).length !== 2) {
     throw new Error('Malformed receipt: expected a statement and signature envelope.');
   }
@@ -130,10 +136,19 @@ function canonicalJson(value) {
   return quote(value);
 }
 
-function readTrustedKey(path) {
-  const pem = readInput(path, 'trusted public key');
+function readTrustedKey(path, expectedPemDigest) {
+  let bytes;
+  try {
+    bytes = readFileSync(path);
+  } catch (error) {
+    throw new Error('Cannot read trusted public key: ' + error.message);
+  }
+  if (expectedPemDigest && 'sha256:' + createHash('sha256').update(bytes).digest('hex') !== expectedPemDigest) {
+    throw new Error('The trusted public key PEM digest does not match the reviewer enrollment record.');
+  }
   let key;
   try {
+    const pem = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     if (!/^-----BEGIN PUBLIC KEY-----\r?\n[0-9a-z+/=\s]+\r?\n-----END PUBLIC KEY-----\s*$/i.test(pem)) {
       throw new Error();
     }
@@ -182,9 +197,7 @@ function runDemo() {
   return passed;
 }
 
-function runFresh(options) {
-  const trusted = readTrustedKey(options['trusted-key']);
-  const { statement, valid, outcome } = verifyReceipt(options.receipt, trusted);
+function reportReceipt({ statement, valid, outcome }, trusted, options) {
   console.log('Key fingerprint ' + trusted.fingerprint);
   console.log('Signature ' + (valid ? 'VALID' : 'INVALID (Ed25519 verification failed for the trusted key)'));
 
@@ -194,6 +207,9 @@ function runFresh(options) {
     ['Outcome', outcome, options['expected-outcome']],
     ['Challenge', statement.challenge, options.challenge],
   ];
+  if (options['expected-operation'] !== undefined) {
+    checks.push(['Operation', statement.operation, options['expected-operation']]);
+  }
   if (!valid) {
     console.log('Expectations SKIPPED (invalid signature): ' + checks.map(([label]) => label).join(', '));
     console.log('Verdict FAIL');
@@ -213,6 +229,49 @@ function runFresh(options) {
   return passed;
 }
 
+function runPair(options) {
+  const expected = parseJson(readInput(options.expectations, 'reviewer expectations'), 'reviewer expectations');
+  if (!isObject(expected) || !isNonemptyString(expected.operation) ||
+      !isDigest(expected.plan_digest) || !isDigest(expected.package_digest) ||
+      !isDigest(expected.client_key_pem_sha256) || !isObject(expected.requests)) {
+    throw new Error('Malformed reviewer expectations: expected operation, plan, package, enrollment digest, and requests.');
+  }
+
+  const phases = ['apply', 'rollback'];
+  const requests = phases.map((phase, i) => {
+    const request = expected.requests[phase];
+    if (!isObject(request) || request.outcome !== outcomes[i] || !isNonemptyString(request.challenge) ||
+        request.plan_digest !== expected.plan_digest || request.package_digest !== expected.package_digest) {
+      throw new Error('Reviewer ' + phase + ' request must agree with the approved plan, package, and outcome and include a challenge.');
+    }
+    return request;
+  });
+  if (requests[0].challenge === requests[1].challenge) {
+    throw new Error('Reviewer apply and rollback challenges must be distinct.');
+  }
+
+  const trusted = readTrustedKey(options['trusted-key'], expected.client_key_pem_sha256);
+  const results = phases.map(phase => verifyReceipt(options[phase + '-receipt'], trusted));
+  const verdicts = results.map((result, i) => {
+    console.log(phases[i] === 'apply' ? 'Apply receipt' : 'Rollback receipt');
+    return reportReceipt(result, trusted, {
+      'expected-plan': expected.plan_digest,
+      'expected-package': expected.package_digest,
+      'expected-outcome': requests[i].outcome,
+      'expected-operation': expected.operation,
+      challenge: requests[i].challenge,
+    });
+  });
+  const accepted = verdicts.every(Boolean);
+  const sameGeneration = results[0].statement.apply_generation === results[1].statement.apply_generation;
+  if (accepted) {
+    console.log('Apply generation ' + (sameGeneration ? 'MATCH' : 'MISMATCH between receipts'));
+  }
+  const passed = accepted && sameGeneration;
+  console.log('Receipt pair verdict ' + (passed ? 'PASS' : 'FAIL'));
+  return passed;
+}
+
 function main() {
   const { values, tokens } = parseArgs({
     options: {
@@ -224,6 +283,9 @@ function main() {
       'expected-package': { type: 'string' },
       'expected-outcome': { type: 'string' },
       challenge: { type: 'string' },
+      expectations: { type: 'string' },
+      'apply-receipt': { type: 'string' },
+      'rollback-receipt': { type: 'string' },
     },
     tokens: true,
   });
@@ -234,6 +296,14 @@ function main() {
   }
   if (values.demo && tokens.length === 1) return runDemo();
   if (values.help || values.demo) throw new Error('Use --help or --demo on its own.');
+  const pairOptions = ['expectations', 'apply-receipt', 'rollback-receipt'];
+  if (pairOptions.some(name => values[name] !== undefined)) {
+    const required = [...pairOptions, 'trusted-key'];
+    if (tokens.length !== required.length || !required.every(name => isNonemptyString(values[name]))) {
+      throw new Error('Provide --expectations, --apply-receipt, --rollback-receipt, and --trusted-key for a receipt pair.');
+    }
+    return runPair(values);
+  }
   for (const name of ['receipt', 'trusted-key', 'expected-plan', 'expected-package', 'expected-outcome', 'challenge']) {
     if (!isNonemptyString(values[name])) throw new Error('Provide --' + name + ' (see --help).');
   }
@@ -243,7 +313,8 @@ function main() {
   if (!outcomes.includes(values['expected-outcome'])) {
     throw new Error('Expected outcome must be APPLIED or ROLLED_BACK.');
   }
-  return runFresh(values);
+  const trusted = readTrustedKey(values['trusted-key']);
+  return reportReceipt(verifyReceipt(values.receipt, trusted), trusted, values);
 }
 
 try {

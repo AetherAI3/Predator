@@ -22,6 +22,16 @@ For rollback, use the rollback receipt, `--expected-outcome ROLLED_BACK`, and it
 
 The verifier reports the signature status and each match individually. All four expectations must match a valid signature for exit status `0`. A failed check or unreadable input returns `1`. Challenge issuance and tracking belong to the reviewer. The fingerprint is SHA-256 over the public key’s DER SubjectPublicKeyInfo.
 
+## Review an apply and rollback together
+
+Use the original `expectations.json` and `client-public.pem` obtained from the reviewer before the run. Keep those files in your reviewer directory and put the client exports in the received directory. From the repository root, run:
+
+```sh
+node tools/verify-atlas-receipt.mjs --expectations reviewer/expectations.json --trusted-key reviewer/client-public.pem --apply-receipt received/apply.json --rollback-receipt received/rollback.json
+```
+
+The verifier checks the enrolled PEM hash, requires separate challenges, and confirms both signatures, the approved operation, plan, package, and each outcome. The rollback must refer to the same apply generation. Exit status `0` means the pair passed. A failed check returns `1`. Keep the verifier output with the operator's reboot and recovery evidence.
+
 ## Signed encoding and tests
 
 Ed25519 signs the UTF-8 bytes of the `statement` object alone. Canonical JSON sorts all object keys by Unicode code point, preserves array order, uses compact separators and escapes non-ASCII characters as in Python’s `json.dumps(..., sort_keys=True, separators=(",", ":"))`. This verifier accepts unique object keys and safe integer numbers in the receipt.

@@ -160,3 +160,53 @@ test('each independently supplied expectation can fail with a valid signature', 
     });
   }
 });
+
+test('checks both receipts against the reviewer enrollment and request record', async t => {
+  const rollbackChallenge = 'reviewer-rollback-challenge';
+  const rollback = canonical.replace(challenge, rollbackChallenge)
+    .replace('"rollback_generation":null', '"rollback_generation":2');
+  const key = publicKey.export({ type: 'spki', format: 'pem' });
+  const expected = {
+    operation: statement.operation,
+    plan_digest: plan,
+    package_digest: pkg,
+    client_key_pem_sha256: 'sha256:' + createHash('sha256').update(key).digest('hex'),
+    requests: {
+      apply: { plan_digest: plan, package_digest: pkg, outcome: 'APPLIED', challenge },
+      rollback: { plan_digest: plan, package_digest: pkg, outcome: 'ROLLED_BACK', challenge: rollbackChallenge },
+    },
+  };
+  for (const [name, change, status, pattern] of [
+    ['both signed receipts accepted', () => rollback, 0, /Apply generation MATCH[\s\S]*Receipt pair verdict PASS/],
+    ['wrong enrollment pin', e => { e.client_key_pem_sha256 = snapshot; return rollback; }, 1, /PEM digest/],
+    ['reused challenge', e => { e.requests.rollback.challenge = challenge; return rollback; }, 1, /must be distinct/],
+    ['inconsistent request plan', e => { e.requests.rollback.plan_digest = pkg; return rollback; }, 1, /rollback request must agree/],
+    ['wrong signed operation', () => rollback.replace(statement.operation, 'different/v1'), 1, /Operation MISMATCH/],
+    ['different signed apply generation', () => rollback.replace('"apply_generation":1', '"apply_generation":2')
+      .replace('"rollback_generation":2', '"rollback_generation":3'), 1, /Apply generation MISMATCH/],
+  ]) {
+    await t.test(name, t => {
+      const directory = mkdtempSync(join(tmpdir(), 'atlas-receipt-pair-'));
+      t.after(() => rmSync(directory, { recursive: true, force: true }));
+      const reviewerRecord = structuredClone(expected);
+      const signedRollback = change(reviewerRecord);
+      const records = {
+        expectations: ['expectations.json', JSON.stringify(reviewerRecord)],
+        'trusted-key': ['client-public.pem', key],
+        'apply-receipt': ['apply.json', JSON.stringify({ signature, statement })],
+        'rollback-receipt': ['rollback.json', JSON.stringify({
+          statement: JSON.parse(signedRollback),
+          signature: sign(null, Buffer.from(signedRollback), privateKey).toString('hex'),
+        })],
+      };
+      const args = Object.entries(records).flatMap(([flag, [name, contents]]) => {
+        const path = join(directory, name);
+        writeFileSync(path, contents);
+        return ['--' + flag, path];
+      });
+      const result = invoke(args);
+      assert.equal(result.status, status, result.stderr + result.stdout);
+      assert.match(result.stderr + result.stdout, pattern);
+    });
+  }
+});
