@@ -1,0 +1,3 @@
+apply.json -text
+rollback.json -text
+client-public.pem -text
