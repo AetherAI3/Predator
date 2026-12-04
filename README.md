@@ -51,7 +51,7 @@ flowchart TD
 Two more ways to check the evidence here, both offline:
 
 - **Hybrid receipts.** New ATL4S client receipts carry two signatures, Ed25519 and ML-DSA-65, and both have to verify. The [v2 byte contract](docs/research/atlas-receipt-v2.md) defines the format and the strict verifier, which needs Node.js 24. So far this is proven on fixtures with disposable keys; no client has issued a v2 receipt yet.
-- **One command for the whole repository.** `node tools/verify-core/predator-verify.mjs repo . --legacy-ed25519` checks every receipt under `docs/research/`. The same verifier exists in Python with no dependencies, and the two give identical output on a shared set of 55 test cases. A PASS means the signatures and chain links hold under the listed keys. It says nothing about severity or about any research claim. [Verifier rules](tools/verify-core/SPEC.md) · [packaging status](tools/verify-release/README.md)
+- **One command for the whole repository.** `node tools/verify-core/predator-verify.mjs repo . --legacy-ed25519` checks every receipt under `docs/research/`. You can also [install the verifier on its own](packages/README.md), with `pipx` or as a single Node file, without cloning anything. The same verifier exists in Python with no dependencies, and the two give identical output on a shared set of 55 test cases. A PASS means the signatures and chain links hold under the listed keys. It says nothing about severity or about any research claim. [Verifier rules](tools/verify-core/SPEC.md) · [packaging status](tools/verify-release/README.md)
 
 ## Security workflows
 

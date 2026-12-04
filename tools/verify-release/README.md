@@ -1,6 +1,6 @@
 # Releasing predator-verify
 
-**Status, December 4, 2026:** the core and both package trees are in this repository and tested on Linux with Node 22 and 24 and Python 3.10 and 3.13. Nothing is published to npm or PyPI yet, the two package repositories do not exist yet, and the macOS and Windows runs are still to come.
+**Status, December 4, 2026:** the core and both package trees are in this repository and tested on Linux with Node 22 and 24 and Python 3.10 and 3.13. Nothing is published to npm or PyPI yet and the two package repositories do not exist yet. Until they do, people can install from this repository: see [`packages/`](../../packages/README.md). The macOS and Windows runs are still to come.
 
 The verifier core lives here in Predator: `tools/verify-core/` (Node) and `tools/verify_core/` (Python), with the shared fixtures in `tools/verify-fixtures/`. The two package repos only carry vendored copies.
 
@@ -26,3 +26,14 @@ The verifier core lives here in Predator: `tools/verify-core/` (Node) and `tools
 ## Time-to-PASS metric
 
 Seconds from a fresh runner to a PASS on the published ATL4S apply receipt: cold install (empty npm cache or pipx home), download of `apply.json` and `client-public.pem` from Predator `main`, and the verify run. The floor to ship is under 60 s on all six runner combinations per shell. Before the first publish the install comes from the packed tarball or built wheel, so registry download time is not in those numbers; rerun the package repo `ci` workflow with `source: registry` or `source: pypi` after publishing. Record each improvement in `METRIC.md` with its commit.
+
+## Refresh the in-repository packages
+
+After a core or fixture change is committed, regenerate the copies under `packages/` and commit them:
+
+```sh
+node tools/verify-release/vendor.mjs --shell py --out /tmp/pv-py
+node tools/verify-release/vendor.mjs --shell single --out /tmp/pv-single
+```
+
+Copy the Python tree (without its `.github` folder) to `packages/predator-verify-py/`, and the single file with its `SHA256SUMS.txt` to `packages/`. `node --test tools/verify-release/check-packages.test.mjs` fails until they match.

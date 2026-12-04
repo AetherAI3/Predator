@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 [project.urls]
-Source = "https://github.com/AetherAi4/predator-verify-py"
+Source = "https://github.com/AetherAi4/Predator/tree/main/packages/predator-verify-py"
 "Core source" = "https://github.com/AetherAi4/Predator/tree/main/tools/verify_core"
 
 [project.scripts]
