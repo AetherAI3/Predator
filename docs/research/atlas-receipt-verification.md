@@ -1,5 +1,7 @@
 # Verify an ATL4S receipt offline
 
+For Ed25519 and ML-DSA-65 receipts, use the [strict v2 verifier](atlas-receipt-v2.md).
+
 Run from the root of a Predator checkout with Node.js 22 LTS or a newer LTS release. The verifier uses Node’s built-in Ed25519 support and runs without network access or package installation.
 
 ## Published apply and rollback
