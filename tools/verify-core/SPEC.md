@@ -1,0 +1,73 @@
+# predator-verify: what the verifier checks
+
+One verifier, two shells. `predator-verify.mjs` (Node 22+) and `../verify_core/` (Python 3.10+, standard library only) implement the rules below and must print the same bytes and exit with the same code for every case in `../verify-fixtures/set/cases.json`. CI runs both shells on every case on Linux, macOS and Windows. If you change a rule, change both shells and regenerate the fixtures in the same commit.
+
+Neither shell has network code. `--offline` is accepted on every command and changes nothing, because there is nothing to turn off.
+
+## What a PASS means
+
+A PASS means every signature verified under a key you chose to trust and, for a chain, that each link names the digest of the link before it. It says nothing about what the receipt describes: not severity, not exploitability, not a quantum or model advantage. A repository that verifies against its own `trusted-keys.json` proves its files match the keys it names, and no more.
+
+## Receipt envelope
+
+A receipt is a JSON object with exactly these members:
+
+| Envelope | Members | Accepted |
+| :--- | :--- | :--- |
+| Labeled | `alg`, `statement`, `signature` | when `alg` is `"ed25519"` |
+| Legacy | `statement`, `signature` | only with `--legacy-ed25519` |
+
+The two published ATL4S receipts use the legacy envelope. Any other `alg` value is refused by name, including ML-DSA, until a release adds and fixture-tests it.
+
+`signature` is 64 bytes in hex (either case). Ed25519 signs the UTF-8 bytes of the canonical JSON of `statement` alone. Both shells refuse a signature whose S is not below the group order, refuse a non-canonical public key, and then use the cofactorless check (encode `[S]B - [k]A`, compare with R), which is what OpenSSL does.
+
+## Strict JSON
+
+Applied to receipts and trusted-key files, in this order so both shells give the same first reason:
+
+1. The bytes must be UTF-8. A byte-order mark is not stripped, so it fails as invalid JSON.
+2. Nesting deeper than 64 levels is refused before parsing.
+3. The text must parse as JSON (no `NaN`, `Infinity` or other extensions).
+4. A source-token scan, in document order: no duplicate member names in one object, and every number must be an integer token within ±(2^53 − 1). `1.0` and `1e3` are refused.
+
+Canonical JSON matches Python's `json.dumps(value, sort_keys=True, separators=(",", ":"))`: keys sorted by code point, compact separators, every character outside printable ASCII escaped as `\uXXXX`, including U+007F.
+
+## Statement schemas
+
+| `schema` | Required fields |
+| :--- | :--- |
+| `atlas.delivery-client-receipt/v1` | `operation`, `challenge` nonempty strings; `plan_digest`, `package_digest` as `sha256:` + 64 lowercase hex; `apply_generation` ≥ 1; `rollback_generation` null or greater than apply; `offline_trust.sequence` ≥ 0 with a `snapshot_digest`; `verified_checks` an array of nonempty strings |
+| `predator.chain-link/v1` | `chain_id`, `subject` nonempty strings; `seq` ≥ 0; `prev` present, null or a digest; `payload_digest` a digest |
+
+Any other schema is refused. Extra statement fields are allowed; they are covered by the signature.
+
+**Provisional:** `predator.chain-link/v1` was defined here so `chain` and `repo` have a real format to verify. When the Gen4 receipt lane publishes its chain format, replace this schema in both shells and the generator, and keep this table in step.
+
+## Chains
+
+`chain <files...>` takes links oldest first. Each link must pass on its own and use the chain-link schema. Then: every `chain_id` equals link 0's, link *i* has `seq` *i*, link 0 has `prev: null`, and link *i* has `prev` equal to the envelope digest of link *i − 1*. The envelope digest is `sha256:` + hex SHA-256 of the canonical JSON of the whole envelope (`alg`, `signature`, `statement`). The head digest is printed on a PASS so a reviewer can pin it.
+
+## Trusted keys
+
+`--trusted-key FILE` is one PEM Ed25519 public key (SubjectPublicKeyInfo). `--trusted FILE` is:
+
+```json
+{"schema": "predator.trusted-keys/v1",
+ "keys": [{"name": "atl4s-demo-client", "public_key_pem": "-----BEGIN PUBLIC KEY-----\n...", "fingerprint": "sha256:..."}]}
+```
+
+Names must be unique. `fingerprint` is optional; when present it must equal SHA-256 over the DER key. A receipt passes if any listed key verifies it; the line names that key.
+
+## `repo [path]`
+
+Walks `docs/research/**/*.json` under `path` (default `.`), skipping symlinks, in code-point order of the relative path. Each file is parsed as plain JSON. An object whose members are exactly a receipt envelope is verified in full; anything else is a `SKIP`. A file that is not UTF-8 or not JSON is a `FAIL`. With no trust flag, `docs/research/trusted-keys.json` is used. The command fails when anything fails or when no receipt was found.
+
+`repo --staged` reads the staged blobs (`git show :path`) of added, copied, modified or renamed JSON under `docs/research/`, not the working tree. Nothing staged is a PASS. This is the pre-commit hook.
+
+## Output and exit codes
+
+Every result is one line: `<name> PASS | <schema> | <alg> | key <name> <fingerprint>`, `<name> FAIL | <reason>` or `<name> SKIP | not a receipt`. The last line is `Verdict PASS (...)` or `Verdict FAIL`. Exit 0 only when everything passed, 1 when a check failed, 2 for a malformed command (usage goes to stderr, stdout stays empty).
+
+## Vendoring
+
+`tools/verify-release/vendor.mjs` copies this core and the fixture set into a package tree and writes `vendor.json` with the Predator commit and the SHA-256 of every vendored file. `predator-verify fixtures` re-hashes those files, runs every case, prints the source commit, and fails on any digest difference. The single-file build embeds the same record and fixtures. The check catches drift and corruption; release checksums and registry provenance are what protect against a deliberate swap.

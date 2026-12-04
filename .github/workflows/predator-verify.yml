@@ -1,0 +1,119 @@
+name: predator-verify
+
+on:
+  pull_request:
+    paths:
+      - 'tools/verify-core/**'
+      - 'tools/verify_core/**'
+      - 'tools/verify-fixtures/**'
+      - 'tools/verify-release/**'
+      - 'docs/research/**'
+      - '.github/workflows/predator-verify.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/verify-core/**'
+      - 'tools/verify_core/**'
+      - 'tools/verify-fixtures/**'
+      - 'tools/verify-release/**'
+      - 'docs/research/**'
+      - '.github/workflows/predator-verify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crosscheck:
+    # Required check: both shells must give identical output on every fixture.
+    name: cross-check ${{ matrix.os }} node ${{ matrix.pair.node }} python ${{ matrix.pair.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        pair:
+          - { node: '22', python: '3.10' }
+          - { node: '24', python: '3.13' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.pair.node }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.pair.python }}
+      - name: Fixture set matches its generator
+        run: node tools/verify-fixtures/generate.mjs --check
+      - name: Node shell tests
+        run: node --test tools/verify-core/predator-verify.test.mjs
+      - name: Python shell tests
+        working-directory: tools
+        run: python -m unittest discover -s . -p test_verify_core.py -t .
+      - name: Cross-shell output is identical
+        run: >-
+          node tools/verify-release/crosscheck.mjs
+          --python python
+          --node-entry tools/verify-core/predator-verify.mjs
+          --py-path tools --py-module verify_core
+          --fixtures tools/verify-fixtures/set
+      - name: This repository's receipts verify
+        run: node tools/verify-core/predator-verify.mjs repo . --legacy-ed25519
+
+  time-to-pass-js:
+    name: time to PASS js ${{ matrix.os }} node ${{ matrix.node }}
+    needs: crosscheck
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Vendor and pack the npm package
+        shell: bash
+        run: |
+          node tools/verify-release/vendor.mjs --shell js --out "$RUNNER_TEMP/pkg-js"
+          cd "$RUNNER_TEMP/pkg-js"
+          npm pack --silent
+          node scripts/build-single.mjs dist
+          node dist/predator-verify.mjs fixtures
+      - name: Time a cold install to a PASS on the published ATL4S receipt
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/pkg-js"
+          node scripts/time-to-pass.mjs --install ./aetherai4-predator-verify-*.tgz --ref main --label "pre-publish tarball"
+
+  time-to-pass-py:
+    name: time to PASS py ${{ matrix.os }} python ${{ matrix.python }}
+    needs: crosscheck
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Vendor and build the wheel
+        shell: bash
+        run: |
+          node tools/verify-release/vendor.mjs --shell py --out "$RUNNER_TEMP/pkg-py"
+          python -m pip install --quiet build
+          cd "$RUNNER_TEMP/pkg-py"
+          python -m build --wheel --outdir dist
+      - name: Time a cold install to a PASS on the published ATL4S receipt
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/pkg-py"
+          python scripts/time_to_pass.py --install dist/*.whl --ref main --label "pre-publish wheel"

@@ -2,6 +2,16 @@
 
 Run from the root of a Predator checkout with Node.js 22 LTS or a newer LTS release. The verifier uses Node’s built-in Ed25519 support and runs without network access or package installation.
 
+## One command
+
+`predator-verify` checks the same signatures and also receipt chains and a whole `docs/research/` tree, in Node or Python, with no network access. A PASS covers signature and chain integrity only. From a Predator checkout:
+
+```sh
+node tools/verify-core/predator-verify.mjs receipt docs/research/atlas-delivery-evidence/apply.json --trusted-key docs/research/atlas-delivery-evidence/client-public.pem --legacy-ed25519
+```
+
+The two receipts below predate the labeled envelope, so they need `--legacy-ed25519`. See the [verifier rules](../../tools/verify-core/SPEC.md).
+
 ## Published apply and rollback
 
 ```sh

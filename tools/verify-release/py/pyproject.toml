@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-predator-verify"
+version = "0.1.0rc1"
+description = "Check Predator receipts and receipt chains offline: signature and chain integrity only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = [
+  "Environment :: Console",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security :: Cryptography",
+]
+
+[project.urls]
+Source = "https://github.com/AetherAi4/predator-verify-py"
+"Core source" = "https://github.com/AetherAi4/Predator/tree/main/tools/verify_core"
+
+[project.scripts]
+predator-verify = "predator_verify.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["predator_verify*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.pem", "*.md"]
+
+# Written by tools/verify-release/vendor.mjs in AetherAi4/Predator.
+# The same record ships inside the package as predator_verify/vendor.json.
+[tool.predator-verify]
+source-repo = "https://github.com/AetherAi4/Predator"
+source-commit = "unvendored"
+vendor-record-sha256 = "unvendored"

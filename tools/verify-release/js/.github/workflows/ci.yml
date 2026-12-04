@@ -1,0 +1,97 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Install from the local tarball or from the npm registry
+        type: choice
+        options: [tarball, registry]
+        default: tarball
+
+permissions:
+  contents: read
+
+jobs:
+  crosscheck:
+    # Required check. The vendored core must match AetherAi4/Predator at the
+    # recorded commit byte for byte, and both shells must agree on every fixture.
+    name: cross-check ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - id: src
+        shell: bash
+        run: echo "commit=$(node -p "require('./vendor.json').source_commit")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: AetherAi4/Predator
+          ref: ${{ steps.src.outputs.commit }}
+          path: predator
+      - name: Vendored files match Predator at the recorded commit
+        shell: bash
+        run: |
+          node predator/tools/verify-release/vendor.mjs --shell js --out "$RUNNER_TEMP/revendor"
+          diff -r core "$RUNNER_TEMP/revendor/core"
+          diff -r fixtures "$RUNNER_TEMP/revendor/fixtures"
+          diff vendor.json "$RUNNER_TEMP/revendor/vendor.json"
+      - name: Node and Python shells agree on every fixture
+        run: >-
+          node predator/tools/verify-release/crosscheck.mjs
+          --python python
+          --node-entry bin/predator-verify.mjs
+          --py-path predator/tools --py-module verify_core
+          --fixtures fixtures
+
+  test:
+    name: fixtures ${{ matrix.os }} node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node bin/predator-verify.mjs fixtures
+      - run: node scripts/build-single.mjs dist && node dist/predator-verify.mjs fixtures
+
+  time-to-pass:
+    name: time to PASS ${{ matrix.os }} node ${{ matrix.node }}
+    needs: [crosscheck, test]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Cold install and verify the published ATL4S receipt
+        shell: bash
+        run: |
+          if [ "${{ inputs.source }}" = "registry" ]; then
+            node scripts/time-to-pass.mjs --install @aetherai4/predator-verify@next --label registry
+          else
+            npm pack --silent
+            node scripts/time-to-pass.mjs --install ./aetherai4-predator-verify-*.tgz --label tarball
+          fi
