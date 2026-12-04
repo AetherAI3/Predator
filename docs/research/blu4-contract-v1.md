@@ -207,4 +207,6 @@ A PASS means every signature verified under the trusted keys, every parent and g
 
 Each repository has a conformance test that loads these vectors at a recorded Predator commit and fails on any byte difference.
 
+One [end-to-end run](blu4-contract-v1-e2e/README.md) took observations from AntiFlock's L0 producer code through the PREDATOR-M receiver to a chain both shells accept. **measured**, without an edge plane, a live traceroute or a Scrambler cutover; the page says exactly what it covered.
+
 AI assistance: Claude (Anthropic) drafted this contract from the owner's lane brief, the merged ATL4S v2 contract and PREDATOR-M PR #549.

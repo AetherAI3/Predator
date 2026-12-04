@@ -1,0 +1,75 @@
+{
+  "schema": "blu4.e2e-run/v1",
+  "labels": {
+    "observations": "AntiFlock model.NewL0Payload + collectors.BLU4Spool, fresh sensor keys",
+    "route_facts": "recorded path shape, not a live traceroute",
+    "receiver": "AETHER-PREDATOR-M ObservationVerifier, ContractCapabilityVerifier, Journal",
+    "not_exercised": [
+      "edge plane (no edge sensor exists)",
+      "SafeModeController agreement rule",
+      "Scrambler cutover"
+    ]
+  },
+  "objects": [
+    {
+      "file": "01-observation.json",
+      "schema": "blu4.observation/v1",
+      "signer": "e2e-route",
+      "digest": "sha256:c8a267c8c4475bd0f9a07c82eeecc5d69171cf726c7db85ba7a1b1696b937cf6"
+    },
+    {
+      "file": "02-observation.json",
+      "schema": "blu4.observation/v1",
+      "signer": "e2e-osquery",
+      "digest": "sha256:eb9c2d860a1780f751842079b3078a6c9e46099e544ff13596f4d4140f7f69e4"
+    },
+    {
+      "file": "03-capability.json",
+      "schema": "blu4.capability/v1",
+      "signer": "e2e-blu4-owner",
+      "digest": "sha256:f5481ade74f276283aa4cb501ae501e1e542189b5726c79260d68f8e0bf6910e"
+    },
+    {
+      "file": "04-hold.json",
+      "schema": "blu4.hold/v1",
+      "signer": "e2e-blu4-receiver",
+      "digest": "sha256:9c027d0b22974afff245943c0d205d77c8f02e923d25f9972fcbc19f1a246dd0"
+    },
+    {
+      "file": "05-action.json",
+      "schema": "blu4.action/v1",
+      "signer": "e2e-blu4-receiver",
+      "digest": "sha256:eb553e00b8ee2cfadeccf784097354616f283d3f324e6ba5934c9b6fcc871add"
+    },
+    {
+      "file": "06-observation.json",
+      "schema": "blu4.observation/v1",
+      "signer": "e2e-route",
+      "digest": "sha256:d20aefb53395fb6aa2b4b03b594b79ac23e71ddeea07bb23ae4244db50c6a59e"
+    },
+    {
+      "file": "07-observation.json",
+      "schema": "blu4.observation/v1",
+      "signer": "e2e-osquery",
+      "digest": "sha256:0881160e7a3834a7df7fea542271ae2f6ebccfe2f8e8fe6ebc32b2e3fc829ca4"
+    },
+    {
+      "file": "08-recovery.json",
+      "schema": "blu4.recovery/v1",
+      "signer": "e2e-blu4-receiver",
+      "digest": "sha256:5146afc9dfe3c4b79997fd0e4922b5340b90a9daa9f789058acf69e5cc1e3d34"
+    }
+  ],
+  "receiver_verify": "CHAIN_VERIFIED",
+  "predator_verify": {
+    "node": {
+      "exit": 0,
+      "stdout": "Trusted BLU4 file <OUT>/trust.json (4 keys)\n<OUT>/chain/01-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-route | sha256:c8a267c8c4475bd0f9a07c82eeecc5d69171cf726c7db85ba7a1b1696b937cf6\n<OUT>/chain/02-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-osquery | sha256:eb9c2d860a1780f751842079b3078a6c9e46099e544ff13596f4d4140f7f69e4\n<OUT>/chain/03-capability.json PASS | blu4.capability/v1 | ed25519+ml-dsa-65 | owner e2e-blu4-owner | sha256:f5481ade74f276283aa4cb501ae501e1e542189b5726c79260d68f8e0bf6910e\n<OUT>/chain/04-hold.json PASS | blu4.hold/v1 | ed25519 | receiver e2e-blu4-receiver | sha256:9c027d0b22974afff245943c0d205d77c8f02e923d25f9972fcbc19f1a246dd0\n<OUT>/chain/05-action.json PASS | blu4.action/v1 | ed25519 | receiver e2e-blu4-receiver | sha256:eb553e00b8ee2cfadeccf784097354616f283d3f324e6ba5934c9b6fcc871add\n<OUT>/chain/06-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-route | sha256:d20aefb53395fb6aa2b4b03b594b79ac23e71ddeea07bb23ae4244db50c6a59e\n<OUT>/chain/07-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-osquery | sha256:0881160e7a3834a7df7fea542271ae2f6ebccfe2f8e8fe6ebc32b2e3fc829ca4\n<OUT>/chain/08-recovery.json PASS | blu4.recovery/v1 | ed25519 | receiver e2e-blu4-receiver | sha256:5146afc9dfe3c4b79997fd0e4922b5340b90a9daa9f789058acf69e5cc1e3d34\nHeads sha256:f5481ade74f276283aa4cb501ae501e1e542189b5726c79260d68f8e0bf6910e sha256:d20aefb53395fb6aa2b4b03b594b79ac23e71ddeea07bb23ae4244db50c6a59e sha256:0881160e7a3834a7df7fea542271ae2f6ebccfe2f8e8fe6ebc32b2e3fc829ca4 sha256:5146afc9dfe3c4b79997fd0e4922b5340b90a9daa9f789058acf69e5cc1e3d34\nVerdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)\n"
+    },
+    "python": {
+      "exit": 0,
+      "stdout": "Trusted BLU4 file <OUT>/trust.json (4 keys)\n<OUT>/chain/01-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-route | sha256:c8a267c8c4475bd0f9a07c82eeecc5d69171cf726c7db85ba7a1b1696b937cf6\n<OUT>/chain/02-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-osquery | sha256:eb9c2d860a1780f751842079b3078a6c9e46099e544ff13596f4d4140f7f69e4\n<OUT>/chain/03-capability.json PASS | blu4.capability/v1 | ed25519+ml-dsa-65 | owner e2e-blu4-owner | sha256:f5481ade74f276283aa4cb501ae501e1e542189b5726c79260d68f8e0bf6910e\n<OUT>/chain/04-hold.json PASS | blu4.hold/v1 | ed25519 | receiver e2e-blu4-receiver | sha256:9c027d0b22974afff245943c0d205d77c8f02e923d25f9972fcbc19f1a246dd0\n<OUT>/chain/05-action.json PASS | blu4.action/v1 | ed25519 | receiver e2e-blu4-receiver | sha256:eb553e00b8ee2cfadeccf784097354616f283d3f324e6ba5934c9b6fcc871add\n<OUT>/chain/06-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-route | sha256:d20aefb53395fb6aa2b4b03b594b79ac23e71ddeea07bb23ae4244db50c6a59e\n<OUT>/chain/07-observation.json PASS | blu4.observation/v1 | ed25519 | sensor e2e-osquery | sha256:0881160e7a3834a7df7fea542271ae2f6ebccfe2f8e8fe6ebc32b2e3fc829ca4\n<OUT>/chain/08-recovery.json PASS | blu4.recovery/v1 | ed25519 | receiver e2e-blu4-receiver | sha256:5146afc9dfe3c4b79997fd0e4922b5340b90a9daa9f789058acf69e5cc1e3d34\nHeads sha256:f5481ade74f276283aa4cb501ae501e1e542189b5726c79260d68f8e0bf6910e sha256:d20aefb53395fb6aa2b4b03b594b79ac23e71ddeea07bb23ae4244db50c6a59e sha256:0881160e7a3834a7df7fea542271ae2f6ebccfe2f8e8fe6ebc32b2e3fc829ca4 sha256:5146afc9dfe3c4b79997fd0e4922b5340b90a9daa9f789058acf69e5cc1e3d34\nVerdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)\n"
+    },
+    "identical": true
+  }
+}
