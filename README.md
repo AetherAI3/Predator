@@ -416,6 +416,8 @@ In a 60-case replay test, an independent verifier confirmed 13–14 of 32 findin
 
 BLU4 checks whether a protected operation can continue and records the incident when it pauses. In the recorded BLU3 pilot, AntiFlock signed the network route it observed, an HTTPS probe checked the application, and the Nano watchdog requested a hold when the route differed from the approved one. The receiver enforced local policy. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) · [Nano repository](https://github.com/AetherAi4/Nano)
 
+BLU4's observations, holds, owner capabilities, actions and recoveries now share one signed format, and the owner capability carries both an Ed25519 and an ML-DSA-65 signature. One recorded chain, from two sensor observations through a hold, a switch to safe mode and a recovery, verifies offline in both verifier shells. That run used fresh test keys and the receiver's own components on one machine; no production traffic was involved. [BLU4 contract v1](docs/research/blu4-contract-v1.md) · [End-to-end chain](docs/research/blu4-contract-v1-e2e/README.md)
+
 #### Route hold walkthrough
 
 In a local Windows run with signed synthetic route evidence, the BLU3 receiver held a protected operation while the application’s HTTPS health check returned `204`. The hold survived a restart with route evidence missing. Fresh route and health evidence cleared it.
