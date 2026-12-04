@@ -1,0 +1,42 @@
+{
+  "warning": "FIXTURE KEYS ONLY. Published on purpose for byte-for-byte reproduction. Never enroll.",
+  "keys": [
+    {
+      "id": "fixture-blu4-owner-01",
+      "role": "owner",
+      "plane": null,
+      "ed25519_seed_hex": "d684c3e0b04bd8f2cb081b3d5c440ea732416c4edd7d47b0af99856ae9f1ede6",
+      "ml_dsa_65_pkcs8_b64url": "MDQCAQAwCwYJYIZIAWUDBAMSBCKAIFeLt-TTIjM2mUKKyp22YnNaaAdOREwPM5q1nQXh5ah1"
+    },
+    {
+      "id": "fixture-blu4-l0-rx",
+      "role": "receiver",
+      "plane": null,
+      "ed25519_seed_hex": "6ccb00d7c72d44093e36f84553f58c5660c1dfc1ea5bfb7478f93ce88f540112"
+    },
+    {
+      "id": "fixture-edge",
+      "role": "sensor",
+      "plane": "edge",
+      "ed25519_seed_hex": "b335f47bf8efeb2a96eca901b22cbaeea716cd6c94a1da4e37654c0a66c1179f"
+    },
+    {
+      "id": "fixture-osquery",
+      "role": "sensor",
+      "plane": "host",
+      "ed25519_seed_hex": "a13f13c078b18a3a67d0aa709e86dce3ee87234f518b3d285798b23e791daa40"
+    },
+    {
+      "id": "fixture-route",
+      "role": "sensor",
+      "plane": "route",
+      "ed25519_seed_hex": "cfc266ae2ee300a603c0a6009715e744853cecbd0b188001959ba079d0c74d45"
+    },
+    {
+      "id": "fixture-https",
+      "role": "sensor",
+      "plane": "app",
+      "ed25519_seed_hex": "799184f323e210203de863f9486cde758a7f3e1140cdf1f2cdf25cf5d78cc08b"
+    }
+  ]
+}

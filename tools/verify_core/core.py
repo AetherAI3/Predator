@@ -39,6 +39,7 @@ USAGE = [
     "  predator-verify chain <files...> (--trusted-key PEM | --trusted JSON) [--legacy-ed25519]",
     "  predator-verify repo [path] [--staged] [--trusted-key PEM | --trusted JSON] [--legacy-ed25519]",
     "  predator-verify fixtures",
+    "  predator-verify blu4 <files...> --trust JSON   (BLU4 contract v1 objects, oldest first)",
     "Every command also accepts --offline, which asserts what is always true: no network access.",
     "Exit 0 only when every check passes. 1 means a check failed. 2 means the command was malformed.",
     "PASS means signature and chain integrity under the keys you trust.",
@@ -259,6 +260,10 @@ def looks_like_envelope(value):
 def verify_receipt_bytes(data, trust, legacy=False):
     try:
         envelope = parse_strict(decode_utf8(data))
+        if (is_object(envelope) and is_object(envelope.get("statement"))
+                and isinstance(envelope["statement"].get("schema"), str)
+                and envelope["statement"]["schema"].startswith("blu4.")):
+            refuse("BLU4 object: use predator-verify blu4 --trust JSON")
         if (is_object(envelope) and is_object(envelope.get("signatures"))
                 and is_object(envelope.get("statement"))):
             refuse("hybrid receipt (Ed25519 + ML-DSA): use the strict v2 verifier, node tools/verify-atlas-receipt.mjs --strict")
@@ -299,6 +304,406 @@ def pass_line(name, r):
 def trust_line(source, trust):
     n = len(trust["keys"])
     return "Trusted " + source + " (" + str(n) + (" key)" if n == 1 else " keys)")
+
+
+# ---------- BLU4 contract v1 ----------
+# docs/research/blu4-contract-v1.md. Mirrors the Node shell check for check, so both
+# print the same bytes. Byte rules reused from ATL4S v2.
+
+BLU4_TRUST = "blu4.trust/v1"
+OBS = "blu4.observation/v1"
+HOLD = "blu4.hold/v1"
+WOULD = "blu4.would-hold/v1"
+CAP = "blu4.capability/v1"
+ACT = "blu4.action/v1"
+REC = "blu4.recovery/v1"
+BLU4_LIMIT = 32768
+BLU4_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}")
+BLU4_PAIR_DOMAIN = b"blu4.key-pair/v1\x00"
+BLU4_PLANES = ["edge", "host", "route", "app"]
+ED = "Ed25519"
+ML = "ML-DSA-65"
+BLU4_ALG = {
+    ED: {"der": 44, "sig": 64, "prefix": bytes.fromhex("302a300506032b6570032100")},
+    ML: {"der": 1974, "sig": 3309, "prefix": bytes.fromhex("308207b2300b0609608648016503040312038207a100")},
+}
+ACTION_KIND = {"hold": "operation", "alert": "destination", "revoke_token": "token",
+               "isolate_host": "host", "rotate_route": "route_profile"}
+MAX_LIFETIME_MS = 604800000
+_COMMON = ["schema", "signer", "signer_key_fingerprint", "parent", "generation"]
+BLU4_FIELDS = {
+    OBS: _COMMON + ["observation_id", "host_id", "plane", "rule_id", "state", "at_ms", "facts_digest"],
+    HOLD: _COMMON + ["incident_id", "host_id", "rule_id", "evidence", "at_ms"],
+    WOULD: _COMMON + ["incident_id", "host_id", "rule_id", "evidence", "at_ms"],
+    CAP: ["schema", "issuer", "issuer_key_fingerprint", "audience", "revocation_id", "not_before_ms",
+          "expires_at_ms", "max_distinct_hosts", "max_distinct_tokens", "minimum_independent_planes", "scope",
+          "parent", "generation"],
+    ACT: _COMMON + ["incident_id", "action", "target", "trigger", "capability", "operator_command",
+                    "effect_id", "from_state", "to_state", "at_ms"],
+    REC: _COMMON + ["incident_id", "action", "target", "trigger", "capability", "operator_command",
+                    "evidence", "effect_id", "from_state", "to_state", "at_ms"],
+}
+BLU4_ROLE = {OBS: "sensor", HOLD: "receiver", WOULD: "receiver", CAP: "owner", ACT: "receiver", REC: "receiver"}
+BLU4_PARENTS = {OBS: [OBS], HOLD: [OBS], WOULD: [OBS], CAP: [CAP], ACT: [HOLD, REC], REC: [ACT]}
+BLU4_PASS = "Verdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)"
+
+
+def _is_id(v):
+    return isinstance(v, str) and BLU4_ID.fullmatch(v) is not None
+
+
+def _is_time(v):
+    return type(v) is int and 0 <= v <= MAX_SAFE
+
+
+def _is_generation(v):
+    return type(v) is int and 1 <= v <= MAX_SAFE
+
+
+def _is_digest_or_null(v):
+    return v is None or is_digest(v)
+
+
+def _same_members(value, fields):
+    return is_object(value) and len(value) == len(fields) and all(f in value for f in fields)
+
+
+def _is_digest_set(v, minimum):
+    if not isinstance(v, list) or len(v) < minimum or len(v) > 16 or not all(is_digest(d) for d in v):
+        return False
+    return all(i == 0 or v[i - 1] < d for i, d in enumerate(v))
+
+
+def _is_target(t):
+    return (_same_members(t, ["host_id", "resource_kind", "resource_id", "resource_generation"])
+            and _is_id(t["host_id"]) and _is_id(t["resource_kind"]) and _is_id(t["resource_id"])
+            and _is_generation(t["resource_generation"]))
+
+
+def _action_kind(action):
+    return ACTION_KIND.get(action) if isinstance(action, str) else None
+
+
+def _decode_b64url(text, length, label):
+    if not isinstance(text, str) or re.fullmatch(r"[A-Za-z0-9_-]*", text) is None:
+        refuse("invalid base64url or length for " + label)
+    try:
+        data = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+    except ValueError:
+        refuse("invalid base64url or length for " + label)
+    if len(data) != length or base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii") != text:
+        refuse("invalid base64url or length for " + label)
+    return data
+
+
+def blu4_key_fingerprint(ders):
+    h = hashlib.sha256(BLU4_PAIR_DOMAIN)
+    for der in ders:
+        h.update(len(der).to_bytes(4, "big"))
+        h.update(der)
+    return "sha256:" + h.hexdigest()
+
+
+def load_blu4_trust(path, cwd):
+    doc = parse_strict(decode_utf8(read_bytes(os.path.join(cwd, path), "trust file")))
+    if (not _same_members(doc, ["schema", "keys"]) or doc["schema"] != BLU4_TRUST
+            or not isinstance(doc["keys"], list) or len(doc["keys"]) == 0):
+        refuse("trust file must have exactly schema " + BLU4_TRUST + " and a nonempty keys array")
+    by_id = {}
+    for entry in doc["keys"]:
+        if (not _same_members(entry, ["id", "role", "plane", "public_keys", "key_fingerprint"])
+                or not _is_id(entry["id"]) or entry["role"] not in ("owner", "receiver", "sensor")
+                or (entry["plane"] not in BLU4_PLANES if entry["role"] == "sensor" else entry["plane"] is not None)):
+            refuse("invalid trust key entry")
+        if entry["id"] in by_id:
+            refuse("duplicate trust key id " + quote(entry["id"]))
+        algs = [ED, ML] if entry["role"] == "owner" else [ED]
+        if not _same_members(entry["public_keys"], algs):
+            refuse("invalid public keys for " + quote(entry["id"]))
+        ders = []
+        for alg in algs:
+            der = _decode_b64url(entry["public_keys"][alg], BLU4_ALG[alg]["der"], alg + " public key")
+            if der[:len(BLU4_ALG[alg]["prefix"])] != BLU4_ALG[alg]["prefix"]:
+                refuse("invalid public keys for " + quote(entry["id"]))
+            ders.append(der)
+        if not ed25519.is_canonical_point(ders[0][12:]):
+            refuse("invalid public keys for " + quote(entry["id"]))
+        fingerprint = blu4_key_fingerprint(ders)
+        if entry["key_fingerprint"] != fingerprint:
+            refuse("trust key fingerprint mismatch for " + quote(entry["id"]))
+        by_id[entry["id"]] = {"id": entry["id"], "role": entry["role"], "plane": entry["plane"], "ders": ders,
+                              "fingerprint": fingerprint}
+    return {"source": path, "by_id": by_id}
+
+
+def _check_blu4_statement(s):
+    def bad(member):
+        refuse("invalid " + member)
+
+    schema = s["schema"]
+    signer_key = "issuer" if schema == CAP else "signer"
+    if not _is_id(s[signer_key]):
+        bad(signer_key)
+    if not is_digest(s[signer_key + "_key_fingerprint"]):
+        bad(signer_key + "_key_fingerprint")
+    if not _is_digest_or_null(s["parent"]):
+        bad("parent")
+    if not _is_generation(s["generation"]):
+        bad("generation")
+    if schema == OBS:
+        for m in ("observation_id", "host_id", "rule_id"):
+            if not _is_id(s[m]):
+                bad(m)
+        if not isinstance(s["plane"], str) or s["plane"] not in BLU4_PLANES:
+            bad("plane")
+        if not isinstance(s["state"], str) or s["state"] not in ("firing", "quiet", "healthy"):
+            bad("state")
+        if not _is_time(s["at_ms"]):
+            bad("at_ms")
+        if not is_digest(s["facts_digest"]):
+            bad("facts_digest")
+    elif schema in (HOLD, WOULD):
+        for m in ("incident_id", "host_id", "rule_id"):
+            if not _is_id(s[m]):
+                bad(m)
+        if not _is_digest_set(s["evidence"], 1):
+            bad("evidence")
+        if not _is_time(s["at_ms"]):
+            bad("at_ms")
+    elif schema == CAP:
+        for m in ("audience", "revocation_id"):
+            if not _is_id(s[m]):
+                bad(m)
+        nbf, exp = s["not_before_ms"], s["expires_at_ms"]
+        if (not _is_time(nbf) or not _is_time(exp) or exp <= nbf or exp - nbf > MAX_LIFETIME_MS):
+            refuse("invalid capability validity window")
+        scope = s["scope"]
+        if not isinstance(scope, list) or len(scope) < 1 or len(scope) > 64:
+            bad("scope")
+        seen = set()
+        for e in scope:
+            if (not _same_members(e, ["action", "host_id", "resource_kind", "resource_id", "resource_generation"])
+                    or _action_kind(e["action"]) is None or _action_kind(e["action"]) != e["resource_kind"]
+                    or not _is_id(e["host_id"]) or not _is_id(e["resource_id"])
+                    or not _is_generation(e["resource_generation"])
+                    or (e["action"] == "isolate_host" and e["resource_id"] != e["host_id"])):
+                bad("scope")
+            identity = (e["host_id"], e["resource_kind"], e["resource_id"])
+            if identity in seen:
+                bad("scope")
+            seen.add(identity)
+        if sum(1 for e in scope if e["action"] == "isolate_host") > 1:
+            bad("scope")
+        hosts = len({e["host_id"] for e in scope})
+        tokens = sum(1 for e in scope if e["action"] == "revoke_token")
+        limits = [("max_distinct_hosts", 1, hosts), ("max_distinct_tokens", 1 if tokens else 0, tokens),
+                  ("minimum_independent_planes", 2, len(BLU4_PLANES))]
+        for m, lo, hi in limits:
+            if not is_safe_int(s[m]) or s[m] < lo or s[m] > hi:
+                refuse("invalid capability limit " + m)
+    else:
+        if not _is_id(s["incident_id"]):
+            bad("incident_id")
+        if _action_kind(s["action"]) is None:
+            bad("action")
+        if not _is_target(s["target"]) or _action_kind(s["action"]) != s["target"]["resource_kind"]:
+            bad("target")
+        triggers = ("hold", "operator") if schema == ACT else ("recovery", "operator")
+        if not isinstance(s["trigger"], str) or s["trigger"] not in triggers:
+            bad("trigger")
+        operator = s["trigger"] == "operator"
+        if (s["capability"] is not None) if operator else not is_digest(s["capability"]):
+            bad("capability")
+        if (not is_digest(s["operator_command"])) if operator else s["operator_command"] is not None:
+            bad("operator_command")
+        if schema == REC and ((not (isinstance(s["evidence"], list) and len(s["evidence"]) == 0)) if operator
+                              else not _is_digest_set(s["evidence"], 1)):
+            bad("evidence")
+        if not is_digest(s["effect_id"]):
+            bad("effect_id")
+        if not _is_id(s["from_state"]):
+            bad("from_state")
+        if not _is_id(s["to_state"]) or s["to_state"] == s["from_state"]:
+            bad("to_state")
+        if not _is_time(s["at_ms"]):
+            bad("at_ms")
+
+
+def _verify_ml_dsa(der, message, context, signature):
+    try:
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
+        from cryptography.hazmat.primitives.serialization import load_der_public_key
+    except ImportError:
+        MLDSA65PublicKey = None
+    if MLDSA65PublicKey is not None:
+        key = load_der_public_key(der)
+        if not isinstance(key, MLDSA65PublicKey):
+            refuse("ML-DSA-65 verification is not available in this runtime")
+        try:
+            key.verify(signature, message, context)
+            return True
+        except InvalidSignature:
+            return False
+    try:
+        from dilithium_py.ml_dsa import ML_DSA_65
+    except ImportError:
+        refuse("ML-DSA-65 verification is not available in this runtime")
+    return bool(ML_DSA_65.verify(der[22:], message, signature, ctx=context))
+
+
+def verify_blu4_bytes(data, trust):
+    """Verify one envelope on its own: bytes, shape, signer role, key, signatures."""
+    if len(data) > BLU4_LIMIT:
+        refuse("object exceeds 32768 bytes")
+    envelope = parse_strict(decode_utf8(data))
+    if (not _same_members(envelope, ["signatures", "statement"]) or not is_object(envelope["signatures"])
+            or not is_object(envelope["statement"])):
+        refuse("not a BLU4 envelope (expected exactly signatures and statement)")
+    s = envelope["statement"]
+    if not isinstance(s.get("schema"), str) or s["schema"] not in BLU4_FIELDS:
+        refuse("unsupported BLU4 schema")
+    if not _same_members(s, BLU4_FIELDS[s["schema"]]):
+        refuse("unexpected or missing statement members")
+    _check_blu4_statement(s)
+    if data != canonical_json(envelope).encode("ascii"):
+        refuse("noncanonical JSON")
+    hybrid = s["schema"] == CAP
+    algs = [ED, ML] if hybrid else [ED]
+    if not _same_members(envelope["signatures"], algs):
+        refuse("signatures must be exactly Ed25519 and ML-DSA-65" if hybrid else "signatures must be exactly Ed25519")
+    signer_id = s["issuer"] if hybrid else s["signer"]
+    key = trust["by_id"].get(signer_id)
+    if key is None:
+        refuse("unknown signer " + quote(signer_id))
+    if key["role"] != BLU4_ROLE[s["schema"]]:
+        refuse("signer role " + key["role"] + " may not sign " + s["schema"])
+    claimed = s["issuer_key_fingerprint"] if hybrid else s["signer_key_fingerprint"]
+    if claimed != key["fingerprint"]:
+        refuse("signer key fingerprint does not match the trusted key")
+    if s["schema"] == OBS and s["plane"] != key["plane"]:
+        refuse("observation plane does not match the enrolled plane")
+    message = (s["schema"] + "\x00").encode("ascii") + canonical_json(s).encode("ascii")
+    ed_sig = _decode_b64url(envelope["signatures"][ED], 64, "Ed25519 signature")
+    if not ed25519.verify(key["ders"][0][12:], message, ed_sig):
+        refuse("Ed25519 signature does not verify")
+    if hybrid:
+        ml_sig = _decode_b64url(envelope["signatures"][ML], 3309, "ML-DSA-65 signature")
+        if not _verify_ml_dsa(key["ders"][1], message, s["schema"].encode("ascii"), ml_sig):
+            refuse("ML-DSA-65 signature does not verify")
+    return {"statement": s, "schema": s["schema"], "role": key["role"], "signer": signer_id,
+            "profile": "ed25519+ml-dsa-65" if hybrid else "ed25519",
+            "digest": "sha256:" + sha256hex(data)}
+
+
+def _capability_at(cap, at, label):
+    if at < cap["not_before_ms"]:
+        refuse("capability is not yet valid at the " + label + " time")
+    if at >= cap["expires_at_ms"]:
+        refuse("capability expired before the " + label + " time")
+
+
+def check_blu4_links(r, seen):
+    """Check one verified object against the objects already accepted in this run."""
+    s = r["statement"]
+    schema = s["schema"]
+    if r["digest"] in seen:
+        refuse("object appears twice in this run")
+    if s["parent"] is None:
+        if schema in (HOLD, WOULD, REC) or (schema == ACT and s["trigger"] != "operator"):
+            refuse("a root is not allowed for " + schema)
+    else:
+        parent = seen.get(s["parent"])
+        if parent is None:
+            refuse("parent is not an earlier object in this run")
+        p = parent["statement"]
+        if p["schema"] not in BLU4_PARENTS[schema]:
+            refuse("parent kind " + p["schema"] + " is not allowed for " + schema)
+        if s["generation"] <= p["generation"]:
+            refuse("generation does not rise above the parent")
+        if schema in (OBS, CAP) and parent["signer"] != r["signer"]:
+            refuse("parent has a different signer")
+        if schema in (ACT, REC):
+            if parent["signer"] != r["signer"]:
+                refuse("parent has a different signer")
+            if p["incident_id"] != s["incident_id"]:
+                refuse("parent has a different incident_id")
+    if schema in (HOLD, WOULD):
+        if s["parent"] not in s["evidence"]:
+            refuse("evidence must include the parent")
+        for d in s["evidence"]:
+            e = seen.get(d)
+            if e is None or e["schema"] != OBS:
+                refuse("evidence names an object that is not an earlier observation")
+            if e["statement"]["host_id"] != s["host_id"] or e["statement"]["rule_id"] != s["rule_id"]:
+                refuse("evidence observation is for another host or rule")
+            if e["statement"]["at_ms"] > s["at_ms"]:
+                refuse("evidence observation is dated after the hold")
+    if schema == ACT and s["trigger"] == "hold":
+        hold = seen[s["parent"]]
+        if hold["schema"] != HOLD:
+            refuse("a hold-triggered action needs a hold as its parent")
+        capability = seen.get(s["capability"])
+        if capability is None or capability["schema"] != CAP:
+            refuse("capability is not an earlier capability in this run")
+        c = capability["statement"]
+        if c["audience"] != r["signer"]:
+            refuse("capability is for another receiver")
+        _capability_at(c, s["at_ms"], "action")
+        t = s["target"]
+        in_scope = any(e["action"] == s["action"] and e["host_id"] == t["host_id"]
+                       and e["resource_kind"] == t["resource_kind"] and e["resource_id"] == t["resource_id"]
+                       and e["resource_generation"] == t["resource_generation"] for e in c["scope"])
+        if not in_scope:
+            refuse("action and target are outside the capability scope")
+        if t["host_id"] != hold["statement"]["host_id"]:
+            refuse("target host differs from the hold")
+        planes = len({seen[d]["statement"]["plane"] for d in hold["statement"]["evidence"]})
+        if planes < c["minimum_independent_planes"]:
+            refuse("independent plane count is " + str(planes) + "; the capability requires "
+                   + str(c["minimum_independent_planes"]))
+    if schema == REC:
+        p = seen[s["parent"]]["statement"]
+        if s["action"] != p["action"] or canonical_json(s["target"]) != canonical_json(p["target"]):
+            refuse("recovery action or target differs from its parent")
+        if s["from_state"] != p["to_state"] or s["to_state"] != p["from_state"]:
+            refuse("recovery states are not the parent states swapped")
+        if s["trigger"] == "recovery":
+            if s["capability"] != p["capability"]:
+                refuse("recovery capability differs from its parent")
+            capability = seen.get(s["capability"])
+            if capability is None:
+                refuse("capability is not an earlier capability in this run")
+            _capability_at(capability["statement"], s["at_ms"], "recovery")
+
+
+def cmd_blu4(opts, cwd):
+    trust = load_blu4_trust(opts["trust"], cwd)
+    n = len(trust["by_id"])
+    out = ["Trusted BLU4 file " + opts["trust"] + " (" + str(n) + (" key)" if n == 1 else " keys)")]
+    seen = {}
+    order = []
+    for name in opts["positional"]:
+        try:
+            try:
+                with open(os.path.join(cwd, name), "rb") as fh:
+                    data = fh.read()
+            except OSError:
+                refuse("cannot read file")
+            r = verify_blu4_bytes(data, trust)
+            check_blu4_links(r, seen)
+            seen[r["digest"]] = r
+            order.append(r)
+            out.append(name + " PASS | " + r["schema"] + " | " + r["profile"] + " | " + r["role"] + " "
+                       + r["signer"] + " | " + r["digest"])
+        except Refusal as error:
+            out.append(name + " FAIL | " + str(error))
+            out.append("Verdict FAIL")
+            return 1, out
+    parents = {r["statement"]["parent"] for r in order}
+    out.append("Heads " + " ".join(r["digest"] for r in order if r["digest"] not in parents))
+    out.append(BLU4_PASS)
+    return 0, out
 
 
 # ---------- commands ----------
@@ -527,7 +932,7 @@ def cmd_fixtures():
 
 # ---------- argument parsing ----------
 
-COMMANDS = ["receipt", "chain", "repo", "fixtures"]
+COMMANDS = ["receipt", "chain", "repo", "fixtures", "blu4"]
 
 
 def usage_error(message):
@@ -537,7 +942,7 @@ def usage_error(message):
 def parse_argv(argv):
     command, rest = argv[0], argv[1:]
     opts = {"command": command, "positional": [], "legacy": False, "offline": False, "staged": False,
-            "trusted": None, "trusted_key": None}
+            "trusted": None, "trusted_key": None, "trust": None}
     seen = set()
     i = 0
     while i < len(rest):
@@ -556,7 +961,7 @@ def parse_argv(argv):
         if flag in seen:
             return None, flag + " given more than once"
         seen.add(flag)
-        if flag in ("--trusted-key", "--trusted"):
+        if flag in ("--trusted-key", "--trusted", "--trust"):
             if inline is None:
                 i += 1
                 value = rest[i] if i < len(rest) else None
@@ -564,7 +969,7 @@ def parse_argv(argv):
                 value = inline
             if not is_nonempty(value):
                 return None, flag + " needs a value"
-            opts["trusted" if flag == "--trusted" else "trusted_key"] = value
+            opts[{"--trusted": "trusted", "--trusted-key": "trusted_key", "--trust": "trust"}[flag]] = value
         elif flag in ("--legacy-ed25519", "--offline", "--staged"):
             if inline is not None:
                 return None, flag + " takes no value"
@@ -605,6 +1010,12 @@ def run(argv, cwd=None):
         return usage_error("fixtures takes no arguments")
     if c in ("receipt", "chain") and not has_trust:
         return usage_error(c + " needs --trusted-key or --trusted")
+    if opts["trust"] is not None and c != "blu4":
+        return usage_error("--trust applies to blu4 only")
+    if c == "blu4" and (has_trust or opts["legacy"] or opts["staged"]):
+        return usage_error("blu4 takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged")
+    if c == "blu4" and (opts["trust"] is None or len(opts["positional"]) < 1):
+        return usage_error("blu4 needs --trust and one or more files, oldest first")
     try:
         if c == "receipt":
             code, out = cmd_receipt(opts, cwd)
@@ -612,6 +1023,8 @@ def run(argv, cwd=None):
             code, out = cmd_chain(opts, cwd)
         elif c == "repo":
             code, out = cmd_repo(opts, cwd)
+        elif c == "blu4":
+            code, out = cmd_blu4(opts, cwd)
         else:
             code, out = cmd_fixtures()
     except Refusal as error:
