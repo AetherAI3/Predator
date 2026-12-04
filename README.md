@@ -196,7 +196,7 @@ Each cycle leaves a checkpoint; each checkpoint seeds the next intervention. A f
 
 The **ratchet** keeps verified earlier results and negative evidence visible while the next candidate is checked; it does not guarantee the next candidate passes. In the [CharLS case](docs/research/charls-q3.md), Q3 used C2's remaining repair obligation to move from **16/24 to 24/24** protected test passes, keeping all 16 earlier passes.
 
-[Generations in plain English, triggers for Gen4, sources →](docs/research/generations.md)
+[Product generations, research triggers and sources →](docs/research/generations.md)
 
 </details>
 
@@ -1141,7 +1141,7 @@ The proposed upgrade: **compare both circuit layouts, keep the smaller one, use 
 | **Gen1** | Chat and copilot help: one model, one answer. |
 | **Gen2** | Agent loops: models that use tools, run multi-step tasks and check their own work. Most public agent work is here. |
 | **Gen3** | The system around the models, built to turn failures into verified, reusable capability. AI and quantum workflows run together across the Aether stack (Aether Agent, Aether Cloud, Nano, ATLAS, UCL, CodePro, AQRC, Predator) with a shared verified evidence bank, signed receipts, swarm coordination of hundreds of small agents, and Predator lanes for bounty, open-source (OSS), mission and training work. Predator is the public showcase. |
-| **Gen4** | Aether has [qualified one Atlas repair offline](#atlas-delivery). The [self-improvement loop](#self-improvement-loop) tracks the broader Gen4 research and promotion gates. |
+| **Gen4** | The current Predator product generation. Aether has [qualified one Atlas repair offline](#atlas-delivery). The [self-improvement loop](#self-improvement-loop) tracks the broader Gen4 research and promotion gates. |
 
 <details>
 <summary>Gen4 qualification and research goals</summary>
@@ -1159,15 +1159,15 @@ The proposed upgrade: **compare both circuit layouts, keep the smaller one, use 
 - **Quantum cybersecurity research.** Crucible, the chain library, matched classical-vs-quantum selection on security tasks. *Measured on a simulator* and *on IBM hardware*; no quantum route has beaten the classical one so far.
 
 <details>
-<summary><strong>What ends Gen3, and Gen4 as far as we can see</strong></summary>
+<summary><strong>Gen3 research triggers and Gen4 research goals</strong></summary>
 
-**What ends Gen3.** Any one of these, whoever causes it:
+**Research triggers.** Any of these would motivate an advantage-transfer investigation. A specific finding still needs independent validation against a locked profile.
 
 - Predator shows a quantum route beating the best classical route on a security task, preregistered, at matched budget, reproduced independently. Not shown so far; nothing here claims quantum advantage.
 - Another team shows the same on a relevant workload.
 - A lab demonstrates models that improve themselves without human-written training runs, and it holds up under review. Predator's own attempt is the [self-improvement loop](#self-improvement-loop); it has not shown this.
 
-Another lab may reach Gen4 first; that is why the map is drawn now. Model labs now publish threat-intelligence reports on AI-assisted operations; sources are in [why now](docs/research/generations.md#why-now).
+Another lab may supply the first evidence for a research trigger. Model labs now publish threat-intelligence reports on AI-assisted operations; sources are in [why now](docs/research/generations.md#why-now).
 
 **Gen4, as far as we can see** (a direction, not a measurement):
 
@@ -1212,7 +1212,7 @@ Another lab may reach Gen4 first; that is why the map is drawn now. Model labs n
 | **[Search order](docs/research/search-order.md)** | [Public data](docs/research/search-order.json), the seventeen steps, what is still open, and the pins |
 | **[Quantum Comm Ops](docs/research/quantum-comm-ops.md)** | [Status, November 8](#status-november-8-2026); [the 400-agent mission on IBM hardware](docs/research/quantum-comm-ops.md#ibm-hardware-missions); [the first compounding mission](docs/research/quantum-comm-ops.md#first-compounding-mission); [the November 5–8 rounds and the bus](docs/research/quantum-comm-ops.md#november-5-8-2026); [aggregate data with pins](docs/research/quantum-comm-ops.json) |
 | **[joint5 IBM Fez pilot](docs/research/ibm-fez-pilot.md)** | [Public data](docs/research/ibm-pilot.json), uncertainty, the energy regression |
-| **[Generations](docs/research/generations.md)** | [Generations in plain English](#generations-in-plain-english), the triggers for Gen4, sources, and the requirements for promoting research into qualified profiles |
+| **[Generations](docs/research/generations.md)** | [Generations in plain English](#generations-in-plain-english), the research triggers, sources, and the requirements for promoting research into qualified profiles |
 
 ### Glossary
 

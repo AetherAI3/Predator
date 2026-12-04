@@ -70,5 +70,18 @@
     "docs/research/charls-q3.html": "26e0cae93223a6e71790f411454359fabf08e1e50a5c3bce614c02a250eae7aa",
     "docs/research/charls-q3.md": "6156314c38f8358ea5e6e71c1749c7e4af3fd2a93ec83a9d963cb83f95aa87cd",
     "docs/research/generations.md": "fc625c2ba41a6fc2d0df4d7651be9d43a1afe136710f96e01d2920f1518063fe"
+  },
+  "generation_label_review": {
+    "base_commit": "fbee28329512cae074c62b958066eb5350a6ede5",
+    "scope": "Public product label and research triggers",
+    "checks": {
+      "readme_and_roadmap_identify_gen4_product_generation": "PASS",
+      "three_research_triggers_preserved": "PASS",
+      "transfer_requires_independent_validation": "PASS"
+    },
+    "artifact_sha256": {
+      "README.md": "27389870204661929f726f2e1fa3e6161e59de2593db5815ba6f917c28de8fdc",
+      "docs/research/generations.md": "5d848ec64d06e82b580786eb16385991a32186ced683263e7029bc7036ead1ad"
+    }
   }
 }
