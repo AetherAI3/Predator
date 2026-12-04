@@ -17,7 +17,7 @@ A receipt is a JSON object with exactly these members:
 | Labeled | `alg`, `statement`, `signature` | when `alg` is `"ed25519"` |
 | Legacy | `statement`, `signature` | only with `--legacy-ed25519` |
 
-The two published ATL4S receipts use the legacy envelope. Any other `alg` value is refused by name, including ML-DSA, until a release adds and fixture-tests it.
+The two published ATL4S receipts use the legacy envelope. Any other `alg` value is refused by name, including ML-DSA, until a release adds and fixture-tests it. A hybrid ATL4S v2 receipt (a `signatures` object carrying Ed25519 and ML-DSA-65) is refused with a pointer to the strict v2 verifier, `node tools/verify-atlas-receipt.mjs --strict`, which needs Node.js 24. The [v2 byte contract](../../docs/research/atlas-receipt-v2.md) is the reference for that format.
 
 `signature` is 64 bytes in hex (either case). Ed25519 signs the UTF-8 bytes of the canonical JSON of `statement` alone. Both shells refuse a signature whose S is not below the group order, refuse a non-canonical public key, and then use the cofactorless check (encode `[S]B - [k]A`, compare with R), which is what OpenSSL does.
 

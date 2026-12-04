@@ -1,5 +1,7 @@
 # Releasing predator-verify
 
+**Status, December 4, 2026:** the core and both package trees are in this repository and tested on Linux with Node 22 and 24 and Python 3.10 and 3.13. Nothing is published to npm or PyPI yet, the two package repositories do not exist yet, and the macOS and Windows runs are still to come.
+
 The verifier core lives here in Predator: `tools/verify-core/` (Node) and `tools/verify_core/` (Python), with the shared fixtures in `tools/verify-fixtures/`. The two package repos only carry vendored copies.
 
 | Path here | Becomes |

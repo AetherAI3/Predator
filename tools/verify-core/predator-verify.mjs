@@ -259,6 +259,9 @@ export function looksLikeEnvelope(value) {
 export function verifyReceiptBytes(bytes, trust, { legacy = false } = {}) {
   try {
     const envelope = parseStrict(decodeUtf8(bytes));
+    if (isObject(envelope) && isObject(envelope.signatures) && isObject(envelope.statement)) {
+      refuse('hybrid receipt (Ed25519 + ML-DSA): use the strict v2 verifier, node tools/verify-atlas-receipt.mjs --strict');
+    }
     if (!looksLikeEnvelope(envelope) || !isObject(envelope.statement)) {
       refuse('expected a receipt envelope with a statement object and a signature');
     }

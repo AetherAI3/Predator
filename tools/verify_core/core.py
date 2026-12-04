@@ -259,6 +259,9 @@ def looks_like_envelope(value):
 def verify_receipt_bytes(data, trust, legacy=False):
     try:
         envelope = parse_strict(decode_utf8(data))
+        if (is_object(envelope) and is_object(envelope.get("signatures"))
+                and is_object(envelope.get("statement"))):
+            refuse("hybrid receipt (Ed25519 + ML-DSA): use the strict v2 verifier, node tools/verify-atlas-receipt.mjs --strict")
         if not looks_like_envelope(envelope) or not is_object(envelope["statement"]):
             refuse("expected a receipt envelope with a statement object and a signature")
         alg = LEGACY
