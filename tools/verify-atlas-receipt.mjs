@@ -2,6 +2,7 @@
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { runStrictV2 } from './atlas-receipt-v2.mjs';
 
 const evidence = new URL('../docs/research/atlas-delivery-evidence/', import.meta.url);
 const demoKeyDer = 'MCowBQYDK2VwAyEAP9ya4Yf/ko8sXuVIcCh+EvFvdcsXSXzT6cp2K6a/rz0=';
@@ -9,6 +10,8 @@ const schema = 'atlas.delivery-client-receipt/v1';
 const digestPattern = /^sha256:[0-9a-f]{64}$/;
 const outcomes = ['APPLIED', 'ROLLED_BACK'];
 const usage = [
+  'node tools/verify-atlas-receipt.mjs --strict --receipt FILE --expectations FILE',
+  'node tools/verify-atlas-receipt.mjs --strict --legacy-v1 [legacy options]',
   'node tools/verify-atlas-receipt.mjs --demo',
   'node tools/verify-atlas-receipt.mjs --receipt FILE --trusted-key PEM',
   '  --expected-plan sha256:HEX --expected-package sha256:HEX',
@@ -272,8 +275,9 @@ function runPair(options) {
   return passed;
 }
 
-function main() {
+function main(args) {
   const { values, tokens } = parseArgs({
+    args,
     options: {
       demo: { type: 'boolean' },
       help: { type: 'boolean' },
@@ -317,8 +321,17 @@ function main() {
   return reportReceipt(verifyReceipt(values.receipt, trusted), trusted, values);
 }
 
+function run(args) {
+  if (args[0] !== '--strict') return main(args);
+  if (args[1] === '--legacy-v1') {
+    console.log('Mode LEGACY_V1 (Ed25519 only)');
+    return main(args.slice(2));
+  }
+  return runStrictV2(args.slice(1));
+}
+
 try {
-  if (!main()) process.exitCode = 1;
+  if (!run(process.argv.slice(2))) process.exitCode = 1;
 } catch (error) {
   console.error('Verdict FAIL (' + error.message + ')');
   process.exitCode = 1;
