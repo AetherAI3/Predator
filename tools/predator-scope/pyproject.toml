@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-predator-scope"
+version = "0.1.0rc1"
+description = "Sign and verify the scope of an Aether engagement, offline."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=42", "PyYAML>=6", "tzdata; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+predator-scope = "predator_scope.cli:scope_main"
+predator-scope-verify = "predator_scope.cli:verify_main"
+
+[tool.setuptools]
+packages = ["predator_scope"]

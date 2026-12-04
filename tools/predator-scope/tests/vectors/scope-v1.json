@@ -1,0 +1,55 @@
+{
+  "receipt": {
+    "statement": {
+      "kind": "engagement.scope/v1",
+      "audience": "sha256:824c89aa8efb95ef93629b4519599129cace4adac9a6180daba31ceed41ecee6",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "generation": 1,
+      "parent": null,
+      "subject": {
+        "client": "Vector Client — café",
+        "engagement_id": "eng-vector-001",
+        "repos": [
+          {
+            "repo": "acme/widgets",
+            "refs": [
+              "main"
+            ]
+          }
+        ],
+        "hosts": [
+          "10.0.0.0/8"
+        ],
+        "windows": [
+          {
+            "start": "2026-12-07T09:00",
+            "end": "2026-12-07T17:00",
+            "timezone": "America/New_York"
+          }
+        ],
+        "actions": [
+          "analyze",
+          "verify"
+        ],
+        "exclusions": [
+          {
+            "path": "secrets/*"
+          }
+        ],
+        "contact": "sec@acme.test",
+        "not_before": "2026-12-01T00:00:00Z",
+        "expires_at": "2027-02-01T00:00:00Z"
+      },
+      "issuer": {
+        "alg": "ed25519",
+        "fingerprint": "sha256:a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5",
+        "public_key": "MCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg="
+      }
+    },
+    "signature": "1e3991132ac66961e7ea79b47b1278f5260d8d73dbb5439b7d09f8bebc93d7103d2b9ef3ed1e6b0944c123cc7a17a42361a2999dce01ad0aa3da1532857c9301"
+  },
+  "digest": "sha256:819c72fc9ac79b681eebbb585d99d7b011dafe0bc040b097f6808df9b35fe654",
+  "issuer": "sha256:a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5",
+  "audience": "sha256:824c89aa8efb95ef93629b4519599129cace4adac9a6180daba31ceed41ecee6",
+  "signing_input_sha256": "sha256:e9192e4f98adb6475403cd3cfe081de44f940e44b50d0305a30bde3acd397772"
+}
