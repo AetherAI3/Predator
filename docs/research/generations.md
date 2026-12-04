@@ -9,8 +9,8 @@ These generation labels are Aether's own. They describe how Aether's own work ha
 | :--- | :--- |
 | **Gen1** | Chat and copilot help. One model, one answer. |
 | **Gen2** | Agent loops. Tool use, multi-step tasks, self-checks. Most public agent work today sits here. |
-| **Gen3** (Aether now) | AI and quantum workflows run together across the Aether stack (Aether Agent, Aether Cloud, Nano, ATLAS, UCL, CodePro, AQRC, Predator). A shared, verified evidence bank with signed receipts. Swarm coordination of hundreds of small agents. Predator lanes for bounty, open-source (OSS), mission and training work. Predator is the public showcase. |
-| **Gen4** | Conditional. See [What ends Gen3](#what-ends-gen3) and [Gen4, as far as we can see](#gen4). |
+| **Gen3** (active research program) | AI and quantum workflows run together across the Aether stack (Aether Agent, Aether Cloud, Nano, ATLAS, UCL, CodePro, AQRC, Predator). A shared, verified evidence bank with signed receipts. Swarm coordination of hundreds of small agents. Predator lanes for bounty, open-source (OSS), mission and training work. Predator is the public showcase. |
+| **Gen4** | The current Predator product generation brings together R4D, Nano, Model 1, BLU4 and ATL4S, including offline repair delivery. [Product transition](https://github.com/AetherAi4/Predator/commit/ae603a1861a02caecfc80fdd9274226e321c97a0) |
 
 ### What Gen3 means day to day
 
@@ -26,15 +26,15 @@ Aether does not train models from scratch. It builds the systems around models.
 The Quantum Comm Ops hardware missions had used 254 of the 600 seconds per period on IBM's open plan as of November 2, 2026. Model spend was about $42.50; the cap was raised to $75 on November 3, 2026. This is a small budget. Every run was gated by a preregistered pass/fail criterion written before the run.
 
 <a id="what-ends-gen3"></a>
-## What ends Gen3
+## Research triggers and advantage transfer
 
-No year is attached to Gen3. It is the default until one of three triggers fires. Each trigger is an observable, not a feeling.
+Gen3 research remains active. The public record lists three triggers for investigating advantage transfer. It records none as met. Transferring a specific finding into a locked Predator assurance profile also requires the independent review and replication described below.
 
 1. **Predator shows a quantum route beating the best classical route on a security task.** The comparison must be preregistered, run on a matched budget, and reproduced by someone outside Aether. This has not been shown. Nothing in this repository claims it.
 2. **Another team shows the same on a workload relevant to security research.** It will be cited here when it happens, not before.
 3. **A lab demonstrates models that improve themselves without human-written training runs**, and the result holds up under independent review.
 
-Another lab may reach Gen4 before Aether does. That is why this map is drawn now rather than inherited later. Aether's bet, stated as a hypothesis and not a result: hybrid AI + quantum workflows may matter before raw quantum hardware does. If that is right, the "date" cannot be read off quantum hardware roadmaps alone.
+Another lab may supply the first evidence for a research trigger. That is why this map is drawn now rather than inherited later. Aether's bet, stated as a hypothesis and not a result: hybrid AI + quantum workflows may matter before raw quantum hardware does. If that is right, the "date" cannot be read off quantum hardware roadmaps alone.
 
 <a id="why-now"></a>
 ## Why now: the threat landscape
@@ -48,12 +48,12 @@ Public reports from model labs, platform vendors and standards bodies describe t
 - **Microsoft, "Microsoft Digital Defense Report 2026" (2026).** Drawing on data from July 2025 to June 2026, it says AI is compressing attack timelines, lowering the cost of sophisticated capabilities and letting attackers operate with more speed, scale and autonomy, while the same capabilities help defenders. [microsoft.com/.../microsoft-digital-defense-report](https://www.microsoft.com/en-us/corporate-responsibility/topics/cybersecurity/reports/microsoft-digital-defense-report/)
 - **NIST, FIPS 203, 204 and 205 (August 2024).** The first three finalized post-quantum cryptography standards: ML-KEM for key establishment ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)), ML-DSA for digital signatures ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) and SLH-DSA, a hash-based signature alternative ([FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)). [nist.gov announcement](https://www.nist.gov/news-events/news/2024/08/announcing-approval-three-federal-information-processing-standards-fips)
 
-This is context for why Gen4 is being shaped early. It is not evidence about Predator.
+These reports explain the motivation for the defensive research agenda.
 
 <a id="gen4"></a>
 ## Gen4, as far as we can see
 
-Everything in this section is intent, not measurement. No date is predicted. Gen4 starts when a trigger above fires.
+The following goals describe the research agenda within the Gen4 product generation. Their evidence status is tracked separately.
 
 **Defense first (near-term, real).**
 
@@ -69,7 +69,7 @@ Everything in this section is intent, not measurement. No date is predicted. Gen
 **Workflows.**
 
 - Carry the Gen3 loop (evidence bank, signed packets, swarm coordination, weight adaptation) onto whatever hardware or model generation exists at that time.
-- The formal transfer gate below still applies. A Gen3 finding crosses into Gen4 only through that gate.
+- The formal transfer gate below still applies. A Gen3 finding enters a locked Gen4 assurance profile only through that gate.
 
 ## The formal roadmap
 
@@ -79,7 +79,7 @@ Predator combines **adaptive compilation, advanced frontier-AI reasoning, and qu
 
 [← Predator overview](../../README.md) · [Completed Q3 result](charls-q3.md) · [Aether Actions](https://aethersystems.net/actions) · [Separate hardware pilot](ibm-fez-pilot.md)
 
-> **Research posture:** Gen1–2 established the live assurance foundation. Gen3 explicitly pursues quantum advantage and investigates deeper AI–quantum reasoning chains. Gen4 is conditional: transfer qualifying findings into independently validated, locked Predator assurance profiles. No quantum-advantage result or Gen4 release is claimed by this roadmap. For the same material in plain language, including what would end Gen3, see [In plain English](#plain-english) above.
+> **Research posture:** Gen1–2 established the live assurance foundation. Gen3 explicitly pursues quantum advantage and investigates deeper AI–quantum reasoning chains. Advantage transfer remains conditional on independent validation against locked Predator assurance profiles. The public research record has yet to establish a quantum advantage. For the product definition and research triggers, see [In plain English](#plain-english) above.
 
 **Completed milestone, active program:** CharLS Q3 is Aether Predator’s first Gen3 dependent-repair win. The completed C0→Q1→C1→Q2→C2→Q3→C3 case reached **24/24 protected cases**, up from 16/24 at C2, with 16 prior passes preserved and eight gained. The producer reports native signature/lineage verification and durable C3 banking. This is a program milestone, not completion of Gen3 or a quantum-advantage result. The [public result note](charls-q3.md) distinguishes the recovered private replay from what readers can reproduce here.
 
@@ -154,13 +154,14 @@ Keep native verdicts separate from model confidence and surrogate energy. In par
 
 **A compiler fix starts a new versioned development attempt.** Do not repair a confirmatory run after seeing its result, retry the same depth secretly or move its budget/holdout. A residual-directed continuation from an authenticated C2 is Q3, prospectively bound to that parent; it does not replace Q2. Preserve the original evidence, then qualify any revision prospectively. A continuation beyond a frozen depth or budget requires a new authorized protocol; it does not silently extend an old seal.
 
-### 4. What can cross from Gen3 into Gen4
+<a id="4-what-can-cross-from-gen3-into-gen4"></a>
+### 4. What qualifies for advantage transfer
 
 Gen4’s advantage-transfer track opens only when Gen3 produces an independently reviewed result with a precise, defensible scope. A successful execution, positive development example or lower gate count does not open that gate by itself.
 
 The handoff must identify the frozen engine and method; source and verifier identities; matched comparison; the claimed benefit and its uncertainty; resource accounting; replay material; retained negative results; and independent review/replication status. Simulation and hardware evidence must remain separately labelled. Simulated quantum routines run on classical hardware and do not, by themselves, demonstrate a quantum-hardware computational advantage.
 
-Gen3 research continues after a qualifying handoff. Gen4 does not wait for the research program to finish, but neither does it assume that the advantage will transfer.
+Gen3 research continues after a qualifying handoff. The receiving assurance team must demonstrate the effect against its locked baseline.
 
 ```text
 Qualifying Gen3 evidence
