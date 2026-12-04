@@ -161,7 +161,7 @@ function build(keys) {
     endpoint_alias: 'fixture-backend-a', hops: [sha(Buffer.from('fixture hop 1')), '-'], path_status: 'INCOMPLETE' } });
   files['valid/observation-l0-route.facts.json'] = l0;
   put('valid/observation-l0-route.json', observation(keys['fixture-route'], {
-    observation_id: 'fixture-route-obs-0001', host_id: HOST, rule_id: 'l0.route.path', state: 'firing',
+    observation_id: 'fixture-route-obs-0001', host_id: HOST, rule_id: 'l0.health', state: 'firing',
     at_ms: BASE + 1100, facts_digest: sha(l0) }));
 
   // ---------- refusals: one per rule ----------

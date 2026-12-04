@@ -84,6 +84,8 @@ Signed by a sensor enrolled for exactly one plane. The statement names that plan
 | `at_ms` | time observed |
 | `facts_digest` | digest of the producer's private fact bytes (for AntiFlock L0, the exact `antiflock.l0-observation/v1` payload). The facts stay with the producer; only their digest is public. |
 
+Planes agree only about the same `host_id` and `rule_id`, so producers that should corroborate each other must report one rule. AntiFlock's L0 sources all report `l0.health`: a route is `healthy` when its path is complete, a host when osquery is ready, an app probe on HTTP 200–399, and `firing` otherwise. **built-not-run** on an enrolled host
+
 ## Hold and would-hold — `blu4.hold/v1`, `blu4.would-hold/v1`
 
 Signed by the receiver when the evidence for a rule agrees.
