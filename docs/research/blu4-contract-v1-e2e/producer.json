@@ -1,0 +1,26 @@
+{
+  "files": [
+    "<BLU4_E2E_OUT>/e2e-route-spool/e2e-route-00000000000000000001.json",
+    "<BLU4_E2E_OUT>/e2e-osquery-spool/e2e-osquery-00000000000000000001.json",
+    "<BLU4_E2E_OUT>/e2e-route-spool/e2e-route-00000000000000000002.json",
+    "<BLU4_E2E_OUT>/e2e-osquery-spool/e2e-osquery-00000000000000000002.json"
+  ],
+  "host_id": "e2e-vps-02",
+  "produced_by": "AntiFlock model.NewL0Payload + collectors.BLU4Spool",
+  "sensors": [
+    {
+      "ed25519_spki_b64url": "MCowBQYDK2VwAyEALD9a4O8DsrOOc4R9VF9vqHTfqTdlvzjIeR0vWlMzbpQ",
+      "id": "e2e-route",
+      "key_fingerprint": "sha256:d212c82e31a31df51be039f418d63590a566602f80e840bf68a00ed656686827",
+      "plane": "route",
+      "spool": "<BLU4_E2E_OUT>/e2e-route-spool"
+    },
+    {
+      "ed25519_spki_b64url": "MCowBQYDK2VwAyEAbB8YOEaHhaSAYGFUPaHiLcAITt8pdCizN-8wKdmxJZ0",
+      "id": "e2e-osquery",
+      "key_fingerprint": "sha256:442c3d77d5e15ec08729ea0b25f837bdef5b1e00bfb4a8345530194641a48715",
+      "plane": "host",
+      "spool": "<BLU4_E2E_OUT>/e2e-osquery-spool"
+    }
+  ]
+}

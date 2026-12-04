@@ -1,0 +1,135 @@
+{
+  "chain": [
+    "valid/observation-edge.json",
+    "valid/observation-host.json",
+    "valid/capability.json",
+    "valid/hold.json",
+    "valid/action.json",
+    "valid/observation-edge-quiet.json",
+    "valid/observation-host-healthy.json",
+    "valid/recovery.json"
+  ],
+  "cases": [
+    {
+      "name": "bad-parent",
+      "reason": "parent is not an earlier object in this run",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "valid/capability.json",
+        "valid/hold.json",
+        "refusals/bad-parent/action.json"
+      ]
+    },
+    {
+      "name": "non-rising-generation",
+      "reason": "generation does not rise above the parent",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "valid/capability.json",
+        "refusals/non-rising-generation/hold.json"
+      ]
+    },
+    {
+      "name": "wrong-signer-for-kind",
+      "reason": "signer role sensor may not sign blu4.action/v1",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "valid/capability.json",
+        "valid/hold.json",
+        "refusals/wrong-signer-for-kind/action.json"
+      ]
+    },
+    {
+      "name": "expired-capability",
+      "reason": "capability expired before the action time",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "refusals/expired-capability/capability.json",
+        "valid/hold.json",
+        "refusals/expired-capability/action.json"
+      ]
+    },
+    {
+      "name": "capability-for-another-receiver",
+      "reason": "capability is for another receiver",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "refusals/capability-for-another-receiver/capability.json",
+        "valid/hold.json",
+        "refusals/capability-for-another-receiver/action.json"
+      ]
+    },
+    {
+      "name": "unknown-member",
+      "reason": "unexpected or missing statement members",
+      "files": [
+        "refusals/unknown-member/observation.json"
+      ]
+    },
+    {
+      "name": "wrong-domain",
+      "reason": "Ed25519 signature does not verify",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "valid/capability.json",
+        "refusals/wrong-domain/hold.json"
+      ]
+    },
+    {
+      "name": "action-from-would-hold",
+      "reason": "parent kind blu4.would-hold/v1 is not allowed for blu4.action/v1",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "valid/capability.json",
+        "valid/would-hold.json",
+        "refusals/action-from-would-hold/action.json"
+      ]
+    },
+    {
+      "name": "too-few-planes",
+      "reason": "independent plane count is 1; the capability requires 2",
+      "files": [
+        "valid/observation-edge.json",
+        "valid/observation-host.json",
+        "valid/capability.json",
+        "refusals/too-few-planes/hold.json",
+        "refusals/too-few-planes/action.json"
+      ]
+    },
+    {
+      "name": "tampered-statement",
+      "reason": "Ed25519 signature does not verify",
+      "files": [
+        "refusals/tampered-statement/observation.json"
+      ]
+    },
+    {
+      "name": "capability-missing-ml-dsa",
+      "reason": "signatures must be exactly Ed25519 and ML-DSA-65",
+      "files": [
+        "refusals/capability-missing-ml-dsa/capability.json"
+      ]
+    },
+    {
+      "name": "capability-bad-ml-dsa",
+      "reason": "ML-DSA-65 signature does not verify",
+      "files": [
+        "refusals/capability-bad-ml-dsa/capability.json"
+      ]
+    },
+    {
+      "name": "noncanonical",
+      "reason": "noncanonical JSON",
+      "files": [
+        "refusals/noncanonical/observation.json"
+      ]
+    }
+  ]
+}

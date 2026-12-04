@@ -41,7 +41,7 @@ Canonical JSON matches Python's `json.dumps(value, sort_keys=True, separators=("
 
 Any other schema is refused. Extra statement fields are allowed; they are covered by the signature.
 
-**Provisional:** `predator.chain-link/v1` was defined here so `chain` and `repo` have a real format to verify. When the Gen4 receipt lane publishes its chain format, replace this schema in both shells and the generator, and keep this table in step.
+`predator.chain-link/v1` was defined here so `chain` and `repo` have a real format to verify. The Gen4 chain format is now the [BLU4 contract v1](../../docs/research/blu4-contract-v1.md), checked by the `blu4` command below. `chain-link/v1` stays for the receipts already published with it.
 
 ## Chains
 
@@ -63,6 +63,16 @@ Names must be unique. `fingerprint` is optional; when present it must equal SHA-
 Walks `docs/research/**/*.json` under `path` (default `.`), skipping symlinks, in code-point order of the relative path. Each file is parsed as plain JSON. An object whose members are exactly a receipt envelope is verified in full; anything else is a `SKIP`. A file that is not UTF-8 or not JSON is a `FAIL`. With no trust flag, `docs/research/trusted-keys.json` is used. The command fails when anything fails or when no receipt was found.
 
 `repo --staged` reads the staged blobs (`git show :path`) of added, copied, modified or renamed JSON under `docs/research/`, not the working tree. Nothing staged is a PASS. This is the pre-commit hook.
+
+## BLU4 objects: `blu4 --trust JSON <files...>`
+
+Checks objects that follow the [BLU4 contract v1](../../docs/research/blu4-contract-v1.md), oldest first: an object's parent, cited evidence and cited capability must appear earlier in the argument list. `--trust` is a `blu4.trust/v1` record, which names each signer's role (owner, receiver or sensor), a sensor's plane, and its public keys. The command stops at the first failure.
+
+For each object, in this order: the 32,768-byte limit, strict JSON, the envelope and statement members, every member's type and bound, canonical bytes, the signature set for its kind, the signer's role and key fingerprint, a sensor's enrolled plane, then each signature over the schema, a NUL byte and the canonical statement. Then the chain rule and, for an action triggered by a hold, the capability's audience, validity window, scope and independent-plane floor. A `receipt`, `chain` or `repo` run that meets a BLU4 object refuses it and points here.
+
+Ed25519 needs nothing beyond each shell's standard library. A capability's ML-DSA-65 signature needs Node.js 24.18 or newer in the Node shell, and `cryptography` 50 or newer (or `dilithium-py` 1.5.1) in the Python shell; without them both shells print the same refusal. `tools/blu4-vectors/crosscheck.mjs` runs both shells on every BLU4 vector and requires identical bytes.
+
+PASS lines read `<name> PASS | <schema> | <ed25519 or ed25519+ml-dsa-65> | <role> <signer> | <envelope digest>`. Before the verdict, `Heads` lists the digests no later object names as its parent.
 
 ## Output and exit codes
 

@@ -6,6 +6,7 @@ on:
       - 'tools/verify-core/**'
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
+      - 'tools/blu4-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
       - 'docs/research/**'
@@ -16,6 +17,7 @@ on:
       - 'tools/verify-core/**'
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
+      - 'tools/blu4-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
       - 'docs/research/**'
@@ -63,6 +65,12 @@ jobs:
           --fixtures tools/verify-fixtures/set
       - name: This repository's receipts verify
         run: node tools/verify-core/predator-verify.mjs repo . --legacy-ed25519
+      - name: BLU4 contract vectors are identical in both shells
+        # ML-DSA-65 needs Node.js 24.18+ and cryptography 50+, so only the Node 24 leg runs it.
+        if: matrix.pair.node == '24'
+        run: |
+          python -m pip install --quiet "cryptography>=50"
+          node tools/blu4-vectors/crosscheck.mjs --python python
 
   time-to-pass-js:
     name: time to PASS js ${{ matrix.os }} node ${{ matrix.node }}

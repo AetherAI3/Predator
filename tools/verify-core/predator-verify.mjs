@@ -39,6 +39,7 @@ export const USAGE = [
   '  predator-verify chain <files...> (--trusted-key PEM | --trusted JSON) [--legacy-ed25519]',
   '  predator-verify repo [path] [--staged] [--trusted-key PEM | --trusted JSON] [--legacy-ed25519]',
   '  predator-verify fixtures',
+  '  predator-verify blu4 <files...> --trust JSON   (BLU4 contract v1 objects, oldest first)',
   'Every command also accepts --offline, which asserts what is always true: no network access.',
   'Exit 0 only when every check passes. 1 means a check failed. 2 means the command was malformed.',
   'PASS means signature and chain integrity under the keys you trust.',
@@ -259,6 +260,10 @@ export function looksLikeEnvelope(value) {
 export function verifyReceiptBytes(bytes, trust, { legacy = false } = {}) {
   try {
     const envelope = parseStrict(decodeUtf8(bytes));
+    if (isObject(envelope) && isObject(envelope.statement) && typeof envelope.statement.schema === 'string' &&
+        envelope.statement.schema.startsWith('blu4.')) {
+      refuse('BLU4 object: use predator-verify blu4 --trust JSON');
+    }
     if (isObject(envelope) && isObject(envelope.signatures) && isObject(envelope.statement)) {
       refuse('hybrid receipt (Ed25519 + ML-DSA): use the strict v2 verifier, node tools/verify-atlas-receipt.mjs --strict');
     }
@@ -298,6 +303,343 @@ export function verifyReceiptBytes(bytes, trust, { legacy = false } = {}) {
 
 function passLine(name, r) {
   return name + ' PASS | ' + r.schema + ' | ' + r.alg + ' | key ' + r.keyName + ' ' + r.fingerprint;
+}
+
+// ---------- BLU4 contract v1 ----------
+// docs/research/blu4-contract-v1.md. Byte rules reused from ATL4S v2: canonical
+// JSON, schema + NUL + statement as the signed message, base64url, DER SPKI.
+
+export const BLU4_TRUST = 'blu4.trust/v1';
+const OBS = 'blu4.observation/v1';
+const HOLD = 'blu4.hold/v1';
+const WOULD = 'blu4.would-hold/v1';
+const CAP = 'blu4.capability/v1';
+const ACT = 'blu4.action/v1';
+const REC = 'blu4.recovery/v1';
+const BLU4_LIMIT = 32768;
+const BLU4_ID = /^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$/;
+const BLU4_PAIR_DOMAIN = Buffer.from('blu4.key-pair/v1\0', 'ascii');
+const BLU4_PLANES = ['edge', 'host', 'route', 'app'];
+const ED = 'Ed25519';
+const ML = 'ML-DSA-65';
+const BLU4_ALG = {
+  [ED]: { der: 44, sig: 64, prefix: Buffer.from('302a300506032b6570032100', 'hex') },
+  [ML]: { der: 1974, sig: 3309, prefix: Buffer.from('308207b2300b0609608648016503040312038207a100', 'hex') },
+};
+const ACTION_KIND = { hold: 'operation', alert: 'destination', revoke_token: 'token',
+  isolate_host: 'host', rotate_route: 'route_profile' };
+const MAX_LIFETIME_MS = 604800000;
+const COMMON = ['schema', 'signer', 'signer_key_fingerprint', 'parent', 'generation'];
+const BLU4_FIELDS = {
+  [OBS]: [...COMMON, 'observation_id', 'host_id', 'plane', 'rule_id', 'state', 'at_ms', 'facts_digest'],
+  [HOLD]: [...COMMON, 'incident_id', 'host_id', 'rule_id', 'evidence', 'at_ms'],
+  [WOULD]: [...COMMON, 'incident_id', 'host_id', 'rule_id', 'evidence', 'at_ms'],
+  [CAP]: ['schema', 'issuer', 'issuer_key_fingerprint', 'audience', 'revocation_id', 'not_before_ms',
+    'expires_at_ms', 'max_distinct_hosts', 'max_distinct_tokens', 'minimum_independent_planes', 'scope',
+    'parent', 'generation'],
+  [ACT]: [...COMMON, 'incident_id', 'action', 'target', 'trigger', 'capability', 'operator_command',
+    'effect_id', 'from_state', 'to_state', 'at_ms'],
+  [REC]: [...COMMON, 'incident_id', 'action', 'target', 'trigger', 'capability', 'operator_command',
+    'evidence', 'effect_id', 'from_state', 'to_state', 'at_ms'],
+};
+const BLU4_ROLE = { [OBS]: 'sensor', [HOLD]: 'receiver', [WOULD]: 'receiver', [CAP]: 'owner',
+  [ACT]: 'receiver', [REC]: 'receiver' };
+const BLU4_PARENTS = { [OBS]: [OBS], [HOLD]: [OBS], [WOULD]: [OBS], [CAP]: [CAP], [ACT]: [HOLD, REC],
+  [REC]: [ACT] };
+const BLU4_PASS = 'Verdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)';
+
+const isId = v => typeof v === 'string' && BLU4_ID.test(v);
+const isTime = v => Number.isSafeInteger(v) && v >= 0;
+const isGeneration = v => Number.isSafeInteger(v) && v >= 1;
+const isDigestOrNull = v => v === null || isDigest(v);
+const sameMembers = (value, fields) => isObject(value) && Object.keys(value).length === fields.length &&
+  fields.every(f => Object.hasOwn(value, f));
+
+function isDigestSet(v, min) {
+  if (!Array.isArray(v) || v.length < min || v.length > 16 || !v.every(isDigest)) return false;
+  return v.every((d, i) => i === 0 || v[i - 1] < d);
+}
+
+function isTarget(t) {
+  return sameMembers(t, ['host_id', 'resource_kind', 'resource_id', 'resource_generation']) &&
+    isId(t.host_id) && isId(t.resource_kind) && isId(t.resource_id) && isGeneration(t.resource_generation);
+}
+
+function decodeB64url(text, length, label) {
+  if (typeof text !== 'string' || !/^[A-Za-z0-9_-]*$/.test(text)) refuse('invalid base64url or length for ' + label);
+  const bytes = Buffer.from(text, 'base64url');
+  if (bytes.length !== length || bytes.toString('base64url') !== text) {
+    refuse('invalid base64url or length for ' + label);
+  }
+  return bytes;
+}
+
+export function blu4KeyFingerprint(ders) {
+  const hash = createHash('sha256').update(BLU4_PAIR_DOMAIN);
+  for (const der of ders) {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(der.length);
+    hash.update(length).update(der);
+  }
+  return 'sha256:' + hash.digest('hex');
+}
+
+export function loadBlu4Trust(path, cwd) {
+  const doc = parseStrict(decodeUtf8(readBytes(resolve(cwd, path), 'trust file')));
+  if (!sameMembers(doc, ['schema', 'keys']) || doc.schema !== BLU4_TRUST || !Array.isArray(doc.keys) ||
+      doc.keys.length === 0) {
+    refuse('trust file must have exactly schema ' + BLU4_TRUST + ' and a nonempty keys array');
+  }
+  const byId = new Map();
+  for (const entry of doc.keys) {
+    if (!sameMembers(entry, ['id', 'role', 'plane', 'public_keys', 'key_fingerprint']) || !isId(entry.id) ||
+        !['owner', 'receiver', 'sensor'].includes(entry.role) ||
+        (entry.role === 'sensor' ? !BLU4_PLANES.includes(entry.plane) : entry.plane !== null)) {
+      refuse('invalid trust key entry');
+    }
+    if (byId.has(entry.id)) refuse('duplicate trust key id ' + quote(entry.id));
+    const algs = entry.role === 'owner' ? [ED, ML] : [ED];
+    if (!sameMembers(entry.public_keys, algs)) refuse('invalid public keys for ' + quote(entry.id));
+    const ders = algs.map(alg => {
+      const der = decodeB64url(entry.public_keys[alg], BLU4_ALG[alg].der, alg + ' public key');
+      if (!der.subarray(0, BLU4_ALG[alg].prefix.length).equals(BLU4_ALG[alg].prefix)) {
+        refuse('invalid public keys for ' + quote(entry.id));
+      }
+      return der;
+    });
+    if (!edPointBytesCanonical(ders[0].subarray(12))) refuse('invalid public keys for ' + quote(entry.id));
+    const fingerprint = blu4KeyFingerprint(ders);
+    if (entry.key_fingerprint !== fingerprint) refuse('trust key fingerprint mismatch for ' + quote(entry.id));
+    byId.set(entry.id, { id: entry.id, role: entry.role, plane: entry.plane, ders, fingerprint,
+      ed: createPublicKey({ key: ders[0], format: 'der', type: 'spki' }) });
+  }
+  return { source: path, byId };
+}
+
+function checkBlu4Statement(s) {
+  const fields = BLU4_FIELDS[s.schema];
+  const bad = member => refuse('invalid ' + member);
+  const signerKey = s.schema === CAP ? 'issuer' : 'signer';
+  if (!isId(s[signerKey])) bad(signerKey);
+  if (!isDigest(s[signerKey + '_key_fingerprint'])) bad(signerKey + '_key_fingerprint');
+  if (!isDigestOrNull(s.parent)) bad('parent');
+  if (!isGeneration(s.generation)) bad('generation');
+  if (s.schema === OBS) {
+    for (const m of ['observation_id', 'host_id', 'rule_id']) if (!isId(s[m])) bad(m);
+    if (!BLU4_PLANES.includes(s.plane)) bad('plane');
+    if (!['firing', 'quiet', 'healthy'].includes(s.state)) bad('state');
+    if (!isTime(s.at_ms)) bad('at_ms');
+    if (!isDigest(s.facts_digest)) bad('facts_digest');
+  } else if (s.schema === HOLD || s.schema === WOULD) {
+    for (const m of ['incident_id', 'host_id', 'rule_id']) if (!isId(s[m])) bad(m);
+    if (!isDigestSet(s.evidence, 1)) bad('evidence');
+    if (!isTime(s.at_ms)) bad('at_ms');
+  } else if (s.schema === CAP) {
+    for (const m of ['audience', 'revocation_id']) if (!isId(s[m])) bad(m);
+    if (!isTime(s.not_before_ms) || !isTime(s.expires_at_ms) || s.expires_at_ms <= s.not_before_ms ||
+        s.expires_at_ms - s.not_before_ms > MAX_LIFETIME_MS) {
+      refuse('invalid capability validity window');
+    }
+    const scope = s.scope;
+    if (!Array.isArray(scope) || scope.length < 1 || scope.length > 64) bad('scope');
+    const seen = new Set();
+    for (const e of scope) {
+      if (!sameMembers(e, ['action', 'host_id', 'resource_kind', 'resource_id', 'resource_generation']) ||
+          !Object.hasOwn(ACTION_KIND, e.action) || ACTION_KIND[e.action] !== e.resource_kind ||
+          !isId(e.host_id) || !isId(e.resource_id) || !isGeneration(e.resource_generation) ||
+          (e.action === 'isolate_host' && e.resource_id !== e.host_id)) {
+        bad('scope');
+      }
+      const identity = e.host_id + '\0' + e.resource_kind + '\0' + e.resource_id;
+      if (seen.has(identity)) bad('scope');
+      seen.add(identity);
+    }
+    if (scope.filter(e => e.action === 'isolate_host').length > 1) bad('scope');
+    const hosts = new Set(scope.map(e => e.host_id)).size;
+    const tokens = scope.filter(e => e.action === 'revoke_token').length;
+    const limits = [['max_distinct_hosts', 1, hosts], ['max_distinct_tokens', tokens ? 1 : 0, tokens],
+      ['minimum_independent_planes', 2, BLU4_PLANES.length]];
+    for (const [m, lo, hi] of limits) {
+      if (!Number.isSafeInteger(s[m]) || s[m] < lo || s[m] > hi) refuse('invalid capability limit ' + m);
+    }
+  } else {
+    if (!isId(s.incident_id)) bad('incident_id');
+    if (!Object.hasOwn(ACTION_KIND, s.action)) bad('action');
+    if (!isTarget(s.target) || ACTION_KIND[s.action] !== s.target.resource_kind) bad('target');
+    const triggers = s.schema === ACT ? ['hold', 'operator'] : ['recovery', 'operator'];
+    if (!triggers.includes(s.trigger)) bad('trigger');
+    const operator = s.trigger === 'operator';
+    if (operator ? s.capability !== null : !isDigest(s.capability)) bad('capability');
+    if (operator ? !isDigest(s.operator_command) : s.operator_command !== null) bad('operator_command');
+    if (s.schema === REC && (operator ? !(Array.isArray(s.evidence) && s.evidence.length === 0)
+      : !isDigestSet(s.evidence, 1))) {
+      bad('evidence');
+    }
+    if (!isDigest(s.effect_id)) bad('effect_id');
+    if (!isId(s.from_state)) bad('from_state');
+    if (!isId(s.to_state) || s.to_state === s.from_state) bad('to_state');
+    if (!isTime(s.at_ms)) bad('at_ms');
+  }
+  return fields;
+}
+
+let mlDsaAvailable;
+function verifyMlDsa(der, message, context, signature) {
+  let key;
+  try {
+    key = createPublicKey({ key: der, format: 'der', type: 'spki' });
+  } catch {
+    key = null;
+  }
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  mlDsaAvailable = key !== null && key.asymmetricKeyType === 'ml-dsa-65' &&
+    (major > 24 || (major === 24 && minor >= 18));
+  if (!mlDsaAvailable) refuse('ML-DSA-65 verification is not available in this runtime');
+  return cryptoVerify(null, message, { key, context }, signature);
+}
+
+// Verifies one envelope on its own: bytes, shape, signer role, key, signatures.
+export function verifyBlu4Bytes(bytes, trust) {
+  if (bytes.length > BLU4_LIMIT) refuse('object exceeds 32768 bytes');
+  const envelope = parseStrict(decodeUtf8(bytes));
+  if (!sameMembers(envelope, ['signatures', 'statement']) || !isObject(envelope.signatures) ||
+      !isObject(envelope.statement)) {
+    refuse('not a BLU4 envelope (expected exactly signatures and statement)');
+  }
+  const s = envelope.statement;
+  if (typeof s.schema !== 'string' || !Object.hasOwn(BLU4_FIELDS, s.schema)) refuse('unsupported BLU4 schema');
+  if (!sameMembers(s, BLU4_FIELDS[s.schema])) refuse('unexpected or missing statement members');
+  checkBlu4Statement(s);
+  if (!bytes.equals(Buffer.from(canonicalJson(envelope), 'ascii'))) refuse('noncanonical JSON');
+  const hybrid = s.schema === CAP;
+  const algs = hybrid ? [ED, ML] : [ED];
+  if (!sameMembers(envelope.signatures, algs)) {
+    refuse(hybrid ? 'signatures must be exactly Ed25519 and ML-DSA-65' : 'signatures must be exactly Ed25519');
+  }
+  const signerId = hybrid ? s.issuer : s.signer;
+  const key = trust.byId.get(signerId);
+  if (!key) refuse('unknown signer ' + quote(signerId));
+  if (key.role !== BLU4_ROLE[s.schema]) refuse('signer role ' + key.role + ' may not sign ' + s.schema);
+  const claimed = hybrid ? s.issuer_key_fingerprint : s.signer_key_fingerprint;
+  if (claimed !== key.fingerprint) refuse('signer key fingerprint does not match the trusted key');
+  if (s.schema === OBS && s.plane !== key.plane) refuse('observation plane does not match the enrolled plane');
+  const message = Buffer.concat([Buffer.from(s.schema + '\0', 'ascii'), Buffer.from(canonicalJson(s), 'ascii')]);
+  const edSig = decodeB64url(envelope.signatures[ED], 64, 'Ed25519 signature');
+  if (!scalarBelowOrder(edSig.subarray(32)) || !cryptoVerify(null, message, key.ed, edSig)) {
+    refuse('Ed25519 signature does not verify');
+  }
+  if (hybrid) {
+    const mlSig = decodeB64url(envelope.signatures[ML], 3309, 'ML-DSA-65 signature');
+    if (!verifyMlDsa(key.ders[1], message, Buffer.from(s.schema, 'ascii'), mlSig)) {
+      refuse('ML-DSA-65 signature does not verify');
+    }
+  }
+  return { statement: s, schema: s.schema, role: key.role, signer: signerId,
+    profile: hybrid ? 'ed25519+ml-dsa-65' : 'ed25519',
+    digest: 'sha256:' + sha256hex(bytes) };
+}
+
+function capabilityAt(cap, at, label) {
+  if (at < cap.not_before_ms) refuse('capability is not yet valid at the ' + label + ' time');
+  if (at >= cap.expires_at_ms) refuse('capability expired before the ' + label + ' time');
+}
+
+// Checks one verified object against the objects already accepted in this run.
+function checkBlu4Links(r, seen) {
+  const s = r.statement;
+  if (seen.has(r.digest)) refuse('object appears twice in this run');
+  if (s.parent === null) {
+    if (s.schema === HOLD || s.schema === WOULD || s.schema === REC ||
+        (s.schema === ACT && s.trigger !== 'operator')) {
+      refuse('a root is not allowed for ' + s.schema);
+    }
+  } else {
+    const parent = seen.get(s.parent);
+    if (!parent) refuse('parent is not an earlier object in this run');
+    const p = parent.statement;
+    if (!BLU4_PARENTS[s.schema].includes(p.schema)) refuse('parent kind ' + p.schema + ' is not allowed for ' + s.schema);
+    if (s.generation <= p.generation) refuse('generation does not rise above the parent');
+    if ((s.schema === OBS || s.schema === CAP) && parent.signer !== r.signer) refuse('parent has a different signer');
+    if (s.schema === ACT || s.schema === REC) {
+      if (parent.signer !== r.signer) refuse('parent has a different signer');
+      if (p.incident_id !== s.incident_id) refuse('parent has a different incident_id');
+    }
+  }
+  if (s.schema === HOLD || s.schema === WOULD) {
+    if (!s.evidence.includes(s.parent)) refuse('evidence must include the parent');
+    for (const d of s.evidence) {
+      const e = seen.get(d);
+      if (!e || e.schema !== OBS) refuse('evidence names an object that is not an earlier observation');
+      if (e.statement.host_id !== s.host_id || e.statement.rule_id !== s.rule_id) {
+        refuse('evidence observation is for another host or rule');
+      }
+      if (e.statement.at_ms > s.at_ms) refuse('evidence observation is dated after the hold');
+    }
+  }
+  if (s.schema === ACT && s.trigger === 'hold') {
+    const hold = seen.get(s.parent);
+    if (hold.schema !== HOLD) refuse('a hold-triggered action needs a hold as its parent');
+    const capability = seen.get(s.capability);
+    if (!capability || capability.schema !== CAP) refuse('capability is not an earlier capability in this run');
+    const c = capability.statement;
+    if (c.audience !== r.signer) refuse('capability is for another receiver');
+    capabilityAt(c, s.at_ms, 'action');
+    const inScope = c.scope.some(e => e.action === s.action && e.host_id === s.target.host_id &&
+      e.resource_kind === s.target.resource_kind && e.resource_id === s.target.resource_id &&
+      e.resource_generation === s.target.resource_generation);
+    if (!inScope) refuse('action and target are outside the capability scope');
+    if (s.target.host_id !== hold.statement.host_id) refuse('target host differs from the hold');
+    const planes = new Set(hold.statement.evidence.map(d => seen.get(d).statement.plane)).size;
+    if (planes < c.minimum_independent_planes) {
+      refuse('independent plane count is ' + planes + '; the capability requires ' + c.minimum_independent_planes);
+    }
+  }
+  if (s.schema === REC) {
+    const p = seen.get(s.parent).statement;
+    if (s.action !== p.action || canonicalJson(s.target) !== canonicalJson(p.target)) {
+      refuse('recovery action or target differs from its parent');
+    }
+    if (s.from_state !== p.to_state || s.to_state !== p.from_state) {
+      refuse('recovery states are not the parent states swapped');
+    }
+    if (s.trigger === 'recovery') {
+      if (s.capability !== p.capability) refuse('recovery capability differs from its parent');
+      const capability = seen.get(s.capability);
+      if (!capability) refuse('capability is not an earlier capability in this run');
+      capabilityAt(capability.statement, s.at_ms, 'recovery');
+    }
+  }
+}
+
+function cmdBlu4(opts, cwd) {
+  const trust = loadBlu4Trust(opts.trust, cwd);
+  const out = ['Trusted BLU4 file ' + opts.trust + ' (' + trust.byId.size + (trust.byId.size === 1 ? ' key)' : ' keys)')];
+  const seen = new Map();
+  const order = [];
+  for (const name of opts.positional) {
+    try {
+      let bytes;
+      try {
+        bytes = readFileSync(resolve(cwd, name));
+      } catch {
+        refuse('cannot read file');
+      }
+      const r = verifyBlu4Bytes(bytes, trust);
+      checkBlu4Links(r, seen);
+      seen.set(r.digest, r);
+      order.push(r);
+      out.push(name + ' PASS | ' + r.schema + ' | ' + r.profile + ' | ' + r.role + ' ' + r.signer + ' | ' + r.digest);
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error;
+      out.push(name + ' FAIL | ' + error.message);
+      out.push('Verdict FAIL');
+      return { code: 1, out };
+    }
+  }
+  const parents = new Set(order.map(r => r.statement.parent));
+  out.push('Heads ' + order.filter(r => !parents.has(r.digest)).map(r => r.digest).join(' '));
+  out.push(BLU4_PASS);
+  return { code: 0, out };
 }
 
 // ---------- commands ----------
@@ -572,7 +914,7 @@ function cmdFixtures() {
 
 // ---------- argument parsing ----------
 
-const COMMANDS = ['receipt', 'chain', 'repo', 'fixtures'];
+const COMMANDS = ['receipt', 'chain', 'repo', 'fixtures', 'blu4'];
 
 function usageError(message) {
   return { code: 2, out: [], err: ['Usage error: ' + message, ...USAGE] };
@@ -595,10 +937,10 @@ export function parseArgv(argv) {
     const [flag, inline] = a.includes('=') ? [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] : [a, undefined];
     if (seen.has(flag)) return { error: flag + ' given more than once' };
     seen.add(flag);
-    if (flag === '--trusted-key' || flag === '--trusted') {
+    if (flag === '--trusted-key' || flag === '--trusted' || flag === '--trust') {
       const value = inline ?? rest[++i];
       if (!isNonempty(value)) return { error: flag + ' needs a value' };
-      opts[flag === '--trusted' ? 'trusted' : 'trustedKey'] = value;
+      opts[{ '--trusted': 'trusted', '--trusted-key': 'trustedKey', '--trust': 'trust' }[flag]] = value;
     } else if (flag === '--legacy-ed25519' || flag === '--offline' || flag === '--staged') {
       if (inline !== undefined) return { error: flag + ' takes no value' };
       opts[{ '--legacy-ed25519': 'legacy', '--offline': 'offline', '--staged': 'staged' }[flag]] = true;
@@ -630,10 +972,18 @@ export function run(argv, { cwd = process.cwd() } = {}) {
     return usageError('fixtures takes no arguments');
   }
   if ((c === 'receipt' || c === 'chain') && !hasTrust) return usageError(c + ' needs --trusted-key or --trusted');
+  if (opts.trust !== undefined && c !== 'blu4') return usageError('--trust applies to blu4 only');
+  if (c === 'blu4' && (hasTrust || opts.legacy || opts.staged)) {
+    return usageError('blu4 takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged');
+  }
+  if (c === 'blu4' && (opts.trust === undefined || opts.positional.length < 1)) {
+    return usageError('blu4 needs --trust and one or more files, oldest first');
+  }
   try {
     if (c === 'receipt') return cmdReceipt(opts, cwd);
     if (c === 'chain') return cmdChain(opts, cwd);
     if (c === 'repo') return cmdRepo(opts, cwd);
+    if (c === 'blu4') return cmdBlu4(opts, cwd);
     return cmdFixtures();
   } catch (error) {
     if (error instanceof Refusal) return { code: 1, out: ['Verdict FAIL (' + error.message + ')'] };

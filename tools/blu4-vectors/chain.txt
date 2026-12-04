@@ -1,0 +1,8 @@
+tools/blu4-vectors/valid/observation-edge.json
+tools/blu4-vectors/valid/observation-host.json
+tools/blu4-vectors/valid/capability.json
+tools/blu4-vectors/valid/hold.json
+tools/blu4-vectors/valid/action.json
+tools/blu4-vectors/valid/observation-edge-quiet.json
+tools/blu4-vectors/valid/observation-host-healthy.json
+tools/blu4-vectors/valid/recovery.json
