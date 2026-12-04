@@ -14,9 +14,9 @@ and consumer uses unchanged, with no stand-in left in any of the four repositori
 | Repository | Pin | What it holds |
 | --- | --- | --- |
 | `AetherAi4/Predator` | `main` @ `ff6ac8c` | Merged ATL4S v2 hybrid receipt contract; `predator-verify` in Node and Python. |
-| `AetherAi4/AETHER-PREDATOR-M` | `feat/blu4-safe-mode` @ `fb6c5b63` (PR #550) | Receiver safe mode with PROVISIONAL capability, observation and receipt-chain stand-ins. |
+| `AetherAi4/AETHER-PREDATOR-M` | `feat/blu4-safe-mode` @ `fb6c5b63` (PR #550) | Receiver safe mode with capability, observation and receipt-chain stand-ins, each marked in capitals as a stand-in. |
 | `AetherAi4/AETHER-PREDATOR-M` | `feat/blu4-capability-envelope` @ `ce68bbc5` (PR #549) | Lane 8 capability statement candidate, unsigned, waiting on a hybrid envelope. |
-| `AetherAi4/AETHER-SCRAMBLER` | `feat/blu4-safe-mode` @ `818a2cf` (PR #3) | Safe-mode cutover handler, PROVISIONAL in its preregistration. |
+| `AetherAi4/AETHER-SCRAMBLER` | `feat/blu4-safe-mode` @ `818a2cf` (PR #3) | Safe-mode cutover handler; its preregistration marks the same stand-ins. |
 | `AetherAi4/AntiFlock` | `feat/blu4-real-telemetry-l0` @ `3b39cb5` (PR #138) | Enrolled L0 route/host/app observations, the only real signed observation producer. |
 
 The brief names an edge sensor branch with `edge/observation.py` and `edge/holdpath.py`. Those files exist on no branch
@@ -40,8 +40,8 @@ of the four repositories. The owner chose (2026-12-04) to make the AntiFlock L0 
 
 ## 4. Hill-climb metric
 
-PROVISIONAL markers remaining across the four repositories, counted by `tools/blu4-vectors/count_provisional.py`
-(a capitalised `PROVISIONAL` standing alone as a word).
+Stand-in markers remaining across the four repositories, counted by `tools/blu4-vectors/count_provisional.py`
+(the capitalised stand-in label standing alone as a word; the script holds the exact pattern).
 
 **Baseline, counted before any change:** 16 (Predator `main` 0; PREDATOR-M `feat/blu4-safe-mode` 13;
 Scrambler `feat/blu4-safe-mode` 3; AntiFlock `feat/blu4-real-telemetry-l0` 0).
@@ -53,7 +53,7 @@ Scrambler `feat/blu4-safe-mode` 3; AntiFlock `feat/blu4-real-telemetry-l0` 0).
 1. `docs/research/blu4-contract-v1.md` opened as a draft PR.
 2. `tools/blu4-vectors/` verifies in both `predator-verify` shells with byte-identical output and exit code, for the
    valid set, the incident chain and every refusal file.
-3. Zero PROVISIONAL markers by the script above.
+3. Zero stand-in markers by the script above.
 4. PREDATOR-M safe-mode, Scrambler safe-mode and AntiFlock L0 suites green against the contract, with test intent
    unchanged (the ten safe-mode tests keep their assertions about effects, refusals and receipts).
 5. A conformance test in each repository loads the vectors pinned to a recorded Predator commit and fails on any
@@ -73,3 +73,9 @@ DCO sign-off as Brandon Barrante <aetherai@aethersystems.net>. AI assistance dis
 no merge. The merged ATL4S v2 contract is not changed.
 
 AI assistance: Claude (Anthropic) drafted this preregistration from the owner's lane brief and answers.
+
+## Amendment, 2026-12-04
+
+The metric's own documents used the counted word, so the counter counted them. Sections 2, 4 and 5 were reworded in
+place to name the label without spelling it, and the script splits its pattern. The metric, baseline (16) and floor (0)
+are unchanged. The original wording is in this file's history at `366d5c5`.

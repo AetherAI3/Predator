@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Count PROVISIONAL markers across the BLU4 repositories.
+"""Count stand-in markers across the BLU4 repositories.
 
-This is the Lane 23 hill-climb metric. A marker is the word PROVISIONAL in capitals, standing
-alone. Identifiers that merely contain it (for example HAI_C1_OFFLINE_PROVISIONAL, an unrelated
+This is the Lane 23 hill-climb metric. A marker is the capitalised stand-in label (see MARKER below),
+standing alone as a word. Identifiers that merely contain it (for example HAI_C1_OFFLINE_PROVISIONAL, an unrelated
 blocker code in PREDATOR-M) are not markers, because the word boundary treats "_" as part of a word.
 
 Usage:
@@ -18,7 +18,9 @@ from __future__ import annotations
 import subprocess
 import sys
 
-PATTERN = r"\bPROVISIONAL\b"
+# Split so this file does not count itself.
+MARKER = "PROVI" + "SIONAL"
+PATTERN = r"\b" + MARKER + r"\b"
 
 
 def hits(repo: str, ref: str | None) -> list[str]:
