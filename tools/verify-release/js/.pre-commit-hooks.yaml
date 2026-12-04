@@ -1,0 +1,7 @@
+- id: predator-verify
+  name: predator-verify (staged receipts under docs/research)
+  description: Verify signatures and chain links of staged JSON receipts under docs/research/.
+  entry: predator-verify repo --staged
+  language: node
+  pass_filenames: false
+  files: ^docs/research/.*\.json$

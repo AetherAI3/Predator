@@ -11,6 +11,8 @@ This is the public documentation and evidence repository for Aether's AI securit
 ## Gen4 validation records
 
 - [ATL4S offline delivery qualification](research/atlas-delivery-qualification.md) covers the original Atlas Delivery test, signed receipts, rollback, and revocation.
+- [ATL4S receipt v2](research/atlas-receipt-v2.md) defines the hybrid Ed25519 and ML-DSA-65 client receipt and its strict offline verifier. Fixture evidence only so far.
+- [predator-verify](../tools/verify-core/SPEC.md) checks every receipt in this repository with one offline command, in Node or Python.
 - [BLU4 defensive evidence](research/blu3-watchdog-validation.md) covers both BLU3 watchdog demonstrations and their test environments.
 - [Authorized security testing](research/htb-academy-nmap.md) records the roles of the operator and the Predator agent in the Academy lab.
 - [Earlier platform overview](https://github.com/AetherAi4/Predator/blob/e0ceff1026b29409602b1763b7cf98d22367324f/README.md) preserves the previous README, including the subsystem map, experiment timeline, glossary, and historical names.

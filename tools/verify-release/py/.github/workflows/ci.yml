@@ -1,0 +1,98 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Install from the local wheel or from PyPI
+        type: choice
+        options: [wheel, pypi]
+        default: wheel
+
+permissions:
+  contents: read
+
+jobs:
+  crosscheck:
+    # Required check. The vendored core must match AetherAi4/Predator at the
+    # recorded commit byte for byte, and both shells must agree on every fixture.
+    name: cross-check ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - id: src
+        shell: bash
+        run: echo "commit=$(python -c "import json; print(json.load(open('predator_verify/vendor.json'))['source_commit'])")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: AetherAi4/Predator
+          ref: ${{ steps.src.outputs.commit }}
+          path: predator
+      - name: Vendored files match Predator at the recorded commit
+        shell: bash
+        run: |
+          node predator/tools/verify-release/vendor.mjs --shell py --out "$RUNNER_TEMP/revendor"
+          diff -r predator_verify/verify_core "$RUNNER_TEMP/revendor/predator_verify/verify_core"
+          diff -r predator_verify/fixtures "$RUNNER_TEMP/revendor/predator_verify/fixtures"
+          diff predator_verify/vendor.json "$RUNNER_TEMP/revendor/predator_verify/vendor.json"
+      - name: Python and Node shells agree on every fixture
+        run: >-
+          node predator/tools/verify-release/crosscheck.mjs
+          --python python
+          --node-entry predator/tools/verify-core/predator-verify.mjs
+          --py-path . --py-module predator_verify
+          --fixtures predator_verify/fixtures
+
+  test:
+    name: fixtures ${{ matrix.os }} python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m predator_verify fixtures
+
+  time-to-pass:
+    name: time to PASS ${{ matrix.os }} python ${{ matrix.python }}
+    needs: [crosscheck, test]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Cold install and verify the published ATL4S receipt
+        shell: bash
+        run: |
+          if [ "${{ inputs.source }}" = "pypi" ]; then
+            ver=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+            python scripts/time_to_pass.py --install "aether-predator-verify==$ver" --label pypi
+          else
+            python -m pip install --quiet build
+            python -m build --wheel --outdir dist
+            python scripts/time_to_pass.py --install dist/*.whl --label wheel
+          fi

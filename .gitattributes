@@ -1,0 +1,7 @@
+# predator-verify checks these files byte for byte (fixture digests, vendored
+# core digests). Keep Git from rewriting line endings on Windows checkouts.
+tools/verify-core/** -text
+tools/verify_core/** -text
+tools/verify-fixtures/** -text
+tools/verify-release/** -text
+docs/research/trusted-keys.json -text

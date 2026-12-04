@@ -48,6 +48,11 @@ flowchart TD
 
 [Verify a Gen4 result on your machine](docs/research/atlas-receipt-verification.md)
 
+Two more ways to check the evidence here, both offline:
+
+- **Hybrid receipts.** New ATL4S client receipts carry two signatures, Ed25519 and ML-DSA-65, and both have to verify. The [v2 byte contract](docs/research/atlas-receipt-v2.md) defines the format and the strict verifier, which needs Node.js 24. So far this is proven on fixtures with disposable keys; no client has issued a v2 receipt yet.
+- **One command for the whole repository.** `node tools/verify-core/predator-verify.mjs repo . --legacy-ed25519` checks every receipt under `docs/research/`. The same verifier exists in Python with no dependencies, and the two give identical output on a shared set of 55 test cases. A PASS means the signatures and chain links hold under the listed keys. It says nothing about severity or about any research claim. [Verifier rules](tools/verify-core/SPEC.md) · [packaging status](tools/verify-release/README.md)
+
 ## Security workflows
 
 <a id="live-predator-red-team"></a><a id="r4d--authorized-offensive-security"></a><a id="r4d--authorized-security-testing-in-p-box-and-htb"></a>
@@ -477,6 +482,8 @@ The Atlas Delivery qualification covered **one synthetic audit-logging repair** 
 ![Atlas Delivery on a disconnected Linux guest. The operator approves the audit-logging change, applies it once, reboots, rolls it back, and hands signed receipts to a reviewer.](docs/media/predator-atlas-delivery.gif)
 
 The reviewer verified apply and rollback under two separate challenges and recovered both signed receipts after the transfer copies were removed.
+
+Those two receipts are signed with Ed25519 alone. The [v2 receipt format](docs/research/atlas-receipt-v2.md) adds an ML-DSA-65 signature beside it, and the published receipts stay exactly as they were issued.
 
 | Measured in this qualification | Result |
 | :--- | :--- |

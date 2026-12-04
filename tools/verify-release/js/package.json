@@ -1,0 +1,33 @@
+{
+  "name": "@aetherai4/predator-verify",
+  "version": "0.1.0-rc.1",
+  "description": "Check Predator receipts and receipt chains offline: signature and chain integrity only.",
+  "type": "module",
+  "bin": {
+    "predator-verify": "bin/predator-verify.mjs"
+  },
+  "files": [
+    "bin/",
+    "core/",
+    "fixtures/",
+    "vendor.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node bin/predator-verify.mjs fixtures"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AetherAi4/predator-verify-js.git"
+  },
+  "homepage": "https://github.com/AetherAi4/Predator/blob/main/docs/research/atlas-receipt-verification.md",
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  }
+}

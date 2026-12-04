@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Self-test before publishing
+        run: node bin/predator-verify.mjs fixtures
+      - name: Tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Build the release files
+        run: |
+          npm pack --silent
+          node scripts/build-single.mjs dist
+          node dist/predator-verify.mjs fixtures
+          mv aetherai4-predator-verify-*.tgz dist/
+          cd dist && sha256sum predator-verify.mjs aetherai4-predator-verify-*.tgz > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish to npm as a prerelease
+        run: npm publish dist/aetherai4-predator-verify-*.tgz --provenance --access public --tag next
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: GitHub prerelease with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(node -p "require('./vendor.json').source_commit")
+          gh release create "$GITHUB_REF_NAME" --prerelease --title "$GITHUB_REF_NAME" \
+            --notes "Verifier core vendored from AetherAi4/Predator@${commit}. Check downloads against SHA256SUMS.txt." \
+            dist/predator-verify.mjs dist/aetherai4-predator-verify-*.tgz dist/SHA256SUMS.txt

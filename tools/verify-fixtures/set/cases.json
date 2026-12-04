@@ -1,0 +1,857 @@
+{
+ "cases": [
+  {
+   "name": "atl4s-apply",
+   "argv": [
+    "receipt",
+    "atl4s/apply.json",
+    "--trusted-key",
+    "atl4s/client-public.pem",
+    "--legacy-ed25519"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key atl4s/client-public.pem (1 key)",
+    "atl4s/apply.json PASS | atlas.delivery-client-receipt/v1 | legacy-ed25519 | key trusted-key sha256:b678ab418cb0c86ac906efaed221aee7aab1f5b53c311f81ca57192267027cf9",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "atl4s-rollback",
+   "argv": [
+    "receipt",
+    "atl4s/rollback.json",
+    "--trusted-key",
+    "atl4s/client-public.pem",
+    "--legacy-ed25519"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key atl4s/client-public.pem (1 key)",
+    "atl4s/rollback.json PASS | atlas.delivery-client-receipt/v1 | legacy-ed25519 | key trusted-key sha256:b678ab418cb0c86ac906efaed221aee7aab1f5b53c311f81ca57192267027cf9",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "atl4s-apply-trusted-json",
+   "argv": [
+    "receipt",
+    "atl4s/apply.json",
+    "--trusted",
+    "keys/trusted.json",
+    "--legacy-ed25519",
+    "--offline"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "atl4s/apply.json PASS | atlas.delivery-client-receipt/v1 | legacy-ed25519 | key atl4s-demo sha256:b678ab418cb0c86ac906efaed221aee7aab1f5b53c311f81ca57192267027cf9",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "atl4s-apply-needs-legacy-flag",
+   "argv": [
+    "receipt",
+    "atl4s/apply.json",
+    "--trusted-key",
+    "atl4s/client-public.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key atl4s/client-public.pem (1 key)",
+    "atl4s/apply.json FAIL | legacy Ed25519 receipt without an alg label; pass --legacy-ed25519 to accept it",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "atl4s-apply-wrong-key",
+   "argv": [
+    "receipt",
+    "atl4s/apply.json",
+    "--trusted-key",
+    "keys/fixture-a.pem",
+    "--legacy-ed25519"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "atl4s/apply.json FAIL | signature does not verify under any trusted key",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "good-labeled",
+   "argv": [
+    "receipt",
+    "good/atlas-labeled.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "good/atlas-labeled.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key trusted-key sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "good-labeled-trusted-json",
+   "argv": [
+    "receipt",
+    "good/atlas-labeled.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "good/atlas-labeled.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "good-legacy",
+   "argv": [
+    "receipt",
+    "good/atlas-legacy.json",
+    "--trusted-key",
+    "keys/fixture-a.pem",
+    "--legacy-ed25519"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "good/atlas-legacy.json PASS | atlas.delivery-client-receipt/v1 | legacy-ed25519 | key trusted-key sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "good-unicode",
+   "argv": [
+    "receipt",
+    "good/atlas-unicode.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "good/atlas-unicode.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key trusted-key sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "good-rolled-back",
+   "argv": [
+    "receipt",
+    "good/rolled-back.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "good/rolled-back.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key trusted-key sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "good-link-as-receipt",
+   "argv": [
+    "receipt",
+    "chain/link-1.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "chain/link-1.json PASS | predator.chain-link/v1 | ed25519 | key trusted-key sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "chain-3-links",
+   "argv": [
+    "chain",
+    "chain/link-0.json",
+    "chain/link-1.json",
+    "chain/link-2.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "chain/link-1.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "chain/link-2.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Chain PASS | \"fixture-chain-1\" | 3 links | head sha256:cf1902ed4a499340b86ad2eba46c3f724ecee2111420fb33e2c7399b2ec022ef",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "chain-out-of-order",
+   "argv": [
+    "chain",
+    "chain/link-0.json",
+    "chain/link-2.json",
+    "chain/link-1.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "chain/link-2.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "chain/link-1.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Chain FAIL | link 1: seq is 2, expected 1",
+    "Chain FAIL | link 1: prev does not match the digest of link 0",
+    "Chain FAIL | link 2: seq is 1, expected 2",
+    "Chain FAIL | link 2: prev does not match the digest of link 1",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "chain-wrong-prev",
+   "argv": [
+    "chain",
+    "chain/link-0.json",
+    "broken/link-1-wrong-prev.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "broken/link-1-wrong-prev.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Chain FAIL | link 1: prev does not match the digest of link 0",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "chain-other-chain",
+   "argv": [
+    "chain",
+    "chain/link-0.json",
+    "broken/link-1-other-chain.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "broken/link-1-other-chain.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Chain FAIL | link 1: chain_id differs from link 0",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "chain-first-has-prev",
+   "argv": [
+    "chain",
+    "broken/link-0-with-prev.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "broken/link-0-with-prev.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Chain FAIL | link 0: prev must be null",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "chain-tampered-link",
+   "argv": [
+    "chain",
+    "chain/link-0.json",
+    "chain/link-1.json",
+    "broken/link-2-tampered.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "chain/link-1.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "broken/link-2-tampered.json FAIL | signature does not verify under any trusted key",
+    "Chain FAIL | not every link verified",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "chain-with-atlas-receipt",
+   "argv": [
+    "chain",
+    "chain/link-0.json",
+    "good/atlas-labeled.json",
+    "--trusted",
+    "keys/trusted.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file keys/trusted.json (2 keys)",
+    "chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "good/atlas-labeled.json FAIL | not a chain link (schema atlas.delivery-client-receipt/v1)",
+    "Chain FAIL | not every link verified",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "missing-file",
+   "argv": [
+    "receipt",
+    "refuse/missing.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/missing.json FAIL | cannot read file",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "bad-key-pem",
+   "argv": [
+    "receipt",
+    "good/atlas-labeled.json",
+    "--trusted-key",
+    "keys/not-a-key.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (trusted key is not an Ed25519 public key PEM)"
+   ]
+  },
+  {
+   "name": "noncanonical-key",
+   "argv": [
+    "receipt",
+    "good/atlas-labeled.json",
+    "--trusted-key",
+    "keys/noncanonical.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (trusted key is not a canonical Ed25519 point)"
+   ]
+  },
+  {
+   "name": "missing-key-file",
+   "argv": [
+    "receipt",
+    "good/atlas-labeled.json",
+    "--trusted-key",
+    "keys/missing.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (cannot read trusted key file)"
+   ]
+  },
+  {
+   "name": "trusted-bad-fingerprint",
+   "argv": [
+    "receipt",
+    "good/atlas-labeled.json",
+    "--trusted",
+    "keys/trusted-bad-fingerprint.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (fingerprint mismatch for trusted key \"fixture-a\")"
+   ]
+  },
+  {
+   "name": "trusted-wrong-schema",
+   "argv": [
+    "receipt",
+    "good/atlas-labeled.json",
+    "--trusted",
+    "keys/trusted-wrong-schema.json"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (trusted keys file must have schema predator.trusted-keys/v1 and a nonempty keys array)"
+   ]
+  },
+  {
+   "name": "repo-good",
+   "argv": [
+    "repo",
+    "repo-good",
+    "--legacy-ed25519"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted file docs/research/trusted-keys.json (2 keys)",
+    "docs/research/chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "docs/research/notes.json SKIP | not a receipt",
+    "docs/research/receipts/apply.json PASS | atlas.delivery-client-receipt/v1 | legacy-ed25519 | key atl4s-demo sha256:b678ab418cb0c86ac906efaed221aee7aab1f5b53c311f81ca57192267027cf9",
+    "docs/research/receipts/labeled.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "docs/research/trusted-keys.json SKIP | not a receipt",
+    "Repo PASS | 3 verified, 0 failed, 2 skipped",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "repo-good-without-legacy-flag",
+   "argv": [
+    "repo",
+    "repo-good"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file docs/research/trusted-keys.json (2 keys)",
+    "docs/research/chain/link-0.json PASS | predator.chain-link/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "docs/research/notes.json SKIP | not a receipt",
+    "docs/research/receipts/apply.json FAIL | legacy Ed25519 receipt without an alg label; pass --legacy-ed25519 to accept it",
+    "docs/research/receipts/labeled.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "docs/research/trusted-keys.json SKIP | not a receipt",
+    "Repo FAIL | 2 verified, 1 failed, 2 skipped",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "repo-bad",
+   "argv": [
+    "repo",
+    "repo-bad"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file docs/research/trusted-keys.json (2 keys)",
+    "docs/research/broken.json FAIL | invalid JSON",
+    "docs/research/receipts/good.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key fixture-a sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "docs/research/receipts/tampered.json FAIL | signature does not verify under any trusted key",
+    "docs/research/trusted-keys.json SKIP | not a receipt",
+    "Repo FAIL | 1 verified, 2 failed, 1 skipped",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "repo-empty",
+   "argv": [
+    "repo",
+    "repo-empty"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted file docs/research/trusted-keys.json (2 keys)",
+    "docs/research/notes.json SKIP | not a receipt",
+    "docs/research/trusted-keys.json SKIP | not a receipt",
+    "Repo FAIL | no receipts found",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "repo-no-trust",
+   "argv": [
+    "repo",
+    "repo-no-trust"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (no trusted keys: pass --trusted or --trusted-key, or add docs/research/trusted-keys.json)"
+   ]
+  },
+  {
+   "name": "repo-explicit-trust",
+   "argv": [
+    "repo",
+    "repo-no-trust",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 0,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "docs/research/receipts/labeled.json PASS | atlas.delivery-client-receipt/v1 | ed25519 | key trusted-key sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a",
+    "Repo PASS | 1 verified, 0 failed, 0 skipped",
+    "Verdict PASS (integrity only: signatures and chain links verify under the trusted keys)"
+   ]
+  },
+  {
+   "name": "repo-missing",
+   "argv": [
+    "repo",
+    "no-such-repo",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (no docs/research directory under no-such-repo)"
+   ]
+  },
+  {
+   "name": "refuse-alg-ml-dsa",
+   "argv": [
+    "receipt",
+    "refuse/alg-ml-dsa.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/alg-ml-dsa.json FAIL | unsupported signature algorithm \"ml-dsa-65\"",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-atlas-bad-checks",
+   "argv": [
+    "receipt",
+    "refuse/atlas-bad-checks.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/atlas-bad-checks.json FAIL | verified_checks must be an array of nonempty strings",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-atlas-bad-digest",
+   "argv": [
+    "receipt",
+    "refuse/atlas-bad-digest.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/atlas-bad-digest.json FAIL | expected SHA-256 plan and package digests",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-atlas-bad-generation",
+   "argv": [
+    "receipt",
+    "refuse/atlas-bad-generation.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/atlas-bad-generation.json FAIL | invalid apply or rollback generation",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-atlas-bad-trust",
+   "argv": [
+    "receipt",
+    "refuse/atlas-bad-trust.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/atlas-bad-trust.json FAIL | invalid offline trust snapshot",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-atlas-empty-challenge",
+   "argv": [
+    "receipt",
+    "refuse/atlas-empty-challenge.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/atlas-empty-challenge.json FAIL | expected a nonempty operation and challenge",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-bom",
+   "argv": [
+    "receipt",
+    "refuse/bom.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/bom.json FAIL | invalid JSON",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-duplicate-key",
+   "argv": [
+    "receipt",
+    "refuse/duplicate-key.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/duplicate-key.json FAIL | duplicate JSON object key",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-extra-envelope-key",
+   "argv": [
+    "receipt",
+    "refuse/extra-envelope-key.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/extra-envelope-key.json FAIL | expected a receipt envelope with a statement object and a signature",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-float",
+   "argv": [
+    "receipt",
+    "refuse/float.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/float.json FAIL | JSON numbers must be safe integers",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-high-s",
+   "argv": [
+    "receipt",
+    "refuse/high-s.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/high-s.json FAIL | signature does not verify under any trusted key",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-invalid-json",
+   "argv": [
+    "receipt",
+    "refuse/invalid-json.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/invalid-json.json FAIL | invalid JSON",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-link-bad-payload",
+   "argv": [
+    "receipt",
+    "refuse/link-bad-payload.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/link-bad-payload.json FAIL | expected a SHA-256 payload_digest",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-link-bad-seq",
+   "argv": [
+    "receipt",
+    "refuse/link-bad-seq.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/link-bad-seq.json FAIL | seq must be a nonnegative safe integer",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-link-empty-chain-id",
+   "argv": [
+    "receipt",
+    "refuse/link-empty-chain-id.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/link-empty-chain-id.json FAIL | expected a nonempty chain_id and subject",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-link-missing-prev",
+   "argv": [
+    "receipt",
+    "refuse/link-missing-prev.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/link-missing-prev.json FAIL | prev must be null or a SHA-256 digest",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-not-utf8",
+   "argv": [
+    "receipt",
+    "refuse/not-utf8.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/not-utf8.json FAIL | file is not valid UTF-8",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-signature-short",
+   "argv": [
+    "receipt",
+    "refuse/signature-short.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/signature-short.json FAIL | signature must be 64 bytes in hex",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-statement-not-object",
+   "argv": [
+    "receipt",
+    "refuse/statement-not-object.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/statement-not-object.json FAIL | expected a receipt envelope with a statement object and a signature",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-tampered",
+   "argv": [
+    "receipt",
+    "refuse/tampered.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/tampered.json FAIL | signature does not verify under any trusted key",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-too-deep",
+   "argv": [
+    "receipt",
+    "refuse/too-deep.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/too-deep.json FAIL | JSON nesting too deep",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-unknown-schema",
+   "argv": [
+    "receipt",
+    "refuse/unknown-schema.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/unknown-schema.json FAIL | unsupported statement schema",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-unsafe-integer",
+   "argv": [
+    "receipt",
+    "refuse/unsafe-integer.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/unsafe-integer.json FAIL | JSON numbers must be safe integers",
+    "Verdict FAIL"
+   ]
+  },
+  {
+   "name": "refuse-wrong-key",
+   "argv": [
+    "receipt",
+    "refuse/wrong-key.json",
+    "--trusted-key",
+    "keys/fixture-a.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Trusted key keys/fixture-a.pem (1 key)",
+    "refuse/wrong-key.json FAIL | signature does not verify under any trusted key",
+    "Verdict FAIL"
+   ]
+  }
+ ]
+}
