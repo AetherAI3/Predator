@@ -2,7 +2,7 @@
 
 Aether only works inside a scope you sign with your own key. Your key stays on your machine. Aether can't sign a scope for you, and nothing runs until a scope you signed admits it.
 
-**Status, December 4, 2026.** The client tools here work and are tested. The service side is built but not switched on: no Aether API route accepts an engagement yet, so today you can sign, show, revoke and verify scopes, and nothing is admitted against them in production. Two limits to know before relying on it: scope receipts are signed with Ed25519 only for now, and path exclusions are checked per request, so a whole-repository run does not yet filter an excluded path out of what the worker reads. Both are being fixed before the gate goes live.
+**Status, December 4, 2026.** The client tools here work and are tested. The service side is built but not switched on: no Aether API route accepts an engagement yet, so today you can sign, show, revoke and verify scopes, and nothing is admitted against them in production. Two limits to know before relying on it. Scope receipts are signed with Ed25519 only for now. And Aether cannot yet filter individual paths out of a whole-repository run, so if your scope excludes a path in a repository, whole-repository runs on that repository are refused outright; that is the safe reading of your exclusion until path filtering exists. Each engagement is also tied to one Aether account when your key is enrolled, and no other account can run under it.
 
 You need Python 3.10 or newer. It takes about ten minutes, and most of that is the phone call in step 2.
 

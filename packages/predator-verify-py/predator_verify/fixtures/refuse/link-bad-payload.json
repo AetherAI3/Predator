@@ -1,0 +1,1 @@
+{"alg":"ed25519","signature":"7bfdd20b54a64bd0072921488d4e277e7a5e7ddca5d97f9647f3ff069cba67bc29a69fe29c364f2aea7a4f1d49c31d8b62ffc66ce47e8239f507cff50a2d4a09","statement":{"schema":"predator.chain-link/v1","chain_id":"fixture-chain-1","seq":0,"prev":null,"subject":"stage-0","payload_digest":"nope"}}

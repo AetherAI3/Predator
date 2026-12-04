@@ -1,0 +1,15 @@
+{
+  "schema": "predator.trusted-keys/v1",
+  "keys": [
+    {
+      "name": "fixture-a",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEABHxBCrpROPBiTFGseLEMmTOrHUxRrRomY5xf68jCNCo=\n-----END PUBLIC KEY-----\n",
+      "fingerprint": "sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a"
+    },
+    {
+      "name": "atl4s-demo",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAP9ya4Yf/ko8sXuVIcCh+EvFvdcsXSXzT6cp2K6a/rz0=\n-----END PUBLIC KEY-----\n",
+      "fingerprint": "sha256:b678ab418cb0c86ac906efaed221aee7aab1f5b53c311f81ca57192267027cf9"
+    }
+  ]
+}

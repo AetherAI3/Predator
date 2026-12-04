@@ -1,0 +1,1 @@
+{"alg":"ed25519","signature":"a44eaeb1e7e2d0a1cdbb7974a9f96fc435e59972af45137bf1ddc5b7047aa52523e0bd1e5fd4024263d346a7a12e951ff9e5511996e3c794c2e42c3c0bc0d80e","statement":{"schema":"predator.chain-link/v1","chain_id":"","seq":0,"prev":null,"subject":"stage-0","payload_digest":"sha256:4444444444444444444444444444444444444444444444444444444444444444"}}

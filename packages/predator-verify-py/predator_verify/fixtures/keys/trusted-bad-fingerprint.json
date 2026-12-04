@@ -1,0 +1,1 @@
+{"schema":"predator.trusted-keys/v1","keys":[{"name":"fixture-a","public_key_pem":"-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEABHxBCrpROPBiTFGseLEMmTOrHUxRrRomY5xf68jCNCo=\n-----END PUBLIC KEY-----\n","fingerprint":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}]}
