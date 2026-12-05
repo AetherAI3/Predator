@@ -7,6 +7,7 @@ on:
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
+      - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
       - 'docs/research/**'
@@ -18,6 +19,7 @@ on:
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
+      - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
       - 'docs/research/**'
@@ -71,6 +73,13 @@ jobs:
         run: |
           python -m pip install --quiet "cryptography>=50"
           node tools/blu4-vectors/crosscheck.mjs --python python
+      - name: ATL4S catalog vectors match their manifest and both shells agree
+        # On Node 22 the script checks Python against cases.json and compares the shells with
+        # ML-DSA-65 unavailable in both; on Node 24 it compares them with ML-DSA-65 available.
+        run: |
+          python -m pip install --quiet "cryptography>=50"
+          python tools/atl4s-catalog-vectors/generate.py --check
+          node tools/atl4s-catalog-vectors/crosscheck.mjs --python python
 
   browser-page:
     # The one-file browser verifier: same verdicts as the shells, zero network, unknown types refused.

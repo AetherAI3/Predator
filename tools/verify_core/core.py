@@ -15,6 +15,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
 
 from . import ed25519
 
@@ -40,6 +41,7 @@ USAGE = [
     "  predator-verify repo [path] [--staged] [--trusted-key PEM | --trusted JSON] [--legacy-ed25519]",
     "  predator-verify fixtures",
     "  predator-verify blu4 <files...> --trust JSON   (BLU4 contract v1 objects, oldest first)",
+    "  predator-verify catalog <file> --trust JSON [--at MS] [--min-generation N]   (ATL4S catalog v1)",
     "Every command also accepts --offline, which asserts what is always true: no network access.",
     "Exit 0 only when every check passes. 1 means a check failed. 2 means the command was malformed.",
     "PASS means signature and chain integrity under the keys you trust.",
@@ -706,6 +708,155 @@ def cmd_blu4(opts, cwd):
     return 0, out
 
 
+# ---------- ATL4S catalog v1 ----------
+# docs/research/atl4s-catalog-v1.md. Mirrors the Node shell check for check. Byte rules reused
+# from ATL4S v2; the BLU4 helpers above already implement them.
+
+CATALOG = "atlas.delivery-catalog/v1"
+CATALOG_TRUST = "atlas.delivery-catalog-trust/v1"
+CATALOG_PAIR_DOMAIN = (CATALOG + "/key-pair\x00").encode("ascii")
+CATALOG_FIELDS = ["schema", "issuer", "issuer_key_fingerprint", "audience", "generation", "issued_at_ms",
+                  "expires_at_ms", "packages"]
+CATALOG_PACKAGE = ["name", "path", "package_digest", "size", "suite", "generation", "sender_sha256",
+                   "recipient_sha256"]
+CATALOG_SUITES = ["v1", "cnsa2", "slh192"]
+CATALOG_PATH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,63}){0,7}")
+CATALOG_MAX_SIZE = 16777216
+
+
+def catalog_pair_fingerprint(ders):
+    h = hashlib.sha256(CATALOG_PAIR_DOMAIN)
+    for der in ders:
+        h.update(len(der).to_bytes(4, "big"))
+        h.update(der)
+    return "sha256:" + h.hexdigest()
+
+
+def load_catalog_trust(path, cwd):
+    data = read_bytes(os.path.join(cwd, path), "trust file")
+    doc = parse_strict(decode_utf8(data))
+    if (not _same_members(doc, ["schema", "issuer", "audience", "public_keys", "key_pair_fingerprint"])
+            or doc["schema"] != CATALOG_TRUST or not _is_id(doc["issuer"]) or not _is_id(doc["audience"])
+            or not _same_members(doc["public_keys"], [ED, ML])):
+        refuse("trust file must be exactly an " + CATALOG_TRUST + " record")
+    if data != canonical_json(doc).encode("ascii"):
+        refuse("trust file is not canonical JSON")
+    ders = []
+    for alg in (ED, ML):
+        der = _decode_b64url(doc["public_keys"][alg], BLU4_ALG[alg]["der"], alg + " public key")
+        if der[:len(BLU4_ALG[alg]["prefix"])] != BLU4_ALG[alg]["prefix"]:
+            refuse("invalid " + alg + " public key")
+        ders.append(der)
+    if not ed25519.is_canonical_point(ders[0][12:]):
+        refuse("invalid Ed25519 public key")
+    fingerprint = catalog_pair_fingerprint(ders)
+    if doc["key_pair_fingerprint"] != fingerprint:
+        refuse("trust key-pair fingerprint mismatch")
+    return {"issuer": doc["issuer"], "audience": doc["audience"], "ders": ders, "fingerprint": fingerprint}
+
+
+def _check_catalog_statement(s):
+    for member in ("issuer", "audience"):
+        if not _is_id(s[member]):
+            refuse("invalid " + member)
+    if not is_digest(s["issuer_key_fingerprint"]):
+        refuse("invalid issuer_key_fingerprint")
+    if not _is_generation(s["generation"]):
+        refuse("invalid generation")
+    if (not _is_time(s["issued_at_ms"]) or not _is_time(s["expires_at_ms"])
+            or not 0 < s["expires_at_ms"] - s["issued_at_ms"] <= MAX_LIFETIME_MS):
+        refuse("invalid validity window")
+    packages = s["packages"]
+    if not isinstance(packages, list) or not 1 <= len(packages) <= 32:
+        refuse("invalid packages")
+    names = set()
+    for p in packages:
+        if not _same_members(p, CATALOG_PACKAGE):
+            refuse("invalid package members")
+        if not _is_id(p["name"]):
+            refuse("invalid package name")
+        if p["name"] in names:
+            refuse("duplicate package name " + quote(p["name"]))
+        names.add(p["name"])
+        if not isinstance(p["path"], str) or CATALOG_PATH.fullmatch(p["path"]) is None:
+            refuse("invalid package path")
+        if type(p["size"]) is not int or not 1 <= p["size"] <= CATALOG_MAX_SIZE:
+            refuse("invalid package size")
+        if not isinstance(p["suite"], str) or p["suite"] not in CATALOG_SUITES:
+            refuse("invalid package suite")
+        if not _is_generation(p["generation"]):
+            refuse("invalid package generation")
+        for member in ("package_digest", "sender_sha256", "recipient_sha256"):
+            if not is_digest(p[member]):
+                refuse("invalid package " + member)
+
+
+def verify_catalog_bytes(data, trust, at, min_generation):
+    """Rules 1-5 of the catalog contract: bytes, shape, keys, both signatures, audience, time."""
+    if len(data) > BLU4_LIMIT:
+        refuse("catalog exceeds 32768 bytes")
+    envelope = parse_strict(decode_utf8(data))
+    if (not _same_members(envelope, ["signatures", "statement"]) or not is_object(envelope["signatures"])
+            or not is_object(envelope["statement"])):
+        refuse("not a catalog envelope (expected exactly signatures and statement)")
+    s = envelope["statement"]
+    if s.get("schema") != CATALOG:
+        refuse("unsupported catalog schema")
+    if not _same_members(s, CATALOG_FIELDS):
+        refuse("unexpected or missing statement members")
+    _check_catalog_statement(s)
+    if data != canonical_json(envelope).encode("ascii"):
+        refuse("noncanonical JSON")
+    if not _same_members(envelope["signatures"], [ED, ML]):
+        refuse("signatures must be exactly Ed25519 and ML-DSA-65")
+    if s["issuer"] != trust["issuer"]:
+        refuse("catalog issuer does not match the trust record")
+    if s["issuer_key_fingerprint"] != trust["fingerprint"]:
+        refuse("issuer key fingerprint does not match the trusted pair")
+    message = (CATALOG + "\x00").encode("ascii") + canonical_json(s).encode("ascii")
+    ed_sig = _decode_b64url(envelope["signatures"][ED], 64, "Ed25519 signature")
+    if not ed25519.verify(trust["ders"][0][12:], message, ed_sig):
+        refuse("Ed25519 signature does not verify")
+    ml_sig = _decode_b64url(envelope["signatures"][ML], 3309, "ML-DSA-65 signature")
+    if not _verify_ml_dsa(trust["ders"][1], message, CATALOG.encode("ascii"), ml_sig):
+        refuse("ML-DSA-65 signature does not verify")
+    if s["audience"] != trust["audience"]:
+        refuse("catalog audience does not match the trust record")
+    if at < s["issued_at_ms"]:
+        refuse("catalog is not yet valid at the given time")
+    if at >= s["expires_at_ms"]:
+        refuse("catalog expired before the given time")
+    if min_generation is not None and s["generation"] < min_generation:
+        refuse("generation " + str(s["generation"]) + " is lower than " + str(min_generation))
+    return s, "sha256:" + sha256hex(data)
+
+
+def cmd_catalog(opts, cwd, now_ms):
+    trust = load_catalog_trust(opts["trust"], cwd)
+    out = ["Trusted catalog issuer " + trust["issuer"] + " " + trust["fingerprint"] + " from " + opts["trust"]]
+    name = opts["positional"][0]
+    at = opts["at"] if opts["at"] is not None else now_ms
+    try:
+        try:
+            with open(os.path.join(cwd, name), "rb") as fh:
+                data = fh.read()
+        except OSError:
+            refuse("cannot read file")
+        s, snapshot = verify_catalog_bytes(data, trust, at, opts["min_generation"])
+    except Refusal as error:
+        return 1, out + [name + " FAIL | " + str(error), "Verdict FAIL"]
+    count = len(s["packages"])
+    out.append(name + " PASS | " + CATALOG + " | ed25519+ml-dsa-65 | issuer " + s["issuer"] + " | generation "
+               + str(s["generation"]) + " | " + str(count) + (" package" if count == 1 else " packages")
+               + " | " + snapshot)
+    for p in s["packages"]:
+        out.append("Package " + p["name"] + " | " + p["suite"] + " | generation " + str(p["generation"]) + " | "
+                   + str(p["size"]) + " bytes | " + p["package_digest"])
+    when = "at " + str(opts["at"]) if opts["at"] is not None else "now"
+    out.append("Verdict PASS (catalog: both signatures verify under the trusted pair and it is valid " + when + ")")
+    return 0, out
+
+
 # ---------- commands ----------
 
 def cmd_receipt(opts, cwd):
@@ -932,7 +1083,7 @@ def cmd_fixtures():
 
 # ---------- argument parsing ----------
 
-COMMANDS = ["receipt", "chain", "repo", "fixtures", "blu4"]
+COMMANDS = ["receipt", "chain", "repo", "fixtures", "blu4", "catalog"]
 
 
 def usage_error(message):
@@ -942,7 +1093,7 @@ def usage_error(message):
 def parse_argv(argv):
     command, rest = argv[0], argv[1:]
     opts = {"command": command, "positional": [], "legacy": False, "offline": False, "staged": False,
-            "trusted": None, "trusted_key": None, "trust": None}
+            "trusted": None, "trusted_key": None, "trust": None, "at": None, "min_generation": None}
     seen = set()
     i = 0
     while i < len(rest):
@@ -970,6 +1121,15 @@ def parse_argv(argv):
             if not is_nonempty(value):
                 return None, flag + " needs a value"
             opts[{"--trusted": "trusted", "--trusted-key": "trusted_key", "--trust": "trust"}[flag]] = value
+        elif flag in ("--at", "--min-generation"):
+            if inline is None:
+                i += 1
+                value = rest[i] if i < len(rest) else None
+            else:
+                value = inline
+            if not isinstance(value, str) or re.fullmatch(r"0|[1-9][0-9]{0,15}", value) is None or int(value) > MAX_SAFE:
+                return None, flag + " needs a whole number from 0 to 9007199254740991"
+            opts["at" if flag == "--at" else "min_generation"] = int(value)
         elif flag in ("--legacy-ed25519", "--offline", "--staged"):
             if inline is not None:
                 return None, flag + " takes no value"
@@ -1010,8 +1170,14 @@ def run(argv, cwd=None):
         return usage_error("fixtures takes no arguments")
     if c in ("receipt", "chain") and not has_trust:
         return usage_error(c + " needs --trusted-key or --trusted")
-    if opts["trust"] is not None and c != "blu4":
-        return usage_error("--trust applies to blu4 only")
+    if opts["trust"] is not None and c not in ("blu4", "catalog"):
+        return usage_error("--trust applies to blu4 and catalog only")
+    if (opts["at"] is not None or opts["min_generation"] is not None) and c != "catalog":
+        return usage_error("--at and --min-generation apply to catalog only")
+    if c == "catalog" and (has_trust or opts["legacy"] or opts["staged"]):
+        return usage_error("catalog takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged")
+    if c == "catalog" and (opts["trust"] is None or len(opts["positional"]) != 1):
+        return usage_error("catalog needs --trust and exactly one file")
     if c == "blu4" and (has_trust or opts["legacy"] or opts["staged"]):
         return usage_error("blu4 takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged")
     if c == "blu4" and (opts["trust"] is None or len(opts["positional"]) < 1):
@@ -1025,6 +1191,8 @@ def run(argv, cwd=None):
             code, out = cmd_repo(opts, cwd)
         elif c == "blu4":
             code, out = cmd_blu4(opts, cwd)
+        elif c == "catalog":
+            code, out = cmd_catalog(opts, cwd, int(time.time() * 1000))
         else:
             code, out = cmd_fixtures()
     except Refusal as error:

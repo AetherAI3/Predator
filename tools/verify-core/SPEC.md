@@ -74,6 +74,14 @@ Ed25519 needs nothing beyond each shell's standard library. A capability's ML-DS
 
 PASS lines read `<name> PASS | <schema> | <ed25519 or ed25519+ml-dsa-65> | <role> <signer> | <envelope digest>`. Before the verdict, `Heads` lists the digests no later object names as its parent.
 
+## ATL4S catalogs: `catalog <file> --trust JSON [--at MS] [--min-generation N]`
+
+Checks one [ATL4S catalog v1](../../docs/research/atl4s-catalog-v1.md), rules 1–5 of that page, in this order: the 32,768-byte limit, strict JSON, the envelope and statement members, every member's type and bound, canonical bytes, exactly the two signatures, the issuer and its key-pair fingerprint against `--trust`, the Ed25519 signature, the ML-DSA-65 signature, the audience against `--trust`, the validity window at `--at` (default: now), and `--min-generation` when given. `--trust` is an `atlas.delivery-catalog-trust/v1` record; its fingerprint is recomputed.
+
+Rules 6–8 (sender pin, package generation, downloaded bytes) need a receiver's own pins and downloads, so they are not checked here. `tools/atl4s-catalog-vectors/cases.json` lists which cases a verifier passes and a receiver still refuses.
+
+A PASS prints `<file> PASS | atlas.delivery-catalog/v1 | ed25519+ml-dsa-65 | issuer <issuer> | generation <n> | <k> packages | <snapshot digest>`, one `Package <name> | <suite> | generation <n> | <size> bytes | <digest>` line per package, then the verdict. ML-DSA-65 needs the same runtimes as a BLU4 capability, and without them both shells print the same refusal. `node tools/atl4s-catalog-vectors/crosscheck.mjs` runs both shells on every case.
+
 ## Output and exit codes
 
 Every result is one line: `<name> PASS | <schema> | <alg> | key <name> <fingerprint>`, `<name> FAIL | <reason>` or `<name> SKIP | not a receipt`. The last line is `Verdict PASS (...)` or `Verdict FAIL`. Exit 0 only when everything passed, 1 when a check failed, 2 for a malformed command (usage goes to stderr, stdout stays empty).

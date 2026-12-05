@@ -124,6 +124,40 @@ class VerifyCoreTests(unittest.TestCase):
             for banned in ("import socket", "urllib", "http.client", "import ssl", "requests"):
                 self.assertNotIn(banned, text, name)
 
+    # ---------- ATL4S catalog v1 ----------
+
+    def _catalog(self, name, *extra):
+        vectors = os.path.join(TOOLS, "atl4s-catalog-vectors")
+        path = os.path.join(vectors, name)
+        return path, run(["catalog", "--trust", os.path.join(vectors, "trust.json"), "--at", "1796346000000"]
+                         + list(extra) + [path])
+
+    def test_catalog_verdicts(self):
+        try:
+            from cryptography.hazmat.primitives.asymmetric import mldsa  # noqa: F401
+        except ImportError:
+            self.skipTest("needs cryptography 50+ for ML-DSA-65")
+        path, (code, out, _) = self._catalog("valid/catalog-g2.json")
+        self.assertEqual(code, 0, out)
+        self.assertTrue(out[-1].startswith("Verdict PASS (catalog: "))
+        for name, extra, reason in [
+            ("valid/catalog-g1.json", ["--min-generation", "2"], "generation 1 is lower than 2"),
+            ("refusals/ml-dsa-from-another-key/catalog.json", [], "ML-DSA-65 signature does not verify"),
+            ("refusals/ml-dsa-other-context/catalog.json", [], "ML-DSA-65 signature does not verify"),
+            ("refusals/other-audience/catalog.json", [], "catalog audience does not match the trust record"),
+        ]:
+            path, (code, out, _) = self._catalog(name, *extra)
+            self.assertEqual((code, out[-2]), (1, path + " FAIL | " + reason))
+
+    def test_catalog_usage_errors_exit_2(self):
+        trust = os.path.join(TOOLS, "atl4s-catalog-vectors", "trust.json")
+        for argv in (["catalog"], ["catalog", "x"], ["catalog", "--trust", trust],
+                     ["catalog", "--trust", trust, "a", "b"], ["catalog", "--trust", trust, "--at", "01", "a"],
+                     ["catalog", "--trusted", trust, "a"], ["receipt", "a", "--trusted", trust, "--at", "5"]):
+            code, out, _ = run(argv)
+            self.assertEqual(code, 2, argv)
+            self.assertEqual(out, [])
+
 
 if __name__ == "__main__":
     unittest.main()

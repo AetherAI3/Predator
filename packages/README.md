@@ -32,6 +32,14 @@ predator-verify receipt apply.json --trusted-key client-public.pem --legacy-ed25
 
 The two published ATL4S receipts are in [`docs/research/atlas-delivery-evidence/`](../docs/research/atlas-delivery-evidence/). A PASS means the signature holds under the key you supplied. It says nothing about severity or about any research claim. Hybrid v2 receipts are checked by the [strict v2 verifier](../docs/research/atlas-receipt-v2.md) for now.
 
+## Check an ATL4S catalog
+
+```sh
+predator-verify catalog catalog.json --trust catalog-trust.json --min-generation 7
+```
+
+`--trust` is the publisher record you got from the operator, not from the catalog. A PASS means both signatures (Ed25519 and ML-DSA-65) hold under that pair and the catalog is valid now; `--min-generation` refuses a replayed older one. ML-DSA-65 needs Python with `cryptography` 50 or newer, or Node.js 24.18 or newer. The format is [ATL4S catalog v1](../docs/research/atl4s-catalog-v1.md).
+
 ## What has been measured
 
 On one Linux machine: a fresh virtual environment, install and a verified receipt took 4.5 seconds in Python, and the single Node file verified a receipt in 0.05 seconds. macOS and Windows have not been run yet, and nothing is on PyPI or npm.
