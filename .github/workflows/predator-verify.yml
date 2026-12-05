@@ -7,6 +7,7 @@ on:
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
+      - 'tools/blu4-why-vectors/**'
       - 'tools/blu4-promotion-vectors/**'
       - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
@@ -20,6 +21,7 @@ on:
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
+      - 'tools/blu4-why-vectors/**'
       - 'tools/blu4-promotion-vectors/**'
       - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
@@ -75,6 +77,13 @@ jobs:
         run: |
           python -m pip install --quiet "cryptography>=50"
           node tools/blu4-vectors/crosscheck.mjs --python python
+      - name: BLU4 why view and operator answers are identical in both shells
+        # Ed25519 only, so every leg runs it. The contract-incident case needs ML-DSA-65 and
+        # runs on the Node 24 leg only; it skips with a printed reason on Node 22.
+        run: |
+          python -m pip install --quiet "cryptography>=50"
+          node tools/blu4-why-vectors/generate.mjs --check
+          node tools/blu4-why-vectors/crosscheck.mjs --python python
       - name: BLU4 promotion ladder vectors match their manifest and both shells agree
         # Every ladder run starts with a hybrid owner object. On Node 22 the script checks the Python
         # shell against cases.json; on Node 24 it also requires byte-identical output from both shells.

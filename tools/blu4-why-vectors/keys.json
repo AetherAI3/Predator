@@ -1,0 +1,35 @@
+{
+  "note": "Disposable fixture keys, published on purpose. Never enroll one.",
+  "keys": [
+    {
+      "id": "fixture-why-rx",
+      "role": "receiver",
+      "ed25519_seed_hex": "61f5c0c3f23c067965a8166c034e7d470206ca08c00ef359fe0e9fc50df36533"
+    },
+    {
+      "id": "fixture-why-edge",
+      "role": "sensor",
+      "ed25519_seed_hex": "0d15008076a68381fb2f1c568e0393aa125a6db3873e4d74d54f621516150805"
+    },
+    {
+      "id": "fixture-why-host",
+      "role": "sensor",
+      "ed25519_seed_hex": "e0ad242fcbb74a47c256cc83bbb40bcf580c573f20a341c8aa78632e6ff13fc7"
+    },
+    {
+      "id": "fixture-why-route",
+      "role": "sensor",
+      "ed25519_seed_hex": "df71afc949ab33ecae621c5c979c6930e3fc540470faddb0d72ffa9d50267fd3"
+    },
+    {
+      "id": "fixture-why-operator-01",
+      "role": "operator",
+      "ed25519_seed_hex": "bb5061b512b396adff5546a4d671a5d5d2114b9824b26b544fb0535a9c3fdcb6"
+    },
+    {
+      "id": "fixture-why-operator-02",
+      "role": "operator",
+      "ed25519_seed_hex": "b8d6c36e8ca78ee510ac02d427c60c1a36e61498bd71695504277ce8d2ef3614"
+    }
+  ]
+}

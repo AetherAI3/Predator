@@ -41,6 +41,7 @@ USAGE = [
     "  predator-verify repo [path] [--staged] [--trusted-key PEM | --trusted JSON] [--legacy-ed25519]",
     "  predator-verify fixtures",
     "  predator-verify blu4 <files...> --trust JSON   (BLU4 contract v1 objects, oldest first)",
+    "  predator-verify blu4-why <files...> --trust JSON   (explain each hold and would-hold in those objects)",
     "  predator-verify catalog <file> --trust JSON [--at MS] [--min-generation N]   (ATL4S catalog v1)",
     "Every command also accepts --offline, which asserts what is always true: no network access.",
     "Exit 0 only when every check passes. 1 means a check failed. 2 means the command was malformed.",
@@ -321,6 +322,7 @@ WOULD = "blu4.would-hold/v1"
 CAP = "blu4.capability/v1"
 ACT = "blu4.action/v1"
 REC = "blu4.recovery/v1"
+ANS = "blu4.answer/v1"
 # Promotion ladder (docs/research/blu4-promotion-ladder-v1.md). Additive: the six objects above are unchanged.
 POLICY = "blu4.promotion-policy/v1"
 PROMO = "blu4.promotion/v1"
@@ -354,6 +356,7 @@ BLU4_FIELDS = {
                     "effect_id", "from_state", "to_state", "at_ms"],
     REC: _COMMON + ["incident_id", "action", "target", "trigger", "capability", "operator_command",
                     "evidence", "effect_id", "from_state", "to_state", "at_ms"],
+    ANS: _COMMON + ["incident_id", "host_id", "rule_id", "answer", "at_ms"],
     POLICY: ["schema", "issuer", "issuer_key_fingerprint", "audience", "policy_id", "written_at_ms",
              "min_would_hold_days", "min_operator_decided", "min_agreement_ppm", "parent", "generation"],
     PROMO: ["schema", "issuer", "issuer_key_fingerprint", "audience", "rule_id", "rule_digest", "from_rung",
@@ -362,9 +365,10 @@ BLU4_FIELDS = {
     DEMO: _COMMON + ["rule_id", "rule_digest", "from_rung", "to_rung", "reason", "false_hold", "verdict", "at_ms"],
 }
 BLU4_ROLE = {OBS: "sensor", HOLD: "receiver", WOULD: "receiver", CAP: "owner", ACT: "receiver", REC: "receiver",
-             POLICY: "owner", PROMO: "owner", DEMO: "receiver"}
+             ANS: "operator", POLICY: "owner", PROMO: "owner", DEMO: "receiver"}
 BLU4_PARENTS = {OBS: [OBS], HOLD: [OBS], WOULD: [OBS], CAP: [CAP], ACT: [HOLD, REC], REC: [ACT],
-                POLICY: [POLICY], PROMO: [PROMO, DEMO], DEMO: [PROMO]}
+                ANS: [HOLD, WOULD], POLICY: [POLICY], PROMO: [PROMO, DEMO], DEMO: [PROMO]}
+BLU4_ROLES = ("owner", "receiver", "sensor", "operator")
 BLU4_PASS = "Verdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)"
 
 
@@ -432,7 +436,7 @@ def load_blu4_trust(path, cwd):
     by_id = {}
     for entry in doc["keys"]:
         if (not _same_members(entry, ["id", "role", "plane", "public_keys", "key_fingerprint"])
-                or not _is_id(entry["id"]) or entry["role"] not in ("owner", "receiver", "sensor")
+                or not _is_id(entry["id"]) or entry["role"] not in BLU4_ROLES
                 or (entry["plane"] not in BLU4_PLANES if entry["role"] == "sensor" else entry["plane"] is not None)):
             refuse("invalid trust key entry")
         if entry["id"] in by_id:
@@ -488,6 +492,14 @@ def _check_blu4_statement(s):
                 bad(m)
         if not _is_digest_set(s["evidence"], 1):
             bad("evidence")
+        if not _is_time(s["at_ms"]):
+            bad("at_ms")
+    elif schema == ANS:
+        for m in ("incident_id", "host_id", "rule_id"):
+            if not _is_id(s[m]):
+                bad(m)
+        if not isinstance(s["answer"], str) or s["answer"] not in ("agree", "disagree"):
+            bad("answer")
         if not _is_time(s["at_ms"]):
             bad("at_ms")
     elif schema == CAP:
@@ -689,7 +701,7 @@ def check_blu4_links(r, seen):
     if r["digest"] in seen:
         refuse("object appears twice in this run")
     if s["parent"] is None:
-        if (schema in (HOLD, WOULD, REC, DEMO) or (schema == ACT and s["trigger"] != "operator")
+        if (schema in (HOLD, WOULD, REC, ANS, DEMO) or (schema == ACT and s["trigger"] != "operator")
                 or (schema == PROMO and s["from_rung"] != "observe")):
             refuse("a root is not allowed for " + schema)
     else:
@@ -710,6 +722,12 @@ def check_blu4_links(r, seen):
                 refuse("parent has a different signer")
             if p["incident_id"] != s["incident_id"]:
                 refuse("parent has a different incident_id")
+        if schema == ANS:
+            if (p["incident_id"] != s["incident_id"] or p["host_id"] != s["host_id"]
+                    or p["rule_id"] != s["rule_id"]):
+                refuse("answer names another incident, host or rule than its decision")
+            if s["at_ms"] < p["at_ms"]:
+                refuse("answer is dated before its decision")
     if schema in (HOLD, WOULD):
         if s["parent"] not in s["evidence"]:
             refuse("evidence must include the parent")
@@ -811,7 +829,8 @@ def _check_ladder_links(r, seen):
             refuse("false_hold was not made while the rule was at hold")
 
 
-def cmd_blu4(opts, cwd):
+def _blu4_run(opts, cwd):
+    """Verify the files oldest first. Returns (ok, out, order, seen)."""
     trust = load_blu4_trust(opts["trust"], cwd)
     n = len(trust["by_id"])
     out = ["Trusted BLU4 file " + opts["trust"] + " (" + str(n) + (" key)" if n == 1 else " keys)")]
@@ -826,6 +845,7 @@ def cmd_blu4(opts, cwd):
                 refuse("cannot read file")
             r = verify_blu4_bytes(data, trust)
             check_blu4_links(r, seen)
+            r["name"] = name
             seen[r["digest"]] = r
             order.append(r)
             out.append(name + " PASS | " + r["schema"] + " | " + r["profile"] + " | " + r["role"] + " "
@@ -833,10 +853,163 @@ def cmd_blu4(opts, cwd):
         except Refusal as error:
             out.append(name + " FAIL | " + str(error))
             out.append("Verdict FAIL")
-            return 1, out
+            return False, out, order, seen
+    return True, out, order, seen
+
+
+def cmd_blu4(opts, cwd):
+    ok, out, order, _seen = _blu4_run(opts, cwd)
+    if not ok:
+        return 1, out
     parents = {r["statement"]["parent"] for r in order}
     out.append("Heads " + " ".join(r["digest"] for r in order if r["digest"] not in parents))
     out.append(BLU4_PASS)
+    return 0, out
+
+
+# ---------- BLU4 why view ----------
+# docs/research/blu4-why-v1.md. Rebuilt from verified objects only: no receiver state,
+# no clock, no network. Mirrors the Node shell line for line.
+
+WHY_PASS = ("Verdict PASS (why view rebuilt from verified objects only; it explains the records, "
+            "not whether the traffic was an attack)")
+_ISO_LIMIT_MS = 253402300799999  # 9999-12-31T23:59:59.999Z
+
+
+def why_time(ms):
+    if ms > _ISO_LIMIT_MS:
+        return str(ms) + " ms"
+    import datetime
+    t = datetime.datetime.fromtimestamp(ms // 1000, datetime.timezone.utc)
+    return t.strftime("%Y-%m-%dT%H:%M:%S") + "." + str(ms % 1000).zfill(3) + "Z"
+
+
+def why_offset(ms, decided):
+    d = ms - decided
+    if d == 0:
+        return "at the decision"
+    a = -d if d < 0 else d
+    return str(a // 1000) + "." + str(a % 1000).zfill(3) + " s " + ("before" if d < 0 else "after")
+
+
+def _obs_line(r, decided, note):
+    s = r["statement"]
+    line = ("    " + s["plane"] + " | " + r["signer"] + " | " + s["state"] + " | " + why_time(s["at_ms"]) + " | "
+            + why_offset(s["at_ms"], decided) + " | " + r["digest"])
+    return line + (" | " + note if note else "")
+
+
+def _answer_rank(a):
+    return (a["statement"]["generation"], a["statement"]["at_ms"], a["digest"])
+
+
+def _standing_answers(answers):
+    """The latest answer per operator: highest generation, then latest at_ms, then highest digest."""
+    standing = {}
+    for a in answers:
+        prev = standing.get(a["signer"])
+        if prev is None or _answer_rank(a) > _answer_rank(prev):
+            standing[a["signer"]] = a
+    return [standing[k] for k in sorted(standing)]
+
+
+def answer_verdict(answers):
+    values = {a["statement"]["answer"] for a in _standing_answers(answers)}
+    if not values:
+        return "none"
+    return values.pop() if len(values) == 1 else "split"
+
+
+def why_lines(order):
+    """Explain every hold and would-hold in a verified run. Returns (lines, totals)."""
+    out = []
+    decisions = [r for r in order if r["schema"] in (HOLD, WOULD)]
+    totals = {"decisions": len(decisions), "answered": 0, "agree": 0, "disagree": 0, "split": 0}
+    for number, d in enumerate(decisions, 1):
+        s = d["statement"]
+        decided = s["at_ms"]
+        kind = "hold" if d["schema"] == HOLD else "would-hold"
+        verb = "held" if d["schema"] == HOLD else "would have held"
+        out.append("")
+        out.append("Decision " + str(number) + " of " + str(len(decisions)) + " | " + kind + " | " + d["digest"])
+        out.append("  Receiver " + d["signer"] + " " + verb + " host " + s["host_id"] + " for rule " + s["rule_id"]
+                   + " (incident " + s["incident_id"] + ") at " + why_time(decided) + ".")
+        evidence = [r for r in order if r["digest"] in s["evidence"]]
+        planes = sorted({r["statement"]["plane"] for r in evidence})
+        out.append("  Evidence: " + str(len(evidence)) + (" observation" if len(evidence) == 1 else " observations")
+                   + " from " + str(len(planes)) + (" plane (" if len(planes) == 1 else " planes (")
+                   + ", ".join(planes) + ")")
+        for r in evidence:
+            out.append(_obs_line(r, decided, "trigger" if r["digest"] == s["parent"] else ""))
+        cited_signers = {r["signer"] for r in evidence}
+        same = [r for r in order if r["schema"] == OBS and r["statement"]["host_id"] == s["host_id"]
+                and r["statement"]["rule_id"] == s["rule_id"]]
+        latest = {}
+        for r in same:
+            if (r["digest"] not in s["evidence"] and r["signer"] not in cited_signers
+                    and r["statement"]["at_ms"] <= decided):
+                prev = latest.get(r["signer"])
+                if prev is None or r["statement"]["generation"] > prev["statement"]["generation"]:
+                    latest[r["signer"]] = r
+        uncited = [r for r in order if any(r is v for v in latest.values())]
+        out.append("  Not cited, same host and rule, up to the decision: " + (str(len(uncited)) if uncited else "none"))
+        for r in uncited:
+            out.append(_obs_line(r, decided, ""))
+        withdrawn = []
+        for e in evidence:
+            es = e["statement"]
+            if es["state"] != "firing":
+                continue
+            later = [r for r in same if r["signer"] == e["signer"] and r["statement"]["state"] in ("quiet", "healthy")
+                     and r["statement"]["generation"] > es["generation"] and r["statement"]["at_ms"] >= es["at_ms"]]
+            if later:
+                first = min(later, key=lambda r: r["statement"]["generation"])
+                if not any(first is w for w in withdrawn):
+                    withdrawn.append(first)
+        withdrawn = [r for r in order if any(r is w for w in withdrawn)]
+        out.append("  Withdrawn later by the same sensor: " + (str(len(withdrawn)) if withdrawn else "none"))
+        for r in withdrawn:
+            when = "before the decision" if r["statement"]["at_ms"] < decided else "after the decision"
+            out.append(_obs_line(r, decided, "withdrew " + when))
+        if d["schema"] == HOLD:
+            effects = []
+            frontier = {d["digest"]}
+            for r in order:
+                if r["schema"] in (ACT, REC) and r["statement"]["parent"] in frontier:
+                    effects.append(r)
+                    frontier.add(r["digest"])
+            out.append("  Effects: " + (str(len(effects)) if effects else "none"))
+            for r in effects:
+                es = r["statement"]
+                out.append("    " + ("action" if r["schema"] == ACT else "recovery") + " | " + es["action"] + " | "
+                           + es["from_state"] + " -> " + es["to_state"] + " | " + why_time(es["at_ms"]) + " | "
+                           + why_offset(es["at_ms"], decided) + " | " + r["digest"])
+        answers = [r for r in order if r["schema"] == ANS and r["statement"]["parent"] == d["digest"]]
+        out.append("  Operator answers: " + (str(len(answers)) if answers else "none"))
+        standing = _standing_answers(answers)
+        for r in answers:
+            a = r["statement"]
+            out.append("    " + a["answer"] + " | " + r["signer"] + " | " + why_time(a["at_ms"]) + " | "
+                       + why_offset(a["at_ms"], decided) + " | " + r["digest"]
+                       + (" | standing" if any(r is x for x in standing) else " | superseded"))
+        verdict = answer_verdict(answers)
+        out.append("  Operator verdict: " + verdict)
+        if verdict != "none":
+            totals["answered"] += 1
+            totals[verdict] += 1
+    return out, totals
+
+
+def cmd_blu4_why(opts, cwd):
+    ok, out, order, _seen = _blu4_run(opts, cwd)
+    if not ok:
+        return 1, out
+    lines, t = why_lines(order)
+    out += lines
+    out.append("")
+    out.append("Decisions " + str(t["decisions"]) + " | with an operator answer " + str(t["answered"])
+               + " | agree " + str(t["agree"]) + " | disagree " + str(t["disagree"]) + " | split " + str(t["split"]))
+    out.append(WHY_PASS)
     return 0, out
 
 
@@ -1215,7 +1388,7 @@ def cmd_fixtures():
 
 # ---------- argument parsing ----------
 
-COMMANDS = ["receipt", "chain", "repo", "fixtures", "blu4", "catalog"]
+COMMANDS = ["receipt", "chain", "repo", "fixtures", "blu4", "blu4-why", "catalog"]
 
 
 def usage_error(message):
@@ -1302,18 +1475,18 @@ def run(argv, cwd=None):
         return usage_error("fixtures takes no arguments")
     if c in ("receipt", "chain") and not has_trust:
         return usage_error(c + " needs --trusted-key or --trusted")
-    if opts["trust"] is not None and c not in ("blu4", "catalog"):
-        return usage_error("--trust applies to blu4 and catalog only")
+    if opts["trust"] is not None and c not in ("blu4", "blu4-why", "catalog"):
+        return usage_error("--trust applies to blu4, blu4-why and catalog only")
     if (opts["at"] is not None or opts["min_generation"] is not None) and c != "catalog":
         return usage_error("--at and --min-generation apply to catalog only")
     if c == "catalog" and (has_trust or opts["legacy"] or opts["staged"]):
         return usage_error("catalog takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged")
     if c == "catalog" and (opts["trust"] is None or len(opts["positional"]) != 1):
         return usage_error("catalog needs --trust and exactly one file")
-    if c == "blu4" and (has_trust or opts["legacy"] or opts["staged"]):
-        return usage_error("blu4 takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged")
-    if c == "blu4" and (opts["trust"] is None or len(opts["positional"]) < 1):
-        return usage_error("blu4 needs --trust and one or more files, oldest first")
+    if c in ("blu4", "blu4-why") and (has_trust or opts["legacy"] or opts["staged"]):
+        return usage_error(c + " takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged")
+    if c in ("blu4", "blu4-why") and (opts["trust"] is None or len(opts["positional"]) < 1):
+        return usage_error(c + " needs --trust and one or more files, oldest first")
     try:
         if c == "receipt":
             code, out = cmd_receipt(opts, cwd)
@@ -1323,6 +1496,8 @@ def run(argv, cwd=None):
             code, out = cmd_repo(opts, cwd)
         elif c == "blu4":
             code, out = cmd_blu4(opts, cwd)
+        elif c == "blu4-why":
+            code, out = cmd_blu4_why(opts, cwd)
         elif c == "catalog":
             code, out = cmd_catalog(opts, cwd, int(time.time() * 1000))
         else:

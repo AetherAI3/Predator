@@ -1,0 +1,171 @@
+{
+  "schema": "predator.blu4-why-vector-cases/v1",
+  "cases": [
+    {
+      "name": "why-run",
+      "command": "blu4-why",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/chain/11-obs-host-web01-quiet.json",
+        "tools/blu4-why-vectors/chain/12-answer-web01-agree.json",
+        "tools/blu4-why-vectors/chain/13-answer-web02-agree.json",
+        "tools/blu4-why-vectors/chain/14-answer-web01-disagree.json"
+      ],
+      "expect": "golden",
+      "golden": "tools/blu4-why-vectors/why.txt"
+    },
+    {
+      "name": "why-contract-incident",
+      "command": "blu4-why",
+      "trust": "tools/blu4-vectors/trust.json",
+      "files": [
+        "tools/blu4-vectors/valid/observation-edge.json",
+        "tools/blu4-vectors/valid/observation-host.json",
+        "tools/blu4-vectors/valid/capability.json",
+        "tools/blu4-vectors/valid/hold.json",
+        "tools/blu4-vectors/valid/action.json",
+        "tools/blu4-vectors/valid/observation-edge-quiet.json",
+        "tools/blu4-vectors/valid/observation-host-healthy.json",
+        "tools/blu4-vectors/valid/recovery.json"
+      ],
+      "expect": "golden",
+      "golden": "tools/blu4-why-vectors/why-contract-incident.txt",
+      "needs_ml_dsa": true
+    },
+    {
+      "name": "answer-root",
+      "command": "blu4",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/refusals/answer-root.json"
+      ],
+      "expect": "FAIL | a root is not allowed for blu4.answer/v1"
+    },
+    {
+      "name": "answer-before-decision",
+      "command": "blu4",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/refusals/answer-before-decision.json"
+      ],
+      "expect": "FAIL | answer is dated before its decision"
+    },
+    {
+      "name": "answer-other-host",
+      "command": "blu4",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/refusals/answer-other-host.json"
+      ],
+      "expect": "FAIL | answer names another incident, host or rule than its decision"
+    },
+    {
+      "name": "answer-on-observation",
+      "command": "blu4",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/refusals/answer-on-observation.json"
+      ],
+      "expect": "FAIL | parent kind blu4.observation/v1 is not allowed for blu4.answer/v1"
+    },
+    {
+      "name": "answer-by-receiver",
+      "command": "blu4",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/refusals/answer-by-receiver.json"
+      ],
+      "expect": "FAIL | signer role receiver may not sign blu4.answer/v1"
+    },
+    {
+      "name": "answer-bad-value",
+      "command": "blu4",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/refusals/answer-bad-value.json"
+      ],
+      "expect": "FAIL | invalid answer"
+    },
+    {
+      "name": "answer-non-rising-generation",
+      "command": "blu4",
+      "files": [
+        "tools/blu4-why-vectors/chain/01-obs-edge-web01.json",
+        "tools/blu4-why-vectors/chain/02-obs-route-web01.json",
+        "tools/blu4-why-vectors/chain/03-obs-host-web01.json",
+        "tools/blu4-why-vectors/chain/04-would-hold-web01.json",
+        "tools/blu4-why-vectors/chain/05-obs-edge-web02.json",
+        "tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json",
+        "tools/blu4-why-vectors/chain/07-would-hold-web02.json",
+        "tools/blu4-why-vectors/chain/08-obs-edge-web03.json",
+        "tools/blu4-why-vectors/chain/09-obs-host-web03.json",
+        "tools/blu4-why-vectors/chain/10-hold-web03.json",
+        "tools/blu4-why-vectors/refusals/answer-non-rising-generation.json"
+      ],
+      "expect": "FAIL | generation does not rise above the parent"
+    }
+  ]
+}

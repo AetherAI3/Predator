@@ -1,0 +1,27 @@
+Trusted BLU4 file tools/blu4-vectors/trust.json (6 keys)
+tools/blu4-vectors/valid/observation-edge.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-edge | sha256:72db4b3a684eb96529d4a8b64b2be0f8e464818f750c877e8caa00025e4d77b5
+tools/blu4-vectors/valid/observation-host.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-osquery | sha256:ae4e95405b5e1c8637640ae1f2f8a936dbbe4ed6f7e58f067b57b725c04cf207
+tools/blu4-vectors/valid/capability.json PASS | blu4.capability/v1 | ed25519+ml-dsa-65 | owner fixture-blu4-owner-01 | sha256:05584aedc8bd736a06e49a1166cc99af7989a7df6b4a8cb9cc2a2f10b2e6d6ca
+tools/blu4-vectors/valid/hold.json PASS | blu4.hold/v1 | ed25519 | receiver fixture-blu4-l0-rx | sha256:9ab03aaad169d621a75a4a58bfaee7bf3ee1b84e95ecfae28fab2a4803ff15a0
+tools/blu4-vectors/valid/action.json PASS | blu4.action/v1 | ed25519 | receiver fixture-blu4-l0-rx | sha256:00266e37929610b226e16c3a89befc20a8e0a230af2c2d38f4bb57a50ba7fc1f
+tools/blu4-vectors/valid/observation-edge-quiet.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-edge | sha256:71862b7470990352737b03528b88d2aa4c160b419b20487fa8a870565169eefa
+tools/blu4-vectors/valid/observation-host-healthy.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-osquery | sha256:d25e02d40e4aa085cfa2842a97eab97fd8cfada276c5124338cdd993c3f6a278
+tools/blu4-vectors/valid/recovery.json PASS | blu4.recovery/v1 | ed25519 | receiver fixture-blu4-l0-rx | sha256:9ee0bfd46941db5a884c0058b3d94afa8d1d250cbde958b6af03f31eb3c775c6
+
+Decision 1 of 1 | hold | sha256:9ab03aaad169d621a75a4a58bfaee7bf3ee1b84e95ecfae28fab2a4803ff15a0
+  Receiver fixture-blu4-l0-rx held host fixture-vps-02 for rule fixture-rule-01 (incident fixture-incident-01) at 2026-12-04T00:00:02.000Z.
+  Evidence: 2 observations from 2 planes (edge, host)
+    edge | fixture-edge | firing | 2026-12-04T00:00:01.000Z | 1.000 s before | sha256:72db4b3a684eb96529d4a8b64b2be0f8e464818f750c877e8caa00025e4d77b5 | trigger
+    host | fixture-osquery | firing | 2026-12-04T00:00:01.500Z | 0.500 s before | sha256:ae4e95405b5e1c8637640ae1f2f8a936dbbe4ed6f7e58f067b57b725c04cf207
+  Not cited, same host and rule, up to the decision: none
+  Withdrawn later by the same sensor: 2
+    edge | fixture-edge | quiet | 2026-12-04T00:00:40.000Z | 38.000 s after | sha256:71862b7470990352737b03528b88d2aa4c160b419b20487fa8a870565169eefa | withdrew after the decision
+    host | fixture-osquery | healthy | 2026-12-04T00:00:41.000Z | 39.000 s after | sha256:d25e02d40e4aa085cfa2842a97eab97fd8cfada276c5124338cdd993c3f6a278 | withdrew after the decision
+  Effects: 2
+    action | rotate_route | primary-a -> safe-mode | 2026-12-04T00:00:02.500Z | 0.500 s after | sha256:00266e37929610b226e16c3a89befc20a8e0a230af2c2d38f4bb57a50ba7fc1f
+    recovery | rotate_route | safe-mode -> primary-a | 2026-12-04T00:00:45.000Z | 43.000 s after | sha256:9ee0bfd46941db5a884c0058b3d94afa8d1d250cbde958b6af03f31eb3c775c6
+  Operator answers: none
+  Operator verdict: none
+
+Decisions 1 | with an operator answer 0 | agree 0 | disagree 0 | split 0
+Verdict PASS (why view rebuilt from verified objects only; it explains the records, not whether the traffic was an attack)

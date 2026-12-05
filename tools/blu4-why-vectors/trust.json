@@ -1,0 +1,59 @@
+{
+  "schema": "blu4.trust/v1",
+  "keys": [
+    {
+      "id": "fixture-why-rx",
+      "role": "receiver",
+      "plane": null,
+      "public_keys": {
+        "Ed25519": "MCowBQYDK2VwAyEAqiH3r8RbFFekPRrk5Xlr37xjMwVqBoVjjHqZSTuQZhA"
+      },
+      "key_fingerprint": "sha256:30934e27355cb5727c4c40fe413980d8cb6e2d53e95715b94abe6c1e328cffd0"
+    },
+    {
+      "id": "fixture-why-edge",
+      "role": "sensor",
+      "plane": "edge",
+      "public_keys": {
+        "Ed25519": "MCowBQYDK2VwAyEAWMHWNq3xt0xXq4EIfnoTtnMtDuGTEd4xKJkLZauoYJw"
+      },
+      "key_fingerprint": "sha256:0dcb8d3bf837b2df5a0377698c2ee119dd67a003caef79f462cf8c5f0d01afca"
+    },
+    {
+      "id": "fixture-why-host",
+      "role": "sensor",
+      "plane": "host",
+      "public_keys": {
+        "Ed25519": "MCowBQYDK2VwAyEAp1w6LVyQD5xB6aarxa5fbkcuxxisXIQEXZPJZu54_Ho"
+      },
+      "key_fingerprint": "sha256:2f443aecedaed36f684a9048c6b78f9118d688fcc7c2b5d83463610387281ae7"
+    },
+    {
+      "id": "fixture-why-route",
+      "role": "sensor",
+      "plane": "route",
+      "public_keys": {
+        "Ed25519": "MCowBQYDK2VwAyEA3UjsaRuoMewjhe4V2U6zL2cB1ZB-fhlG7Za9_SnVdig"
+      },
+      "key_fingerprint": "sha256:19afaddad65532237eed11e13202720f6a4eb28de5c857a64174ce6e148d8d37"
+    },
+    {
+      "id": "fixture-why-operator-01",
+      "role": "operator",
+      "plane": null,
+      "public_keys": {
+        "Ed25519": "MCowBQYDK2VwAyEAmLv68vS8LjpcZy7J6Iwn8vfma0Ld2jp3Y1i2TcskK58"
+      },
+      "key_fingerprint": "sha256:0b23e470d3a2ca4f2886af1e593cc950ea50c8ed3b9ebbb3e1163343c71aaa08"
+    },
+    {
+      "id": "fixture-why-operator-02",
+      "role": "operator",
+      "plane": null,
+      "public_keys": {
+        "Ed25519": "MCowBQYDK2VwAyEALBv1RbTxfH7zIXk6v-AYyG-hH09xkP3OsHgbJrzsSN8"
+      },
+      "key_fingerprint": "sha256:f3d8d2735e2947a589c1b62de42b98417bef841406e6ae929d047bf8cedabb40"
+    }
+  ]
+}
