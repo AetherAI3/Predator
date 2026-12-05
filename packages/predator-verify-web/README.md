@@ -17,16 +17,29 @@ One HTML file. Open it, drop a receipt or a chain on it, and it tells you PASS o
 | Drop this | The page runs |
 | :--- | :--- |
 | a receipt and a `.pem` (or a `predator.trusted-keys/v1` file) | `predator-verify receipt` |
-| a receipt with no key | the same, trusting the key in `docs/research/trusted-keys.json`, and it says so |
+| a receipt with no key | the same, trusting the key in `docs/research/trusted-keys.json` that is built into the page |
 | several chain links | `predator-verify chain`, in `seq` order |
 | BLU4 objects and their `blu4.trust/v1` file | `predator-verify blu4`, parent first |
 | a folder that holds `docs/research/` | `predator-verify repo` |
+| an ATL4S catalog | nothing: it is refused, with the `predator-verify catalog` command to run instead |
 
 Every verdict shows the same lines the command-line verifier prints, and the command that would give the same result, so you can check it again in Node or Python.
 
 The two published ATL4S receipts are older Ed25519 receipts with no algorithm label. The command line only accepts those with `--legacy-ed25519`, and so does the page: the first verdict is a FAIL that says this, with one button to allow it and check again.
 
 A PASS means the signatures and chain links verify under the keys you trust. It says nothing about what the receipt describes: not severity, not exploitability, not an advantage.
+
+Every PASS names the key it rests on, so a pass under the page's key is never mistaken for a pass under yours:
+
+| You dropped | The verdict reads |
+| :--- | :--- |
+| no key | **PASS** under the key published in this page: `atl4s-demo-client sha256:b678ab41…7cf9` |
+| a `.pem` | **PASS** under your key `client-public.pem sha256:…` |
+| a `predator.trusted-keys/v1` file | **PASS** under your key `<name> sha256:…` from `<file>` |
+| a folder | **PASS** under `<name> sha256:…` from `<folder>/docs/research/trusted-keys.json` in your folder |
+| BLU4 objects | **PASS** under the signers named in your `<trust file>` |
+
+The key built into the page is for receipts and chain links only. A BLU4 object dropped without its `blu4.trust/v1` file is refused, and so is an ATL4S catalog; neither is ever checked against the built-in key.
 
 ## What it is
 
@@ -47,7 +60,8 @@ A port of [`tools/verify-core/predator-verify.mjs`](../../tools/verify-core/pred
 | All 56 cases in `tools/verify-fixtures/set/cases.json` print the recorded lines and exit code | Chromium 158, headless | **measured**, 56/56 |
 | All 17 BLU4 runs print exactly what the Python shell prints | Chromium 158, headless | **measured**, 17/17 |
 | Served over HTTP, a local server sees one request (the page) while it opens, checks a receipt, and a script inside it tries fetch, image, script, iframe, WebSocket, EventSource and beacon | Chromium 158, headless | **measured**: 1 request, every attempt blocked |
-| Seven unknown or hostile drops are FAIL, never PASS | Chromium 158, headless | **measured**, 7/7 |
+| Eleven unknown or hostile drops are FAIL, never PASS, including BLU4 objects and ATL4S catalogs with no trust file, none of which reach the built-in key | Chromium 158, headless | **measured**, 11/11 |
+| A PASS names the key it rests on: the built-in wording, a dropped `.pem`, a dropped trusted-keys file, a folder, a BLU4 trust file | Chromium 158, headless | **measured**, 5/5 |
 | The same in Firefox | CI job `browser page firefox` | **built-not-run**: Firefox could not be downloaded in the workspace that built this |
 | The page rebuilds byte for byte and matches `SHA256SUMS.txt` | `tools/verify-release/check-packages.test.mjs` | **measured** |
 
