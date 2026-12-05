@@ -40,6 +40,7 @@ export const USAGE = [
   '  predator-verify repo [path] [--staged] [--trusted-key PEM | --trusted JSON] [--legacy-ed25519]',
   '  predator-verify fixtures',
   '  predator-verify blu4 <files...> --trust JSON   (BLU4 contract v1 objects, oldest first)',
+  '  predator-verify blu4-why <files...> --trust JSON   (explain each hold and would-hold in those objects)',
   '  predator-verify catalog <file> --trust JSON [--at MS] [--min-generation N]   (ATL4S catalog v1)',
   'Every command also accepts --offline, which asserts what is always true: no network access.',
   'Exit 0 only when every check passes. 1 means a check failed. 2 means the command was malformed.',
@@ -341,6 +342,7 @@ const WOULD = 'blu4.would-hold/v1';
 const CAP = 'blu4.capability/v1';
 const ACT = 'blu4.action/v1';
 const REC = 'blu4.recovery/v1';
+const ANS = 'blu4.answer/v1';
 const BLU4_LIMIT = 32768;
 const BLU4_ID = /^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$/;
 const BLU4_PAIR_DOMAIN = Buffer.from('blu4.key-pair/v1\0', 'ascii');
@@ -366,11 +368,13 @@ const BLU4_FIELDS = {
     'effect_id', 'from_state', 'to_state', 'at_ms'],
   [REC]: [...COMMON, 'incident_id', 'action', 'target', 'trigger', 'capability', 'operator_command',
     'evidence', 'effect_id', 'from_state', 'to_state', 'at_ms'],
+  [ANS]: [...COMMON, 'incident_id', 'host_id', 'rule_id', 'answer', 'at_ms'],
 };
 const BLU4_ROLE = { [OBS]: 'sensor', [HOLD]: 'receiver', [WOULD]: 'receiver', [CAP]: 'owner',
-  [ACT]: 'receiver', [REC]: 'receiver' };
+  [ACT]: 'receiver', [REC]: 'receiver', [ANS]: 'operator' };
 const BLU4_PARENTS = { [OBS]: [OBS], [HOLD]: [OBS], [WOULD]: [OBS], [CAP]: [CAP], [ACT]: [HOLD, REC],
-  [REC]: [ACT] };
+  [REC]: [ACT], [ANS]: [HOLD, WOULD] };
+const BLU4_ROLES = ['owner', 'receiver', 'sensor', 'operator'];
 const BLU4_PASS = 'Verdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)';
 
 const isId = v => typeof v === 'string' && BLU4_ID.test(v);
@@ -418,7 +422,7 @@ export function loadBlu4Trust(path, cwd) {
   const byId = new Map();
   for (const entry of doc.keys) {
     if (!sameMembers(entry, ['id', 'role', 'plane', 'public_keys', 'key_fingerprint']) || !isId(entry.id) ||
-        !['owner', 'receiver', 'sensor'].includes(entry.role) ||
+        !BLU4_ROLES.includes(entry.role) ||
         (entry.role === 'sensor' ? !BLU4_PLANES.includes(entry.plane) : entry.plane !== null)) {
       refuse('invalid trust key entry');
     }
@@ -458,6 +462,10 @@ function checkBlu4Statement(s) {
   } else if (s.schema === HOLD || s.schema === WOULD) {
     for (const m of ['incident_id', 'host_id', 'rule_id']) if (!isId(s[m])) bad(m);
     if (!isDigestSet(s.evidence, 1)) bad('evidence');
+    if (!isTime(s.at_ms)) bad('at_ms');
+  } else if (s.schema === ANS) {
+    for (const m of ['incident_id', 'host_id', 'rule_id']) if (!isId(s[m])) bad(m);
+    if (!['agree', 'disagree'].includes(s.answer)) bad('answer');
     if (!isTime(s.at_ms)) bad('at_ms');
   } else if (s.schema === CAP) {
     for (const m of ['audience', 'revocation_id']) if (!isId(s[m])) bad(m);
@@ -574,7 +582,7 @@ function checkBlu4Links(r, seen) {
   const s = r.statement;
   if (seen.has(r.digest)) refuse('object appears twice in this run');
   if (s.parent === null) {
-    if (s.schema === HOLD || s.schema === WOULD || s.schema === REC ||
+    if (s.schema === HOLD || s.schema === WOULD || s.schema === REC || s.schema === ANS ||
         (s.schema === ACT && s.trigger !== 'operator')) {
       refuse('a root is not allowed for ' + s.schema);
     }
@@ -588,6 +596,12 @@ function checkBlu4Links(r, seen) {
     if (s.schema === ACT || s.schema === REC) {
       if (parent.signer !== r.signer) refuse('parent has a different signer');
       if (p.incident_id !== s.incident_id) refuse('parent has a different incident_id');
+    }
+    if (s.schema === ANS) {
+      if (p.incident_id !== s.incident_id || p.host_id !== s.host_id || p.rule_id !== s.rule_id) {
+        refuse('answer names another incident, host or rule than its decision');
+      }
+      if (s.at_ms < p.at_ms) refuse('answer is dated before its decision');
     }
   }
   if (s.schema === HOLD || s.schema === WOULD) {
@@ -636,7 +650,8 @@ function checkBlu4Links(r, seen) {
   }
 }
 
-function cmdBlu4(opts, cwd) {
+// Verifies the files oldest first.
+function blu4Run(opts, cwd) {
   const trust = loadBlu4Trust(opts.trust, cwd);
   const out = ['Trusted BLU4 file ' + opts.trust + ' (' + trust.byId.size + (trust.byId.size === 1 ? ' key)' : ' keys)')];
   const seen = new Map();
@@ -651,6 +666,7 @@ function cmdBlu4(opts, cwd) {
       }
       const r = verifyBlu4Bytes(bytes, trust);
       checkBlu4Links(r, seen);
+      r.name = name;
       seen.set(r.digest, r);
       order.push(r);
       out.push(name + ' PASS | ' + r.schema + ' | ' + r.profile + ' | ' + r.role + ' ' + r.signer + ' | ' + r.digest);
@@ -658,12 +674,155 @@ function cmdBlu4(opts, cwd) {
       if (!(error instanceof Refusal)) throw error;
       out.push(name + ' FAIL | ' + error.message);
       out.push('Verdict FAIL');
-      return { code: 1, out };
+      return { ok: false, out, order, seen };
     }
   }
+  return { ok: true, out, order, seen };
+}
+
+function cmdBlu4(opts, cwd) {
+  const { ok, out, order } = blu4Run(opts, cwd);
+  if (!ok) return { code: 1, out };
   const parents = new Set(order.map(r => r.statement.parent));
   out.push('Heads ' + order.filter(r => !parents.has(r.digest)).map(r => r.digest).join(' '));
   out.push(BLU4_PASS);
+  return { code: 0, out };
+}
+
+// ---------- BLU4 why view ----------
+// docs/research/blu4-why-v1.md. Rebuilt from verified objects only: no receiver state,
+// no clock, no network. Mirrors the Python shell line for line.
+
+const WHY_PASS = 'Verdict PASS (why view rebuilt from verified objects only; it explains the records, ' +
+  'not whether the traffic was an attack)';
+const ISO_LIMIT_MS = 253402300799999;
+
+export function whyTime(ms) {
+  if (ms > ISO_LIMIT_MS) return String(ms) + ' ms';
+  return new Date(ms).toISOString();
+}
+
+export function whyOffset(ms, decided) {
+  const d = ms - decided;
+  if (d === 0) return 'at the decision';
+  const a = Math.abs(d);
+  return Math.floor(a / 1000) + '.' + String(a % 1000).padStart(3, '0') + ' s ' + (d < 0 ? 'before' : 'after');
+}
+
+function obsLine(r, decided, note) {
+  const s = r.statement;
+  const line = '    ' + s.plane + ' | ' + r.signer + ' | ' + s.state + ' | ' + whyTime(s.at_ms) + ' | ' +
+    whyOffset(s.at_ms, decided) + ' | ' + r.digest;
+  return line + (note ? ' | ' + note : '');
+}
+
+// The latest answer per operator: highest generation, then the later object in the run.
+function standingAnswers(answers) {
+  const standing = new Map();
+  for (const a of answers) {
+    const prev = standing.get(a.signer);
+    if (!prev || a.statement.generation >= prev.statement.generation) standing.set(a.signer, a);
+  }
+  return [...standing.keys()].sort(compareCodePoints).map(k => standing.get(k));
+}
+
+function answerVerdict(answers) {
+  const values = new Set(standingAnswers(answers).map(a => a.statement.answer));
+  if (values.size === 0) return 'none';
+  return values.size === 1 ? [...values][0] : 'split';
+}
+
+export function whyLines(order) {
+  const out = [];
+  const decisions = order.filter(r => r.schema === HOLD || r.schema === WOULD);
+  const totals = { decisions: decisions.length, answered: 0, agree: 0, disagree: 0, split: 0 };
+  decisions.forEach((d, i) => {
+    const s = d.statement;
+    const decided = s.at_ms;
+    const kind = d.schema === HOLD ? 'hold' : 'would-hold';
+    const verb = d.schema === HOLD ? 'held' : 'would have held';
+    out.push('');
+    out.push('Decision ' + (i + 1) + ' of ' + decisions.length + ' | ' + kind + ' | ' + d.digest);
+    out.push('  Receiver ' + d.signer + ' ' + verb + ' host ' + s.host_id + ' for rule ' + s.rule_id +
+      ' (incident ' + s.incident_id + ') at ' + whyTime(decided) + '.');
+    const evidence = order.filter(r => s.evidence.includes(r.digest));
+    const planes = [...new Set(evidence.map(r => r.statement.plane))].sort(compareCodePoints);
+    out.push('  Evidence: ' + evidence.length + (evidence.length === 1 ? ' observation' : ' observations') +
+      ' from ' + planes.length + (planes.length === 1 ? ' plane (' : ' planes (') + planes.join(', ') + ')');
+    for (const r of evidence) out.push(obsLine(r, decided, r.digest === s.parent ? 'trigger' : ''));
+    const citedSigners = new Set(evidence.map(r => r.signer));
+    const same = order.filter(r => r.schema === OBS && r.statement.host_id === s.host_id &&
+      r.statement.rule_id === s.rule_id);
+    const latest = new Map();
+    for (const r of same) {
+      if (!s.evidence.includes(r.digest) && !citedSigners.has(r.signer) && r.statement.at_ms <= decided) {
+        const prev = latest.get(r.signer);
+        if (!prev || r.statement.generation > prev.statement.generation) latest.set(r.signer, r);
+      }
+    }
+    const latestSet = new Set(latest.values());
+    const uncited = order.filter(r => latestSet.has(r));
+    out.push('  Not cited, same host and rule, up to the decision: ' + (uncited.length ? String(uncited.length) : 'none'));
+    for (const r of uncited) out.push(obsLine(r, decided, ''));
+    const withdrawnSet = new Set();
+    for (const e of evidence) {
+      const es = e.statement;
+      if (es.state !== 'firing') continue;
+      const later = same.filter(r => r.signer === e.signer && (r.statement.state === 'quiet' ||
+        r.statement.state === 'healthy') && r.statement.generation > es.generation && r.statement.at_ms >= es.at_ms);
+      if (later.length) {
+        withdrawnSet.add(later.reduce((m, r) => (r.statement.generation < m.statement.generation ? r : m)));
+      }
+    }
+    const withdrawn = order.filter(r => withdrawnSet.has(r));
+    out.push('  Withdrawn later by the same sensor: ' + (withdrawn.length ? String(withdrawn.length) : 'none'));
+    for (const r of withdrawn) {
+      const when = r.statement.at_ms < decided ? 'before the decision' : 'after the decision';
+      out.push(obsLine(r, decided, 'withdrew ' + when));
+    }
+    if (d.schema === HOLD) {
+      const effects = [];
+      const frontier = new Set([d.digest]);
+      for (const r of order) {
+        if ((r.schema === ACT || r.schema === REC) && frontier.has(r.statement.parent)) {
+          effects.push(r);
+          frontier.add(r.digest);
+        }
+      }
+      out.push('  Effects: ' + (effects.length ? String(effects.length) : 'none'));
+      for (const r of effects) {
+        const es = r.statement;
+        out.push('    ' + (r.schema === ACT ? 'action' : 'recovery') + ' | ' + es.action + ' | ' + es.from_state +
+          ' -> ' + es.to_state + ' | ' + whyTime(es.at_ms) + ' | ' + whyOffset(es.at_ms, decided) + ' | ' + r.digest);
+      }
+    }
+    const answers = order.filter(r => r.schema === ANS && r.statement.parent === d.digest);
+    out.push('  Operator answers: ' + (answers.length ? String(answers.length) : 'none'));
+    const standing = new Set(standingAnswers(answers));
+    for (const r of answers) {
+      const a = r.statement;
+      out.push('    ' + a.answer + ' | ' + r.signer + ' | ' + whyTime(a.at_ms) + ' | ' + whyOffset(a.at_ms, decided) +
+        ' | ' + r.digest + (standing.has(r) ? ' | standing' : ' | superseded'));
+    }
+    const verdict = answerVerdict(answers);
+    out.push('  Operator verdict: ' + verdict);
+    if (verdict !== 'none') {
+      totals.answered += 1;
+      totals[verdict] += 1;
+    }
+  });
+  return { lines: out, totals };
+}
+
+function cmdBlu4Why(opts, cwd) {
+  const { ok, out, order } = blu4Run(opts, cwd);
+  if (!ok) return { code: 1, out };
+  const { lines, totals: t } = whyLines(order);
+  out.push(...lines);
+  out.push('');
+  out.push('Decisions ' + t.decisions + ' | with an operator answer ' + t.answered + ' | agree ' + t.agree +
+    ' | disagree ' + t.disagree + ' | split ' + t.split);
+  out.push(WHY_PASS);
   return { code: 0, out };
 }
 
@@ -1076,7 +1235,7 @@ function cmdFixtures() {
 
 // ---------- argument parsing ----------
 
-const COMMANDS = ['receipt', 'chain', 'repo', 'fixtures', 'blu4', 'catalog'];
+const COMMANDS = ['receipt', 'chain', 'repo', 'fixtures', 'blu4', 'blu4-why', 'catalog'];
 
 function usageError(message) {
   return { code: 2, out: [], err: ['Usage error: ' + message, ...USAGE] };
@@ -1140,8 +1299,8 @@ export function run(argv, { cwd = process.cwd() } = {}) {
     return usageError('fixtures takes no arguments');
   }
   if ((c === 'receipt' || c === 'chain') && !hasTrust) return usageError(c + ' needs --trusted-key or --trusted');
-  if (opts.trust !== undefined && c !== 'blu4' && c !== 'catalog') {
-    return usageError('--trust applies to blu4 and catalog only');
+  if (opts.trust !== undefined && c !== 'blu4' && c !== 'blu4-why' && c !== 'catalog') {
+    return usageError('--trust applies to blu4, blu4-why and catalog only');
   }
   if ((opts.at !== undefined || opts.minGeneration !== undefined) && c !== 'catalog') {
     return usageError('--at and --min-generation apply to catalog only');
@@ -1152,17 +1311,18 @@ export function run(argv, { cwd = process.cwd() } = {}) {
   if (c === 'catalog' && (opts.trust === undefined || opts.positional.length !== 1)) {
     return usageError('catalog needs --trust and exactly one file');
   }
-  if (c === 'blu4' && (hasTrust || opts.legacy || opts.staged)) {
-    return usageError('blu4 takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged');
+  if ((c === 'blu4' || c === 'blu4-why') && (hasTrust || opts.legacy || opts.staged)) {
+    return usageError(c + ' takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged');
   }
-  if (c === 'blu4' && (opts.trust === undefined || opts.positional.length < 1)) {
-    return usageError('blu4 needs --trust and one or more files, oldest first');
+  if ((c === 'blu4' || c === 'blu4-why') && (opts.trust === undefined || opts.positional.length < 1)) {
+    return usageError(c + ' needs --trust and one or more files, oldest first');
   }
   try {
     if (c === 'receipt') return cmdReceipt(opts, cwd);
     if (c === 'chain') return cmdChain(opts, cwd);
     if (c === 'repo') return cmdRepo(opts, cwd);
     if (c === 'blu4') return cmdBlu4(opts, cwd);
+    if (c === 'blu4-why') return cmdBlu4Why(opts, cwd);
     if (c === 'catalog') return cmdCatalog(opts, cwd, Date.now());
     return cmdFixtures();
   } catch (error) {

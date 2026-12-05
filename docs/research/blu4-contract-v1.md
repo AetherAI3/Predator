@@ -182,6 +182,10 @@ A capability is the owner's authority. It is rare, lives up to seven days, and i
 
 A verifier needs the keys from the owner's own channel, never from the objects. `blu4.trust/v1` is a JSON object with exactly `schema` and `keys`. Each key entry has exactly `id`, `role` (`owner`, `receiver` or `sensor`), `plane` (a plane for a sensor, `null` otherwise), `public_keys` (`Ed25519`, plus `ML-DSA-65` for the owner and for no one else), and `key_fingerprint`. IDs are unique, and the verifier recomputes each fingerprint.
 
+## Additions
+
+- [BLU4 why view and operator answers](blu4-why-v1.md) (Lane 55): the `blu4.answer/v1` kind, the `operator` trust role, and `predator-verify blu4-why`. Additive; nothing on this page changes.
+
 ## Vectors and verifier
 
 [`tools/blu4-vectors/`](../../tools/blu4-vectors/) holds one valid example of each object, one complete incident chain (observation → hold → action → recovery, with a second-plane observation and the capability), and one refusal case per rule. [`manifest.json`](../../tools/blu4-vectors/manifest.json) pins every file by SHA-256. The fixture keys are disposable and published with the vectors so other repositories can reproduce the Ed25519 objects byte for byte. Never enroll them.

@@ -66,13 +66,17 @@ Walks `docs/research/**/*.json` under `path` (default `.`), skipping symlinks, i
 
 ## BLU4 objects: `blu4 --trust JSON <files...>`
 
-Checks objects that follow the [BLU4 contract v1](../../docs/research/blu4-contract-v1.md), oldest first: an object's parent, cited evidence and cited capability must appear earlier in the argument list. `--trust` is a `blu4.trust/v1` record, which names each signer's role (owner, receiver or sensor), a sensor's plane, and its public keys. The command stops at the first failure.
+Checks objects that follow the [BLU4 contract v1](../../docs/research/blu4-contract-v1.md), oldest first: an object's parent, cited evidence and cited capability must appear earlier in the argument list. `--trust` is a `blu4.trust/v1` record, which names each signer's role (owner, receiver, sensor or operator), a sensor's plane, and its public keys. The command stops at the first failure.
 
 For each object, in this order: the 32,768-byte limit, strict JSON, the envelope and statement members, every member's type and bound, canonical bytes, the signature set for its kind, the signer's role and key fingerprint, a sensor's enrolled plane, then each signature over the schema, a NUL byte and the canonical statement. Then the chain rule and, for an action triggered by a hold, the capability's audience, validity window, scope and independent-plane floor. A `receipt`, `chain` or `repo` run that meets a BLU4 object refuses it and points here.
 
 Ed25519 needs nothing beyond each shell's standard library. A capability's ML-DSA-65 signature needs Node.js 24.18 or newer in the Node shell, and `cryptography` 50 or newer (or `dilithium-py` 1.5.1) in the Python shell; without them both shells print the same refusal. `tools/blu4-vectors/crosscheck.mjs` runs both shells on every BLU4 vector and requires identical bytes.
 
 PASS lines read `<name> PASS | <schema> | <ed25519 or ed25519+ml-dsa-65> | <role> <signer> | <envelope digest>`. Before the verdict, `Heads` lists the digests no later object names as its parent.
+
+## BLU4 why view: `blu4-why --trust JSON <files...>`
+
+Runs every `blu4` check first and prints the same lines; on any failure it stops there. When everything verifies, it explains each hold and would-hold in file order: the cited evidence, other sensors' reports not cited, reports a cited sensor later withdrew, a hold's actions and recoveries, and operator answers (`blu4.answer/v1`, signed by the `operator` role). Format and rules: [BLU4 why view and operator answers](../../docs/research/blu4-why-v1.md). `tools/blu4-why-vectors/crosscheck.mjs` requires identical bytes from both shells.
 
 ## ATL4S catalogs: `catalog <file> --trust JSON [--at MS] [--min-generation N]`
 

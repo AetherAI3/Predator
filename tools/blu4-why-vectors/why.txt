@@ -1,0 +1,54 @@
+Trusted BLU4 file tools/blu4-why-vectors/trust.json (6 keys)
+tools/blu4-why-vectors/chain/01-obs-edge-web01.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-edge | sha256:d3f68a5c62e6528022df934dfbb834488b97b8fc998e858896c1a1034fa6db5d
+tools/blu4-why-vectors/chain/02-obs-route-web01.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-route | sha256:507b808d9ea0bcf70ea779d3d4aef5c9a54fcf4114c449c3659986786720bb27
+tools/blu4-why-vectors/chain/03-obs-host-web01.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-host | sha256:8496b466ecbe27c5cc85647136693a1fe97d13ba9b9f06071b80e1d78e92cd7a
+tools/blu4-why-vectors/chain/04-would-hold-web01.json PASS | blu4.would-hold/v1 | ed25519 | receiver fixture-why-rx | sha256:589289eb42107d989796430529f27d9b8bba4061e15e24121661bfb63677a111
+tools/blu4-why-vectors/chain/05-obs-edge-web02.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-edge | sha256:42ab02258b52935377bdc707ec9b6efa9026db085763e471c0782fb65398f260
+tools/blu4-why-vectors/chain/06-obs-edge-web02-quiet.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-edge | sha256:e012f1128dc7922111a3b0d435ffcd3fd8235d3ec1bfbfab4c7a82d3951a5f40
+tools/blu4-why-vectors/chain/07-would-hold-web02.json PASS | blu4.would-hold/v1 | ed25519 | receiver fixture-why-rx | sha256:7a7554123f7ef879c68f840175825387d32ba0259ffdd5bb30a280ac644622f4
+tools/blu4-why-vectors/chain/08-obs-edge-web03.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-edge | sha256:cd41b19352768a184cf03c31a3c64556b1474acd7382d538e20844c5f3509d63
+tools/blu4-why-vectors/chain/09-obs-host-web03.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-host | sha256:7e8e80f351f7e95dba131363d90fc56883631e92df5e9ce8237dc2d05d16b946
+tools/blu4-why-vectors/chain/10-hold-web03.json PASS | blu4.hold/v1 | ed25519 | receiver fixture-why-rx | sha256:8b89ca62a7d46d454e2bf5eb75fb96f0b729edb45f681b22e580e770c7ee2305
+tools/blu4-why-vectors/chain/11-obs-host-web01-quiet.json PASS | blu4.observation/v1 | ed25519 | sensor fixture-why-host | sha256:c39b64e7b87581c0017a2157e7fcfc085bbba766d4fecb541c98e8db7b283d79
+tools/blu4-why-vectors/chain/12-answer-web01-agree.json PASS | blu4.answer/v1 | ed25519 | operator fixture-why-operator-01 | sha256:0e8361179db1d9bd27731702c7d52dcd008317cf8f6438ade6517f6f95d6f675
+tools/blu4-why-vectors/chain/13-answer-web02-agree.json PASS | blu4.answer/v1 | ed25519 | operator fixture-why-operator-02 | sha256:c12bf55c2cd886c88dbb9ef22078ebf91e2a7861cdc31933e1de7d0503328ca7
+tools/blu4-why-vectors/chain/14-answer-web01-disagree.json PASS | blu4.answer/v1 | ed25519 | operator fixture-why-operator-01 | sha256:cf8288a9df777c9172e5a56694c8a2b5a9595c4908628c7c031bc27c2d5380c9
+
+Decision 1 of 3 | would-hold | sha256:589289eb42107d989796430529f27d9b8bba4061e15e24121661bfb63677a111
+  Receiver fixture-why-rx would have held host web-01 for rule l0.health (incident inc-web01) at 2026-12-04T09:00:05.000Z.
+  Evidence: 2 observations from 2 planes (edge, host)
+    edge | fixture-why-edge | firing | 2026-12-04T09:00:01.000Z | 4.000 s before | sha256:d3f68a5c62e6528022df934dfbb834488b97b8fc998e858896c1a1034fa6db5d
+    host | fixture-why-host | firing | 2026-12-04T09:00:03.000Z | 2.000 s before | sha256:8496b466ecbe27c5cc85647136693a1fe97d13ba9b9f06071b80e1d78e92cd7a | trigger
+  Not cited, same host and rule, up to the decision: 1
+    route | fixture-why-route | healthy | 2026-12-04T09:00:02.000Z | 3.000 s before | sha256:507b808d9ea0bcf70ea779d3d4aef5c9a54fcf4114c449c3659986786720bb27
+  Withdrawn later by the same sensor: 1
+    host | fixture-why-host | quiet | 2026-12-04T09:00:45.000Z | 40.000 s after | sha256:c39b64e7b87581c0017a2157e7fcfc085bbba766d4fecb541c98e8db7b283d79 | withdrew after the decision
+  Operator answers: 2
+    agree | fixture-why-operator-01 | 2026-12-04T09:02:00.000Z | 115.000 s after | sha256:0e8361179db1d9bd27731702c7d52dcd008317cf8f6438ade6517f6f95d6f675 | superseded
+    disagree | fixture-why-operator-01 | 2026-12-04T09:03:00.000Z | 175.000 s after | sha256:cf8288a9df777c9172e5a56694c8a2b5a9595c4908628c7c031bc27c2d5380c9 | standing
+  Operator verdict: disagree
+
+Decision 2 of 3 | would-hold | sha256:7a7554123f7ef879c68f840175825387d32ba0259ffdd5bb30a280ac644622f4
+  Receiver fixture-why-rx would have held host web-02 for rule l0.health (incident inc-web02) at 2026-12-04T09:00:12.000Z.
+  Evidence: 1 observation from 1 plane (edge)
+    edge | fixture-why-edge | firing | 2026-12-04T09:00:10.000Z | 2.000 s before | sha256:42ab02258b52935377bdc707ec9b6efa9026db085763e471c0782fb65398f260 | trigger
+  Not cited, same host and rule, up to the decision: none
+  Withdrawn later by the same sensor: 1
+    edge | fixture-why-edge | quiet | 2026-12-04T09:00:11.000Z | 1.000 s before | sha256:e012f1128dc7922111a3b0d435ffcd3fd8235d3ec1bfbfab4c7a82d3951a5f40 | withdrew before the decision
+  Operator answers: 1
+    agree | fixture-why-operator-02 | 2026-12-04T09:02:30.000Z | 138.000 s after | sha256:c12bf55c2cd886c88dbb9ef22078ebf91e2a7861cdc31933e1de7d0503328ca7 | standing
+  Operator verdict: agree
+
+Decision 3 of 3 | hold | sha256:8b89ca62a7d46d454e2bf5eb75fb96f0b729edb45f681b22e580e770c7ee2305
+  Receiver fixture-why-rx held host web-03 for rule l0.health (incident inc-web03) at 2026-12-04T09:00:22.000Z.
+  Evidence: 2 observations from 2 planes (edge, host)
+    edge | fixture-why-edge | firing | 2026-12-04T09:00:20.000Z | 2.000 s before | sha256:cd41b19352768a184cf03c31a3c64556b1474acd7382d538e20844c5f3509d63
+    host | fixture-why-host | firing | 2026-12-04T09:00:21.000Z | 1.000 s before | sha256:7e8e80f351f7e95dba131363d90fc56883631e92df5e9ce8237dc2d05d16b946 | trigger
+  Not cited, same host and rule, up to the decision: none
+  Withdrawn later by the same sensor: none
+  Effects: none
+  Operator answers: none
+  Operator verdict: none
+
+Decisions 3 | with an operator answer 2 | agree 1 | disagree 1 | split 0
+Verdict PASS (why view rebuilt from verified objects only; it explains the records, not whether the traffic was an attack)

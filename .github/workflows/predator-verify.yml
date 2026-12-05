@@ -7,6 +7,7 @@ on:
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
+      - 'tools/blu4-why-vectors/**'
       - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
@@ -19,6 +20,7 @@ on:
       - 'tools/verify_core/**'
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
+      - 'tools/blu4-why-vectors/**'
       - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
@@ -73,6 +75,13 @@ jobs:
         run: |
           python -m pip install --quiet "cryptography>=50"
           node tools/blu4-vectors/crosscheck.mjs --python python
+      - name: BLU4 why view and operator answers are identical in both shells
+        # Ed25519 only, so every leg runs it. The contract-incident case needs ML-DSA-65 and
+        # runs on the Node 24 leg only; it skips with a printed reason on Node 22.
+        run: |
+          python -m pip install --quiet "cryptography>=50"
+          node tools/blu4-why-vectors/generate.mjs --check
+          node tools/blu4-why-vectors/crosscheck.mjs --python python
       - name: ATL4S catalog vectors match their manifest and both shells agree
         # On Node 22 the script checks Python against cases.json and compares the shells with
         # ML-DSA-65 unavailable in both; on Node 24 it compares them with ML-DSA-65 available.
