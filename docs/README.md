@@ -13,6 +13,7 @@ This is the public documentation and evidence repository for Aether's AI securit
 - [ATL4S offline delivery qualification](research/atlas-delivery-qualification.md) covers the original Atlas Delivery test, signed receipts, rollback, and revocation.
 - [ATL4S receipt v2](research/atlas-receipt-v2.md) defines the hybrid Ed25519 and ML-DSA-65 client receipt and its strict offline verifier. Fixture evidence only so far.
 - [predator-verify](../tools/verify-core/SPEC.md) checks every receipt in this repository with one offline command, in Node or Python.
+- [predator-verify in a browser](../packages/predator-verify-web/README.md) is the same check as one HTML file: drop a receipt on it, no install, no network.
 - [Engagement scope tools](../tools/predator-scope/README.md) let a client sign the scope Aether may work inside and verify results against it. Client side only; the service gate is not live yet.
 - [BLU4 contract v1](research/blu4-contract-v1.md) is the one wire format for BLU4 observations, holds, capabilities, actions and recoveries, with pinned test vectors and an [end-to-end chain](research/blu4-contract-v1-e2e/README.md) both verifier shells accept. Draft; the capability check needs Node.js 24.
 - [BLU4 defensive evidence](research/blu3-watchdog-validation.md) covers both BLU3 watchdog demonstrations and their test environments.

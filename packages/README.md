@@ -1,6 +1,6 @@
 # Install predator-verify
 
-Two ways to get the offline verifier without cloning this repository. Both run with no network access once installed, and both are the same code that lives in `tools/`.
+Three ways to get the offline verifier without cloning this repository. The Python and Node ones run with no network access once installed and are the same code that lives in `tools/`. The browser page is a port of that code, held to the same test cases.
 
 ## Python
 
@@ -19,6 +19,10 @@ Download [`predator-verify.mjs`](predator-verify.mjs) and [`SHA256SUMS.txt`](SHA
 sha256sum -c SHA256SUMS.txt
 node predator-verify.mjs fixtures
 ```
+
+## In a browser, nothing to install
+
+Download [`predator-verify-web/predator-verify.html`](predator-verify-web/predator-verify.html), check it with the same `SHA256SUMS.txt`, open it from disk, and drop a receipt or a chain on it. It runs the same rules, prints the same lines, and its Content-Security-Policy blocks every network request. [How it works and how it is tested](predator-verify-web/README.md).
 
 ## Check a receipt
 
