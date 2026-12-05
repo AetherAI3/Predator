@@ -51,3 +51,7 @@ Cells passing per operating system and in total. The denominator is every cell t
 
 1. Evidence files for Linux, macOS and Windows.
 2. Every mismatch filed as a finding, not patched around.
+
+## Amendments
+
+**2026-12-05, self-test cells added on the packaged copies only.** Section 4 lists a `selftest` layout, but the first version of the script ran no self-test, because `cases.json` has none. The script now runs `predator-verify fixtures` through `pkg-js` and `pkg-py`. Pass = exit 0 and stdout ending in `Core digest MATCH` then `Verdict PASS (fixture self-test)`. The source shells are left out of these cells: by design they print `Core digest NOT VENDORED`, so they can never agree with the packaged copies. This adds cells. It removes none and loosens no pass rule.

@@ -110,9 +110,11 @@ def run_matrix(nodes, pythons):
                      for rt in (nodes if kind == "node" else pythons)]
     cells = []
 
-    def record(case, layout, argv, cwd, check, expected=None):
+    def record(case, layout, argv, cwd, check, expected=None, only=None):
         outputs = {}
         for impl, rt in impl_runtimes:
+            if only and impl not in only:
+                continue
             started = time.perf_counter()
             try:
                 code, out, err = invoke(impl, rt, argv, cwd)
@@ -149,6 +151,12 @@ def run_matrix(nodes, pythons):
     # 2. Usage cases: no pinned stdout, so agreement across implementations is the check.
     for name, argv in EXTRA:
         record(name, "usage", argv, FIXTURES, lambda code, out: (code is not None, "did not run"))
+
+    # 2b. The installed copies' built-in self-test. It also checks the vendored core digest, so it
+    # runs on the packaged implementations only: the source shells print "NOT VENDORED" by design.
+    record("selftest", "selftest", ["fixtures"], ROOT,
+           lambda code, out: (code == 0 and out.endswith(b"Core digest MATCH\nVerdict PASS (fixture self-test)\n"),
+                              f"exit {code}, self-test did not end in a vendored PASS"), 0, only=("pkg-js", "pkg-py"))
 
     # 3. Tamper: both shells must refuse with the same reason.
     with tempfile.TemporaryDirectory(prefix="lane32-tamper-") as tmp:
