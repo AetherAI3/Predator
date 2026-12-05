@@ -126,4 +126,6 @@ A PASS on ladder records means every signature verified under the trusted keys, 
 | Predator | this page, vectors, `predator-verify` | **built-not-run** outside this branch |
 | AETHER-PREDATOR-M | receiver: ladder ledger, enforcement gate, automatic demotion, metric report | **built-not-run** on an enrolled receiver |
 
+One [end-to-end rehearsal](blu4-promotion-ladder-e2e/README.md) took records written by the PREDATOR-M ledger (policy, two promotions, a two-plane hold, the demotion) through the Python shell to a PASS. **measured**, with fixture would-hold records rather than a guest run.
+
 AI assistance: Claude (Anthropic) drafted this page, the vectors and the verifier changes from the owner's Lane 47 brief.

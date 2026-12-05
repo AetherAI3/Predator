@@ -1,0 +1,7 @@
+docs/research/blu4-promotion-ladder-e2e/chain/00-promotion-policy.json
+docs/research/blu4-promotion-ladder-e2e/chain/01-promotion.json
+docs/research/blu4-promotion-ladder-e2e/chain/02-promotion.json
+docs/research/blu4-promotion-ladder-e2e/chain/03-observation.json
+docs/research/blu4-promotion-ladder-e2e/chain/04-observation.json
+docs/research/blu4-promotion-ladder-e2e/chain/05-hold.json
+docs/research/blu4-promotion-ladder-e2e/chain/06-demotion.json
