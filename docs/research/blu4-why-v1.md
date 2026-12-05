@@ -23,7 +23,7 @@ Signed by an operator. Ed25519, the same byte rules as every other contract v1 o
 
 `agree` means "this decision was right"; `disagree` means "it should not have held here". There is no free-text member, so an answer carries nothing an identifier cannot hold, and one tap is enough to make one.
 
-An operator can change their mind by signing a new answer on the same decision with a higher generation. The **standing** answer per operator is the one with the highest generation (on a tie, the later file in the run). A decision's **operator verdict** is `agree` or `disagree` when every standing answer says so, `split` when they differ, and `none` when nobody has answered. **design**
+An operator can change their mind by signing a new answer on the same decision with a higher generation. The **standing** answer per operator is the one with the highest generation; on a tie, the later `at_ms`; on a further tie, the higher envelope digest. The rule does not depend on file order, so every reader picks the same one. A decision's **operator verdict** is `agree` or `disagree` when every standing answer says so, `split` when they differ, and `none` when nobody has answered. **design**
 
 ### Chain rule addition
 

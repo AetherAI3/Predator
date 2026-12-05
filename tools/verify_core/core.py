@@ -771,12 +771,16 @@ def _obs_line(r, decided, note):
     return line + (" | " + note if note else "")
 
 
+def _answer_rank(a):
+    return (a["statement"]["generation"], a["statement"]["at_ms"], a["digest"])
+
+
 def _standing_answers(answers):
-    """The latest answer per operator: highest generation, then the later object in the run."""
+    """The latest answer per operator: highest generation, then latest at_ms, then highest digest."""
     standing = {}
     for a in answers:
         prev = standing.get(a["signer"])
-        if prev is None or a["statement"]["generation"] >= prev["statement"]["generation"]:
+        if prev is None or _answer_rank(a) > _answer_rank(prev):
             standing[a["signer"]] = a
     return [standing[k] for k in sorted(standing)]
 

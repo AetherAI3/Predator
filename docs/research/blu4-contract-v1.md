@@ -208,6 +208,7 @@ A PASS means every signature verified under the trusted keys, every parent and g
 | AETHER-PREDATOR-M | receiver: capability check, holds, actions, recoveries | **built-not-run** on an enrolled receiver |
 | AETHER-SCRAMBLER | cutover request cites the capability digest | **built-not-run** on a live proxy |
 | AntiFlock | L0 agent emits observations | **built-not-run** on an enrolled host |
+| AETHER-PREDATOR-M local pack | host-plane observations from one laptop or workstation: `local.listener`, `local.startup`, `local.outbound` (Lane 55) | **measured** on one Linux container: six observations, both shells PASS; not yet on an enrolled laptop |
 
 Each repository has a conformance test that loads these vectors at a recorded Predator commit and fails on any byte difference.
 

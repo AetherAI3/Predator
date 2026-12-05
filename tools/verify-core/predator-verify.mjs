@@ -716,12 +716,18 @@ function obsLine(r, decided, note) {
   return line + (note ? ' | ' + note : '');
 }
 
-// The latest answer per operator: highest generation, then the later object in the run.
+// The latest answer per operator: highest generation, then latest at_ms, then highest digest.
+function answerOutranks(a, b) {
+  if (a.statement.generation !== b.statement.generation) return a.statement.generation > b.statement.generation;
+  if (a.statement.at_ms !== b.statement.at_ms) return a.statement.at_ms > b.statement.at_ms;
+  return a.digest > b.digest;
+}
+
 function standingAnswers(answers) {
   const standing = new Map();
   for (const a of answers) {
     const prev = standing.get(a.signer);
-    if (!prev || a.statement.generation >= prev.statement.generation) standing.set(a.signer, a);
+    if (!prev || answerOutranks(a, prev)) standing.set(a.signer, a);
   }
   return [...standing.keys()].sort(compareCodePoints).map(k => standing.get(k));
 }
