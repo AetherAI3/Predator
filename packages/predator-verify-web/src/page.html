@@ -40,9 +40,12 @@
     <ul>
       <li>One receipt (<code>.json</code>) and the public key you trust (<code>.pem</code>, or a
         <code>predator.trusted-keys/v1</code> file). With no key, the page uses the key the Predator repository
-        publishes, and says so.</li>
+        publishes, and its PASS says "under the key published in this page" with that key's name and fingerprint,
+        so it is never mistaken for a PASS under yours.</li>
       <li>Several chain links at once. The page puts them in <code>seq</code> order and checks every link.</li>
-      <li>BLU4 objects with their <code>blu4.trust/v1</code> file. The page orders them parent first.</li>
+      <li>BLU4 objects with their <code>blu4.trust/v1</code> file. The page orders them parent first. The built-in
+        key is for receipts only, so BLU4 objects without their trust file are refused.</li>
+      <li>ATL4S catalogs are refused here. Check them with <code>predator-verify catalog</code>.</li>
       <li>A folder that holds <code>docs/research/</code>. The page checks every receipt in it, like
         <code>predator-verify repo</code>.</li>
     </ul>
@@ -52,7 +55,7 @@
   <details>
     <summary>Can I trust this page?</summary>
     <p>Check this file's SHA-256 against <code>packages/SHA256SUMS.txt</code> in AetherAi4/Predator before you rely
-      on a PASS. Then run the self-test: it checks the same 55 fixtures and 17 BLU4 runs the command-line
+      on a PASS. Then run the self-test: it checks the same 56 fixtures and 17 BLU4 runs the command-line
       verifiers are held to, inside this page.</p>
     <p><button id="selftest" class="act" type="button">Run the self-test</button></p>
     <pre id="selftest-out" class="lines" hidden></pre>

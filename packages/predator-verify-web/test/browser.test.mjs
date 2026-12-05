@@ -13,7 +13,9 @@
 //   3. the page makes zero network requests while opening, checking files and self-testing, and its
 //      CSP blocks every request a script inside it tries to make;
 //   4. an unknown receipt type is refused and never shown as a pass, even when its signature verifies;
-//   5. a first-time flow on the published ATL4S receipt reaches a verdict, and how many seconds it took.
+//   5. a first-time flow on the published ATL4S receipt reaches a verdict, and how many seconds it took;
+//   6. a PASS names the key it rests on, and a PASS under the key built into the page never reads like a PASS
+//      under the reader's own; that key is never used for BLU4 objects or ATL4S catalogs.
 import assert from 'node:assert/strict';
 import { createHash, createPrivateKey, sign } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -103,6 +105,16 @@ const signed = (statement, alg = 'ed25519') => {
 };
 const evidence = join(repo, 'docs', 'research', 'atlas-delivery-evidence');
 const keyA = readFileSync(join(fixtureSet, 'keys', 'fixture-a.pem'), 'utf8');
+const catalogDir = join(repo, 'tools', 'atl4s-catalog-vectors');
+// The two wordings a PASS can take on the same published receipt, depending on whose key it rests on.
+const DEMO_FP = 'sha256:b678ab418cb0c86ac906efaed221aee7aab1f5b53c311f81ca57192267027cf9';
+const FIXTURE_A_FP = 'sha256:b31c700ffab2b7175936d61fe0604218c8832433ed892bd1a9afcd914dfec49a';
+const UNDER_BUILTIN = 'under the key published in this page: atl4s-demo-client ' + DEMO_FP;
+const UNDER_DROPPED_PEM = 'under your key client-public.pem ' + DEMO_FP;
+const BLU4_NO_TRUST = 'BLU4 objects need the blu4.trust/v1 file that names their signers; the key built into this page ' +
+  'is for receipts only, so drop the trust file with them';
+const CATALOG_REFUSED = 'an ATL4S catalog; this page does not check catalogs, and the key built into it is for receipts ' +
+  'only. Run: predator-verify catalog catalog-g1.json --trust <catalog trust file>';
 const UNKNOWN = {
   'signed-unknown-schema': { files: { 'mystery.json': signed({ schema: 'predator.mystery/v1', subject: 'x' }), 'fixture-a.pem': keyA }, reason: 'unsupported statement schema' },
   'signed-unknown-alg': { files: { 'pq.json': signed({ schema: 'predator.chain-link/v1', chain_id: 'c', subject: 's', seq: 0, prev: null, payload_digest: 'sha256:' + '0'.repeat(64) }, 'ml-dsa-87'), 'fixture-a.pem': keyA }, reason: 'unsupported signature algorithm "ml-dsa-87"' },
@@ -110,6 +122,10 @@ const UNKNOWN = {
   'receipt-shaped-junk': { files: { 'r.json': JSON.stringify({ statement: { schema: 'atlas.delivery-client-receipt/v1' }, sig: 'x' }), 'fixture-a.pem': keyA }, reason: 'expected a receipt envelope with a statement object and a signature' },
   'not-json': { files: { 'receipt.json': 'this is not a receipt' }, reason: 'invalid JSON' },
   'nothing-recognisable': { files: { 'notes.txt': 'hello' }, reason: 'nothing here is a receipt, a chain or a BLU4 object, so nothing was checked' },
+  'blu4-without-trust-file': { files: { 'observation-edge.json': readFileSync(join(blu4Dir, 'valid', 'observation-edge.json')) }, reason: 'observation-edge.json: ' + BLU4_NO_TRUST, noBuiltin: true },
+  'blu4-with-only-a-receipt-key': { files: { 'capability.json': readFileSync(join(blu4Dir, 'valid', 'capability.json')), 'fixture-a.pem': keyA }, reason: 'capability.json: ' + BLU4_NO_TRUST, noBuiltin: true },
+  'catalog-with-no-key': { files: { 'catalog-g1.json': readFileSync(join(catalogDir, 'valid', 'catalog-g1.json')) }, reason: 'catalog-g1.json: ' + CATALOG_REFUSED, noBuiltin: true },
+  'catalog-with-its-trust-file': { files: { 'catalog-g1.json': readFileSync(join(catalogDir, 'valid', 'catalog-g1.json')), 'trust.json': readFileSync(join(catalogDir, 'trust.json')) }, reason: 'catalog-g1.json: ' + CATALOG_REFUSED, noBuiltin: true },
   'private-key': { files: { 'secret.pem': '-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIA==\n-----END PRIVATE KEY-----\n' }, reason: 'secret.pem: this is a private key; the page never reads private keys, so nothing was checked with it' },
 };
 
@@ -239,6 +255,7 @@ for (const name of browsers) {
       assert.ok(v.cls.includes('fail') && !v.cls.includes('pass'));
       assert.equal(v.reason, u.reason);
       assert.ok(!/\bPASS\b/.test(v.text.replace(/A PASS means[\s\S]*$/, '')), 'the word PASS appears: ' + v.text);
+      if (u.noBuiltin) assert.ok(!v.text.includes('(built-in)') && !v.text.includes('built into this page:'), 'the built-in key was used: ' + v.text);
       await s.context.close();
     });
   }
@@ -253,6 +270,7 @@ for (const name of browsers) {
     const v = await verdictOf(s.page);
     assert.equal(v.word, 'PASS', v.text);
     assert.match(v.text, /Chain PASS \| "fixture-chain-1" \| 3 links/);
+    assert.equal(v.reason, 'under your key fixture-a ' + FIXTURE_A_FP + ' from trusted.json');
     await s.context.close();
   });
 
@@ -266,6 +284,7 @@ for (const name of browsers) {
     assert.equal(v.word, 'PASS', v.text);
     assert.match(v.text, /Verdict PASS \(BLU4/);
     assert.match(v.text, /ed25519\+ml-dsa-65/);
+    assert.equal(v.reason, 'under the signers named in your trust.json');
     await s.context.close();
   });
 
@@ -278,6 +297,8 @@ for (const name of browsers) {
     await s.page.waitForFunction(() => document.querySelector('#result .word')?.textContent === 'PASS');
     v = await verdictOf(s.page);
     assert.match(v.text, /Repo PASS \| 3 verified, 0 failed, 2 skipped/);
+    assert.match(v.reason, /^under [^;]* from repo-good\/docs\/research\/trusted-keys\.json in your folder$/);
+    assert.ok(!v.reason.includes('published in this page'), v.reason);
     await s.context.close();
   });
 
@@ -293,6 +314,8 @@ for (const name of browsers) {
     v = await verdictOf(s.page);
     out.first_time = { scripted_ms: Date.now() - started, page_says: v.timing };
     assert.match(v.text, /apply\.json PASS \| atlas\.delivery-client-receipt\/v1 \| legacy-ed25519 \| key trusted-key/);
+    assert.equal(v.reason, UNDER_DROPPED_PEM);
+    assert.ok(!v.text.includes('You did not drop a key'), v.text);
     await s.context.close();
   });
 
@@ -303,7 +326,25 @@ for (const name of browsers) {
     const v = await verdictOf(s.page);
     assert.equal(v.word, 'PASS', v.text);
     assert.match(v.text, /Trusted file \(built-in\)\/trusted-keys\.json \(1 key\)/);
-    assert.match(v.text, /You did not drop a key/);
+    assert.match(v.text, /You did not drop a key, so this PASS rests on the key built into this page/);
+    assert.equal(v.reason, UNDER_BUILTIN);
+    assert.equal(await s.page.textContent('#result .verdict'), 'PASS' + UNDER_BUILTIN);
+    await s.context.close();
+  });
+
+  await check(name + ': a receipt with no key passes under the built-in key while a BLU4 object beside it is refused', async () => {
+    const s = await open(browser, fileUrl, record);
+    await s.page.check('#legacy');
+    await dropFiles(s.page, writeFiles(name + '-mixed', {
+      'rollback.json': readFileSync(join(evidence, 'rollback.json')),
+      'hold.json': readFileSync(join(blu4Dir, 'valid', 'hold.json')),
+    }));
+    const v = await verdictOf(s.page);
+    assert.equal(v.word, 'FAIL', v.text);
+    assert.equal(v.reason, 'hold.json: ' + BLU4_NO_TRUST);
+    assert.match(v.text, /rollback\.json PASS \| atlas\.delivery-client-receipt\/v1 \| legacy-ed25519 \| key atl4s-demo-client/);
+    assert.ok(!/predator-verify blu4/.test(v.text), 'a BLU4 run was made: ' + v.text);
+    assert.match(v.text, /You did not drop a key, so the page checked against the key built into this page/);
     await s.context.close();
   });
 

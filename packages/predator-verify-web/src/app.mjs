@@ -7,6 +7,10 @@
 
 const BUILTIN = '(built-in)/trusted-keys.json';
 const MAX_FILE = 4 * 1024 * 1024;
+// ATL4S catalogs are checked by `predator-verify catalog`, which this page does not port. They are recognised so
+// they are refused with that reason, instead of being run as a receipt against the built-in key.
+const CATALOG = 'atlas.delivery-catalog/v1';
+const CATALOG_TRUST = 'atlas.delivery-catalog-trust/v1';
 const $ = id => document.getElementById(id);
 
 function fromBase64(b64) {
@@ -41,9 +45,11 @@ function classify(path, bytes) {
   if (!obj(v)) return { kind: 'other' };
   if (v.schema === TRUST_SCHEMA) return { kind: 'trusted' };
   if (v.schema === BLU4_TRUST) return { kind: 'blu4trust' };
+  if (v.schema === CATALOG_TRUST) return { kind: 'catalogtrust' };
   if (obj(v.statement) && typeof v.statement.schema === 'string' && v.statement.schema.startsWith('blu4.')) {
     return { kind: 'blu4', statement: v.statement };
   }
+  if (obj(v.statement) && v.statement.schema === CATALOG) return { kind: 'catalog' };
   if (obj(v.statement) && obj(v.signatures)) return { kind: 'receipt' };
   if (looksLikeEnvelope(v)) {
     return { kind: obj(v.statement) && v.statement.schema === 'predator.chain-link/v1' ? 'link' : 'receipt',
@@ -124,7 +130,8 @@ async function plan(items, { legacy }) {
   if (blu4.length) {
     if (blu4Trust.length !== 1) {
       const why = blu4Trust.length ? 'drop one blu4.trust/v1 file, not ' + blu4Trust.length
-        : 'BLU4 objects need the blu4.trust/v1 file that names their signers; drop it with them';
+        : 'BLU4 objects need the blu4.trust/v1 file that names their signers; the key built into this page is ' +
+          'for receipts only, so drop the trust file with them';
       for (const it of blu4) fail(it.path, why);
     } else {
       const ordered = await orderBlu4(blu4);
@@ -154,7 +161,18 @@ async function plan(items, { legacy }) {
     for (const k of keys) notes.push({ path: k.path, reason: 'a key; now drop the receipt or chain it should check', key: true });
   }
 
+  for (const it of items.filter(i => i.kind === 'catalog')) {
+    fail(it.path, 'an ATL4S catalog; this page does not check catalogs, and the key built into it is for receipts ' +
+      'only. Run: predator-verify catalog ' + shellQuote(it.path) + ' --trust <catalog trust file>');
+  }
+  for (const it of items.filter(i => i.kind === 'catalogtrust')) {
+    skip(it.path, 'an ATL4S catalog trust file; this page does not check catalogs');
+  }
   for (const it of items.filter(i => i.kind === 'other')) skip(it.path, 'not a receipt, chain link, BLU4 object or key; not checked');
+  // The built-in key vouches for receipts and chain links, nothing else.
+  if (runs.some(r => r.argv.includes(BUILTIN) && r.argv[0] !== 'receipt' && r.argv[0] !== 'chain')) {
+    throw new Error('the built-in key reached a ' + runs.find(r => r.argv.includes(BUILTIN)).argv[0] + ' run');
+  }
   return { runs, notes };
 }
 
@@ -176,6 +194,35 @@ function shellQuote(arg) {
 
 function commandLine(argv) {
   return 'predator-verify ' + argv.map(a => (a === BUILTIN ? 'docs/research/trusted-keys.json' : a)).map(shellQuote).join(' ');
+}
+
+// What a PASS rests on, read from the run itself: the keys its PASS lines name, and where they came from. A PASS under
+// the key built into this page must never read like a PASS under a key the reader chose.
+function keysUsed(result) {
+  const seen = new Map();
+  for (const line of result.out) {
+    const m = / PASS \| .* \| key (.+) (sha256:[0-9a-f]{64})$/.exec(line);
+    if (m) seen.set(m[2], m[1]);
+  }
+  return [...seen].map(([fingerprint, name]) => ({ name, fingerprint }));
+}
+
+function basisOf(r) {
+  const argv = r.argv;
+  const named = keys => keys.map(k => k.name + ' ' + k.fingerprint).join(', ');
+  const used = keysUsed(r.result);
+  if (argv[0] === 'blu4') return 'the signers named in your ' + argv[argv.indexOf('--trust') + 1];
+  if (argv.includes(BUILTIN)) return 'the key published in this page: ' + named(used);
+  const pem = argv.indexOf('--trusted-key');
+  if (pem >= 0) return 'your key ' + argv[pem + 1] + ' ' + used.map(k => k.fingerprint).join(', ');
+  const file = argv.indexOf('--trusted');
+  if (file >= 0) return 'your key ' + named(used) + ' from ' + argv[file + 1];
+  // `repo` with no key dropped trusts the dropped folder's own docs/research/trusted-keys.json, never the page's.
+  return named(used) + ' from ' + (argv[1] === '.' ? '' : argv[1] + '/') + 'docs/research/trusted-keys.json in your folder';
+}
+
+function passReason(results) {
+  return 'under ' + [...new Set(results.map(basisOf))].join('; ');
 }
 
 const state = { items: [], legacy: false, busy: false };
@@ -218,8 +265,7 @@ function show(results, notes) {
   head.append(el('span', 'word', pass ? 'PASS' : 'FAIL'));
   let reason;
   if (pass) {
-    reason = results.length === 1 ? 'Every signature verifies under the key you trust.'
-      : 'All ' + results.length + ' checks pass under the keys you trust.';
+    reason = passReason(results);
   } else if (failedRun) {
     reason = reasonOf(failedRun.result);
     if (reason === LEGACY_REASON && !state.legacy) reason = 'older Ed25519 receipt with no algorithm label, not accepted unless you allow it';
@@ -246,9 +292,10 @@ function show(results, notes) {
     box.append(p);
   }
   if (results.some(r => r.argv.includes(BUILTIN))) {
-    box.append(el('p', 'hint', 'You did not drop a key, so the page trusted the key the Predator repository ' +
-      'publishes in docs/research/trusted-keys.json (' + DATA.publishedKeyNames + '), as built into this file. ' +
-      'Drop your own .pem to trust a different key.'));
+    box.append(el('p', 'hint', 'You did not drop a key, so ' + (pass ? 'this PASS rests on' : 'the page checked against') +
+      ' the key built into this page: the one the Predator repository publishes in docs/research/trusted-keys.json (' +
+      DATA.publishedKeyNames + '). That is not a key you chose. It is used for receipts only, never for BLU4 objects ' +
+      'or catalogs. Drop your own .pem or trusted-keys file to check under your key.'));
   }
 
   for (const r of results) {
