@@ -26,7 +26,7 @@ R4D is the red-team subsystem. Nano runs rules and records decisions. Model 1 is
 - **Operator interfaces.** The Predator CLI and RC provide a console and remote control. The local MCP bridge and Aether Cloud MCP expose separately scoped capabilities. The tool registry covers HTTP, Agent Browser and source tools. P-BOX runs disposable VMs for scoped work and HTB training with reviewed control, viewing and cleanup.
 - **Research and decisions.** Drive tracks scope, revisions, hosts, budget and mission receipts. The MITRE ATT&CK chain bank, CVE catalog and source-grounded energy profiles inform Crucible. System 2, CodePro and CFC coordinate scoped AgentPool workers through shared IR and UCL memory. JEV can advise between Crucible stages. The opt-in System 1 gate applies a separate allow, ask or deny decision to tool calls using policy rules, operator review, or a configured JEV adapter.
 - **Nano and quantum research.** Nano parses words and syntax into checked IR, executes deterministic rules and includes an adaptive energy tokenizer. The classical brute-force engine tests bounded candidates. ATLAS houses AQRC, the third engine in the research architecture. Its reconstruction and replay work is distinct from QUBO circuit compilation, where AQRC and joint5 feed Qiskit. Qiskit can use Aer or FakeFez for simulation and IBM Runtime for authorized physical QPU jobs. Quantum Comm Ops demonstrated sealed briefing delivery on IBM hardware. Its mission bus was tested in shadow mode. The optional Quantum Oracle is a bounded candidate source.
-- **BLU3 defense.** Scrambler rotates approved routes. AntiFlock signs route observations, independent probes check the service, and the Nano watchdog can hold an operation. In the local demonstration, ATLAS QOTC ordered checks on CPU and AgentPool collected evidence. Receiver policy controls CircuitPool replay, review and owner alerts.
+- **BLU4 defense.** BLU4 sensors sign what they observe on web servers, workstations, and MCP servers and agents. Two independent sensors must agree before a hold, an owner-signed capability bounds any action, and every step is a record the public verifier checks offline. The map shows the earlier BLU3 pilot: Scrambler rotates approved routes. AntiFlock signs route observations, independent probes check the service, and the Nano watchdog can hold an operation. In the local demonstration, ATLAS QOTC ordered checks on CPU and AgentPool collected evidence. Receiver policy controls CircuitPool replay, review and owner alerts.
 - **Verification, reuse, learning and Ship.** Native reproduction, ASan and regression checks can run under qualified Predator CI profiles or self-hosted runners. Verified receipts feed the ATLAS evidence bank and Observatory. CircuitPool revalidates preconditions before local replay. Its opt-in ModelPool provides bounded model routing for CircuitPool callers. GenPool is opt-in and plan-only. Aether's Model 1 training experiments have separate evaluation and promotion gates. Predator Ship hands a bound PR draft to Aether Agent Ship for reviewed publication.
 
 </details>
@@ -411,12 +411,87 @@ In a 60-case replay test, an independent verifier confirmed 13–14 of 32 findin
 
 <a id="defensive-swarm-and-watchdog"></a>
 <a id="blu4--autonomous-defense-and-incident-response"></a>
+<a id="blu4--defense-and-incident-response"></a>
 
-### BLU4 · Autonomous defense and incident response
+### BLU4 · Defense and incident response
 
-BLU4 checks whether a protected operation can continue and records the incident when it pauses. In the recorded BLU3 pilot, AntiFlock signed the network route it observed, an HTTPS probe checked the application, and the Nano watchdog requested a hold when the route differed from the approved one. The receiver enforced local policy. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) · [Nano repository](https://github.com/AetherAi4/Nano)
+BLU4 watches a protected system, decides when something is wrong, and moves it to a safe state it can undo. Every step is written down as a signed record that anyone can check offline.
 
-BLU4's observations, holds, owner capabilities, actions and recoveries now share one signed format, and the owner capability carries both an Ed25519 and an ML-DSA-65 signature. One recorded chain, from two sensor observations through a hold, a switch to safe mode and a recovery, verifies offline in both verifier shells. That run used fresh test keys and the receiver's own components on one machine; no production traffic was involved. [BLU4 contract v1](docs/research/blu4-contract-v1.md) · [End-to-end chain](docs/research/blu4-contract-v1-e2e/README.md)
+BLU4 is designed as a small, checkable building block for defense. It makes one kind of decision, shows the evidence that decision rested on, and leaves a record a stranger can verify. More capable automation gets built on that block one step at a time, and only when the evidence supports it.
+
+Aether maintains the BLU4 software privately. The record formats, test vectors and verifier are public in this repository.
+
+#### How BLU4 makes a decision
+
+1. **Sensors report what they see.** Each sensor has its own key and signs every observation: firing, healthy or quiet.
+2. **Two independent sensors have to agree.** One sensor on its own never causes a hold. Each sensor gets one vote, and that vote is its newest report, so a sensor that has since reported healthy no longer counts as firing.
+3. **Silence is never treated as safe.** A sensor that stops reporting shows as blind on the coverage map. It does not show as quiet.
+4. **The owner decides what BLU4 may do.** An action needs a capability signed by the owner with two signatures, Ed25519 and ML-DSA-65, and both must verify. Without one, BLU4 records what it would have done and changes nothing.
+5. **Actions can be undone.** The response is a switch to safe mode: a hardened backend keeps answering while the problem is looked at. Recovery needs fresh evidence that the problem has cleared, and the recovery is signed too.
+6. **Rules earn the right to act.** A rule starts in observe, moves to would-hold, and reaches hold only on recorded evidence and the owner's signature. One false hold sends it back down automatically.
+
+[BLU4 contract v1](docs/research/blu4-contract-v1.md) · [Promotion ladder](docs/research/blu4-promotion-ladder-v1.md) · [End-to-end chain](docs/research/blu4-contract-v1-e2e/README.md)
+
+#### What BLU4 can watch
+
+One sensor kit covers every kind of system below. A sensor enrols a key, signs its observations and reports its own health, so adding a new kind of system does not need a new receiver.
+
+| System | What the sensors notice | Safe mode | Status |
+| :--- | :--- | :--- | :--- |
+| **Web and hosted servers** | Reverse-proxy errors at the edge, new processes and listening ports on the host, a network route that differs from the approved one, and any state-changing endpoint that answers without a credential. | Traffic moves to a hardened backend and moves back on recovery. | **built, not yet run** on an enrolled host. Rehearsed with a real NGINX: every request was served through the switch after one retry. |
+| **MCP servers and AI agents** | Each tool call is recorded from both sides, the agent's client and the tool server. BLU4 notices a call outside the agent's grant, a tool list that changed since enrolment, and a burst of writes. Arguments appear only as keyed digests, never as content. | Read tools keep working. Each write waits for a person to approve that exact call. | **measured on fixtures**: 36 of 36 calls seen on both sides on a test agent and server. Not yet run with a production agent. |
+| **Laptops and workstations** | New listening ports, new startup items and new outbound destinations. The sensor reads socket tables and folder entry names. It opens no file contents and makes no network connection. | Advisory only. It writes a plain note and changes nothing on the machine. | **measured** on one Linux machine: six observations, verified in both shells. Not yet run on macOS or Windows. |
+| **Clusters and service meshes** | Planned: workload changes and connections between services that were never seen before. Two sensors on the same node will count as one, because they share the same failure. | Planned: per workload, never cluster-wide. | **design**. Not built. |
+
+Sensors send their observations to the receiver over mutual TLS. The receiver accepts only the next record in each sensor's chain and records a gap as blind. In a loopback test it caught 100 of 100 injected gaps, replays and reorders. It has not yet run between two machines.
+
+[Sensor kit and coverage map](docs/research/blu4-sensor-kit-v1.md)
+
+#### What an operator sees
+
+- **A coverage map.** For each protected system: which sensors are live, when each last reported, and where BLU4 is blind. It is built only from signed observations.
+- **Why a decision was made.** `predator-verify blu4-why` explains a hold or would-hold after verifying it: which sensor said what and when, what was not cited, which sensor later reported healthy, and what the receiver did.
+- **Agree or disagree, signed.** An operator answers a decision with one command. The answer is a signed record under its own operator key, so judging a decision stays separate from authorising one. These answers are the evidence a rule needs to move up the ladder.
+- **Recordings that replay.** The observations a run delivered can be recorded and replayed offline with the network blocked, so a proposed rule is tested against real history before it sees live traffic.
+
+[Why view and operator answers](docs/research/blu4-why-v1.md) · [Replay recording format](docs/research/blu4-replay-recording-v1.md)
+
+#### Offense feeds defense
+
+R4D and BLU4 work as a pair. On systems the owner has authorized in a signed scope:
+
+- **Findings a person can act on.** Each finding says what is exposed, how it was confirmed, the exact fix, and one command that re-tests it.
+- **Fixed findings stay fixed.** A fixed finding's re-test joins a permanent regression set. If the issue comes back, the next run reports it as returned and links the original.
+- **A gate before release.** A release pipeline can ask for a signed pass or refuse. A known open finding passes only under a waiver that names an owner, a reason and an expiry.
+- **A scored range.** R4D runs its preregistered steps against a guest that BLU4 watches, and the scoreboard reports detection per step, with false holds on clean traffic shown alongside.
+
+All four are **measured on fixtures** on a loopback copy of the range. No scored range run exists yet. [Finding, regression and gate records](docs/research/r4d-findings-v1.md) · [Range scoreboard format](docs/research/blu4-range-scoreboard-format.md)
+
+#### Checking a BLU4 record yourself
+
+The verifier needs no account and no network. It ships as a Python package, a single Node file and a single HTML page you open from disk. All three give the same verdict on the shared test cases.
+
+~~~sh
+pipx install "git+https://github.com/AetherAi4/Predator#subdirectory=packages/predator-verify-py"
+predator-verify blu4 --trust trust.json observation.json hold.json action.json recovery.json
+~~~
+
+A PASS means every signature verified under the keys you trusted, every record follows the one before it, and each action sat inside a capability that was valid for it. It says nothing about whether the traffic was an attack. [Install options and checksums](packages/README.md)
+
+#### What has and has not been proven
+
+| Claim | Status |
+| :--- | :--- |
+| One signed chain, from two observations through a hold, safe mode and recovery, verifies offline in both verifier shells | **measured**, with test keys on one machine |
+| The two verifier shells agree on every shared test case | **measured** on Linux |
+| BLU4 holding a real production service | **not run** |
+| A scored attack-and-defense range run | **not run** |
+| Any rule promoted to hold on a real receiver | **not run** |
+| macOS, Windows and Firefox runs of the verifier | **not run** |
+
+#### Recorded BLU3 pilots
+
+The recordings below are from BLU3, the earlier generation, and show the route check that BLU4 builds on. In the recorded pilot, AntiFlock signed the network route it observed, an HTTPS probe checked the application, and the Nano watchdog requested a hold when the route differed from the approved one. The receiver enforced local policy. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) · [Nano repository](https://github.com/AetherAi4/Nano)
 
 #### Route hold walkthrough
 
@@ -1205,7 +1280,7 @@ Another lab may supply the first evidence for a research trigger. Model labs now
 | **[HTB training evidence](docs/htb/README.md)** | Courses, tracks, machines, certificates, replay index |
 | **[Crucible](#crucible-adaptive-quantum-threat-modeling)** | The loop as a lockpick, with [MITRE chains](#mitre-attck-chain-library) and the [CVE catalog](#cve-research-catalog) |
 | **[Nano](#nano-language-and-its-search-mechanics)** | Compiler, deterministic runtime, and search experiments. [Public language repository](https://github.com/AetherAi4/Nano) |
-| **[BLU4 defense pilot](#defensive-swarm-and-watchdog)** | Route mismatch, watchdog hold, and verified recovery. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) |
+| **[BLU4 defense](#defensive-swarm-and-watchdog)** | Signed observations, two-sensor agreement, safe mode and recovery, with the public contract and verifier. Recorded pilot: route mismatch, watchdog hold, and verified recovery. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) |
 | **[Atlas Delivery qualification](docs/research/atlas-delivery-qualification.md)** | Offline install, isolated reboot, rollback, revocation, and verifiable signed receipts |
 | **[CodePro and System-2](#codepro-and-system-2)** | How the fanout runs, and the private CLI around it |
 | **[Unlimited Context](https://github.com/AetherAI3/Unlimited-Context-LLM)** | [How it works](https://github.com/AetherAI3/Unlimited-Context-LLM#how-it-works) and [safety measures](https://github.com/AetherAI3/Unlimited-Context-LLM/blob/main/SAFETY.md) |
