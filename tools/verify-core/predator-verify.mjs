@@ -343,6 +343,14 @@ const CAP = 'blu4.capability/v1';
 const ACT = 'blu4.action/v1';
 const REC = 'blu4.recovery/v1';
 const ANS = 'blu4.answer/v1';
+// Promotion ladder (docs/research/blu4-promotion-ladder-v1.md). Additive: the six objects above are unchanged.
+const POLICY = 'blu4.promotion-policy/v1';
+const PROMO = 'blu4.promotion/v1';
+const DEMO = 'blu4.demotion/v1';
+const RUNGS = ['observe', 'would-hold', 'hold'];
+const DAY_MS = 86400000;
+const PPM = 1000000;
+const BLU4_HYBRID = [CAP, POLICY, PROMO];
 const BLU4_LIMIT = 32768;
 const BLU4_ID = /^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$/;
 const BLU4_PAIR_DOMAIN = Buffer.from('blu4.key-pair/v1\0', 'ascii');
@@ -369,12 +377,17 @@ const BLU4_FIELDS = {
   [REC]: [...COMMON, 'incident_id', 'action', 'target', 'trigger', 'capability', 'operator_command',
     'evidence', 'effect_id', 'from_state', 'to_state', 'at_ms'],
   [ANS]: [...COMMON, 'incident_id', 'host_id', 'rule_id', 'answer', 'at_ms'],
+  [POLICY]: ['schema', 'issuer', 'issuer_key_fingerprint', 'audience', 'policy_id', 'written_at_ms',
+    'min_would_hold_days', 'min_operator_decided', 'min_agreement_ppm', 'parent', 'generation'],
+  [PROMO]: ['schema', 'issuer', 'issuer_key_fingerprint', 'audience', 'rule_id', 'rule_digest', 'from_rung',
+    'to_rung', 'policy', 'replay_report', 'would_hold_report', 'would_hold_days', 'operator_agreed',
+    'operator_disagreed', 'parent', 'generation', 'at_ms'],
+  [DEMO]: [...COMMON, 'rule_id', 'rule_digest', 'from_rung', 'to_rung', 'reason', 'false_hold', 'verdict', 'at_ms'],
 };
 const BLU4_ROLE = { [OBS]: 'sensor', [HOLD]: 'receiver', [WOULD]: 'receiver', [CAP]: 'owner',
-  [ACT]: 'receiver', [REC]: 'receiver', [ANS]: 'operator' };
+  [ACT]: 'receiver', [REC]: 'receiver', [ANS]: 'operator', [POLICY]: 'owner', [PROMO]: 'owner', [DEMO]: 'receiver' };
 const BLU4_PARENTS = { [OBS]: [OBS], [HOLD]: [OBS], [WOULD]: [OBS], [CAP]: [CAP], [ACT]: [HOLD, REC],
-  [REC]: [ACT], [ANS]: [HOLD, WOULD] };
-const BLU4_ROLES = ['owner', 'receiver', 'sensor', 'operator'];
+  [REC]: [ACT], [ANS]: [HOLD, WOULD], [POLICY]: [POLICY], [PROMO]: [PROMO, DEMO], [DEMO]: [PROMO] };
 const BLU4_PASS = 'Verdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)';
 
 const isId = v => typeof v === 'string' && BLU4_ID.test(v);
@@ -448,7 +461,7 @@ export function loadBlu4Trust(path, cwd) {
 function checkBlu4Statement(s) {
   const fields = BLU4_FIELDS[s.schema];
   const bad = member => refuse('invalid ' + member);
-  const signerKey = s.schema === CAP ? 'issuer' : 'signer';
+  const signerKey = BLU4_HYBRID.includes(s.schema) ? 'issuer' : 'signer';
   if (!isId(s[signerKey])) bad(signerKey);
   if (!isDigest(s[signerKey + '_key_fingerprint'])) bad(signerKey + '_key_fingerprint');
   if (!isDigestOrNull(s.parent)) bad('parent');
@@ -495,6 +508,41 @@ function checkBlu4Statement(s) {
     for (const [m, lo, hi] of limits) {
       if (!Number.isSafeInteger(s[m]) || s[m] < lo || s[m] > hi) refuse('invalid capability limit ' + m);
     }
+  } else if (s.schema === POLICY) {
+    for (const m of ['audience', 'policy_id']) if (!isId(s[m])) bad(m);
+    if (!isTime(s.written_at_ms)) bad('written_at_ms');
+    // Promotion to hold always rests on time in would-hold and on operator decisions.
+    if (!isGeneration(s.min_would_hold_days)) bad('min_would_hold_days');
+    if (!isGeneration(s.min_operator_decided)) bad('min_operator_decided');
+    if (!Number.isSafeInteger(s.min_agreement_ppm) || s.min_agreement_ppm < 0 || s.min_agreement_ppm > PPM) {
+      bad('min_agreement_ppm');
+    }
+  } else if (s.schema === PROMO) {
+    for (const m of ['audience', 'rule_id']) if (!isId(s[m])) bad(m);
+    if (!isDigest(s.rule_digest)) bad('rule_digest');
+    const step = RUNGS.indexOf(s.from_rung);
+    if (step < 0 || step > 1) bad('from_rung');
+    if (s.to_rung !== RUNGS[step + 1]) bad('to_rung');
+    if (!isDigest(s.policy)) bad('policy');
+    if (!isDigest(s.replay_report)) bad('replay_report');
+    for (const m of ['would_hold_days', 'operator_agreed', 'operator_disagreed']) if (!isTime(s[m])) bad(m);
+    if (s.to_rung === 'would-hold') {
+      // A rule entering would-hold has no would-hold record yet.
+      if (s.would_hold_report !== null) bad('would_hold_report');
+      for (const m of ['would_hold_days', 'operator_agreed', 'operator_disagreed']) if (s[m] !== 0) bad(m);
+    } else if (!isDigest(s.would_hold_report)) {
+      bad('would_hold_report');
+    }
+    if (!isTime(s.at_ms)) bad('at_ms');
+  } else if (s.schema === DEMO) {
+    if (!isId(s.rule_id)) bad('rule_id');
+    if (!isDigest(s.rule_digest)) bad('rule_digest');
+    if (s.from_rung !== 'hold') bad('from_rung');
+    if (s.to_rung !== 'would-hold') bad('to_rung');
+    if (s.reason !== 'FALSE_HOLD') bad('reason');
+    if (!isDigest(s.false_hold)) bad('false_hold');
+    if (!isDigest(s.verdict)) bad('verdict');
+    if (!isTime(s.at_ms)) bad('at_ms');
   } else {
     if (!isId(s.incident_id)) bad('incident_id');
     if (!Object.hasOwn(ACTION_KIND, s.action)) bad('action');
@@ -544,7 +592,7 @@ export function verifyBlu4Bytes(bytes, trust) {
   if (!sameMembers(s, BLU4_FIELDS[s.schema])) refuse('unexpected or missing statement members');
   checkBlu4Statement(s);
   if (!bytes.equals(Buffer.from(canonicalJson(envelope), 'ascii'))) refuse('noncanonical JSON');
-  const hybrid = s.schema === CAP;
+  const hybrid = BLU4_HYBRID.includes(s.schema);
   const algs = hybrid ? [ED, ML] : [ED];
   if (!sameMembers(envelope.signatures, algs)) {
     refuse(hybrid ? 'signatures must be exactly Ed25519 and ML-DSA-65' : 'signatures must be exactly Ed25519');
@@ -582,8 +630,8 @@ function checkBlu4Links(r, seen) {
   const s = r.statement;
   if (seen.has(r.digest)) refuse('object appears twice in this run');
   if (s.parent === null) {
-    if (s.schema === HOLD || s.schema === WOULD || s.schema === REC || s.schema === ANS ||
-        (s.schema === ACT && s.trigger !== 'operator')) {
+    if (s.schema === HOLD || s.schema === WOULD || s.schema === REC || s.schema === ANS || s.schema === DEMO ||
+        (s.schema === ACT && s.trigger !== 'operator') || (s.schema === PROMO && s.from_rung !== 'observe')) {
       refuse('a root is not allowed for ' + s.schema);
     }
   } else {
@@ -592,7 +640,10 @@ function checkBlu4Links(r, seen) {
     const p = parent.statement;
     if (!BLU4_PARENTS[s.schema].includes(p.schema)) refuse('parent kind ' + p.schema + ' is not allowed for ' + s.schema);
     if (s.generation <= p.generation) refuse('generation does not rise above the parent');
-    if ((s.schema === OBS || s.schema === CAP) && parent.signer !== r.signer) refuse('parent has a different signer');
+    if ((s.schema === OBS || s.schema === CAP || s.schema === POLICY) && parent.signer !== r.signer) {
+      refuse('parent has a different signer');
+    }
+    if (s.schema === POLICY && p.audience !== s.audience) refuse('parent has a different audience');
     if (s.schema === ACT || s.schema === REC) {
       if (parent.signer !== r.signer) refuse('parent has a different signer');
       if (p.incident_id !== s.incident_id) refuse('parent has a different incident_id');
@@ -633,6 +684,7 @@ function checkBlu4Links(r, seen) {
       refuse('independent plane count is ' + planes + '; the capability requires ' + c.minimum_independent_planes);
     }
   }
+  if (s.schema === PROMO || s.schema === DEMO) checkLadderLinks(r, seen);
   if (s.schema === REC) {
     const p = seen.get(s.parent).statement;
     if (s.action !== p.action || canonicalJson(s.target) !== canonicalJson(p.target)) {
@@ -646,6 +698,52 @@ function checkBlu4Links(r, seen) {
       const capability = seen.get(s.capability);
       if (!capability) refuse('capability is not an earlier capability in this run');
       capabilityAt(capability.statement, s.at_ms, 'recovery');
+    }
+  }
+}
+
+// Promotion ladder: one rule moves observe -> would-hold -> hold only on owner-signed evidence,
+// and falls back to would-hold on a receiver-signed demotion that names the false hold.
+function checkLadderLinks(r, seen) {
+  const s = r.statement;
+  const receiver = s.schema === PROMO ? s.audience : r.signer;
+  let since = null;
+  if (s.parent !== null) {
+    const parent = seen.get(s.parent);
+    const p = parent.statement;
+    if (p.rule_id !== s.rule_id || p.rule_digest !== s.rule_digest) refuse('parent is for another rule');
+    if ((p.schema === PROMO ? p.audience : parent.signer) !== receiver) refuse('parent is for another receiver');
+    if (p.to_rung !== s.from_rung) refuse('from_rung is not the rung the parent left the rule on');
+    if (p.at_ms > s.at_ms) refuse('parent is dated after this record');
+    since = p.at_ms;
+  }
+  if (s.schema === PROMO) {
+    const policy = seen.get(s.policy);
+    if (!policy || policy.schema !== POLICY) refuse('policy is not an earlier promotion policy in this run');
+    const t = policy.statement;
+    if (policy.signer !== r.signer || t.audience !== s.audience) refuse('policy is for another owner or receiver');
+    if (t.written_at_ms >= s.at_ms) refuse('promotion policy was not written before the promotion');
+    if (s.to_rung === 'hold') {
+      const decided = s.operator_agreed + s.operator_disagreed;
+      if (s.would_hold_days > Math.floor((s.at_ms - since) / DAY_MS)) {
+        refuse('would_hold_days exceeds the time since the rule entered would-hold');
+      }
+      if (s.would_hold_days < t.min_would_hold_days) refuse('would_hold_days is below the policy threshold');
+      if (decided < t.min_operator_decided) refuse('operator decisions are below the policy threshold');
+      if (BigInt(s.operator_agreed) * BigInt(PPM) < BigInt(t.min_agreement_ppm) * BigInt(decided)) {
+        refuse('operator agreement share is below the policy threshold');
+      }
+    }
+  } else {
+    const p = seen.get(s.parent).statement;
+    if (p.schema !== PROMO || p.to_rung !== 'hold') refuse('a demotion needs a promotion to hold as its parent');
+    const hold = seen.get(s.false_hold);
+    if (!hold || hold.schema !== HOLD) refuse('false_hold is not an earlier hold in this run');
+    if (hold.signer !== r.signer || hold.statement.rule_id !== s.rule_id) {
+      refuse('false_hold is for another receiver or rule');
+    }
+    if (hold.statement.at_ms < p.at_ms || hold.statement.at_ms > s.at_ms) {
+      refuse('false_hold was not made while the rule was at hold');
     }
   }
 }

@@ -66,7 +66,7 @@ Walks `docs/research/**/*.json` under `path` (default `.`), skipping symlinks, i
 
 ## BLU4 objects: `blu4 --trust JSON <files...>`
 
-Checks objects that follow the [BLU4 contract v1](../../docs/research/blu4-contract-v1.md), oldest first: an object's parent, cited evidence and cited capability must appear earlier in the argument list. `--trust` is a `blu4.trust/v1` record, which names each signer's role (owner, receiver, sensor or operator), a sensor's plane, and its public keys. The command stops at the first failure.
+Checks objects that follow the [BLU4 contract v1](../../docs/research/blu4-contract-v1.md), oldest first: an object's parent, cited evidence and cited capability must appear earlier in the argument list. `--trust` is a `blu4.trust/v1` record, which names each signer's role (owner, receiver, sensor or operator), a sensor's plane, and its public keys. The command stops at the first failure. The same command checks the [promotion ladder](../../docs/research/blu4-promotion-ladder-v1.md) records (`blu4.promotion-policy/v1`, `blu4.promotion/v1`, `blu4.demotion/v1`); `tools/blu4-promotion-vectors/crosscheck.mjs` runs their vectors.
 
 For each object, in this order: the 32,768-byte limit, strict JSON, the envelope and statement members, every member's type and bound, canonical bytes, the signature set for its kind, the signer's role and key fingerprint, a sensor's enrolled plane, then each signature over the schema, a NUL byte and the canonical statement. Then the chain rule and, for an action triggered by a hold, the capability's audience, validity window, scope and independent-plane floor. A `receipt`, `chain` or `repo` run that meets a BLU4 object refuses it and points here.
 

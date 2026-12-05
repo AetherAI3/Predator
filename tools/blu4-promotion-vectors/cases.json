@@ -1,0 +1,153 @@
+{
+  "chain": [
+    "valid/policy.json",
+    "valid/promotion-would-hold.json",
+    "valid/promotion-hold.json",
+    "../blu4-vectors/valid/observation-edge.json",
+    "../blu4-vectors/valid/observation-host.json",
+    "../blu4-vectors/valid/hold.json",
+    "valid/demotion.json",
+    "valid/repromotion-hold.json"
+  ],
+  "cases": [
+    {
+      "name": "promotion-skips-a-rung",
+      "reason": "invalid to_rung",
+      "files": [
+        "valid/policy.json",
+        "refusals/promotion-skips-a-rung/promotion.json"
+      ]
+    },
+    {
+      "name": "promotion-without-policy",
+      "reason": "policy is not an earlier promotion policy in this run",
+      "files": [
+        "valid/promotion-would-hold.json"
+      ]
+    },
+    {
+      "name": "policy-written-at-promotion-time",
+      "reason": "promotion policy was not written before the promotion",
+      "files": [
+        "refusals/policy-written-at-promotion-time/policy.json",
+        "refusals/policy-written-at-promotion-time/promotion.json"
+      ]
+    },
+    {
+      "name": "agreement-below-threshold",
+      "reason": "operator agreement share is below the policy threshold",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "refusals/agreement-below-threshold/promotion.json"
+      ]
+    },
+    {
+      "name": "too-few-operator-decisions",
+      "reason": "operator decisions are below the policy threshold",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "refusals/too-few-operator-decisions/promotion.json"
+      ]
+    },
+    {
+      "name": "too-few-days-in-would-hold",
+      "reason": "would_hold_days is below the policy threshold",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "refusals/too-few-days-in-would-hold/promotion.json"
+      ]
+    },
+    {
+      "name": "days-claimed-exceed-elapsed",
+      "reason": "would_hold_days exceeds the time since the rule entered would-hold",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "refusals/days-claimed-exceed-elapsed/promotion.json"
+      ]
+    },
+    {
+      "name": "promotion-without-ml-dsa",
+      "reason": "signatures must be exactly Ed25519 and ML-DSA-65",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "refusals/promotion-without-ml-dsa/promotion.json"
+      ]
+    },
+    {
+      "name": "promotion-signed-by-receiver",
+      "reason": "signer role receiver may not sign blu4.promotion/v1",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "refusals/promotion-signed-by-receiver/promotion.json"
+      ]
+    },
+    {
+      "name": "demotion-signed-by-owner",
+      "reason": "signer role owner may not sign blu4.demotion/v1",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "valid/promotion-hold.json",
+        "../blu4-vectors/valid/observation-edge.json",
+        "../blu4-vectors/valid/observation-host.json",
+        "../blu4-vectors/valid/hold.json",
+        "refusals/demotion-signed-by-owner/demotion.json"
+      ]
+    },
+    {
+      "name": "demotion-without-its-hold",
+      "reason": "false_hold is not an earlier hold in this run",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "valid/promotion-hold.json",
+        "valid/demotion.json"
+      ]
+    },
+    {
+      "name": "demotion-of-a-would-hold-rule",
+      "reason": "from_rung is not the rung the parent left the rule on",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "../blu4-vectors/valid/observation-edge.json",
+        "../blu4-vectors/valid/observation-host.json",
+        "../blu4-vectors/valid/hold.json",
+        "refusals/demotion-of-a-would-hold-rule/demotion.json"
+      ]
+    },
+    {
+      "name": "demotion-for-a-hold-made-before-promotion",
+      "reason": "false_hold was not made while the rule was at hold",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "../blu4-vectors/valid/observation-edge.json",
+        "../blu4-vectors/valid/observation-host.json",
+        "../blu4-vectors/valid/hold.json",
+        "refusals/demotion-for-a-hold-made-before-promotion/promotion.json",
+        "refusals/demotion-for-a-hold-made-before-promotion/demotion.json"
+      ]
+    },
+    {
+      "name": "repromotion-of-an-edited-rule",
+      "reason": "parent is for another rule",
+      "files": [
+        "valid/policy.json",
+        "valid/promotion-would-hold.json",
+        "valid/promotion-hold.json",
+        "../blu4-vectors/valid/observation-edge.json",
+        "../blu4-vectors/valid/observation-host.json",
+        "../blu4-vectors/valid/hold.json",
+        "valid/demotion.json",
+        "refusals/repromotion-of-an-edited-rule/promotion.json"
+      ]
+    }
+  ]
+}

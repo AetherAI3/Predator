@@ -8,6 +8,7 @@ on:
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
       - 'tools/blu4-why-vectors/**'
+      - 'tools/blu4-promotion-vectors/**'
       - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
@@ -21,6 +22,7 @@ on:
       - 'tools/verify-fixtures/**'
       - 'tools/blu4-vectors/**'
       - 'tools/blu4-why-vectors/**'
+      - 'tools/blu4-promotion-vectors/**'
       - 'tools/atl4s-catalog-vectors/**'
       - 'tools/verify-release/**'
       - 'packages/**'
@@ -82,6 +84,12 @@ jobs:
           python -m pip install --quiet "cryptography>=50"
           node tools/blu4-why-vectors/generate.mjs --check
           node tools/blu4-why-vectors/crosscheck.mjs --python python
+      - name: BLU4 promotion ladder vectors match their manifest and both shells agree
+        # Every ladder run starts with a hybrid owner object. On Node 22 the script checks the Python
+        # shell against cases.json; on Node 24 it also requires byte-identical output from both shells.
+        run: |
+          python -m pip install --quiet "cryptography>=50"
+          node tools/blu4-promotion-vectors/crosscheck.mjs --python python
       - name: ATL4S catalog vectors match their manifest and both shells agree
         # On Node 22 the script checks Python against cases.json and compares the shells with
         # ML-DSA-65 unavailable in both; on Node 24 it compares them with ML-DSA-65 available.
