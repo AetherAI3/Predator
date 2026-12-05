@@ -1,0 +1,27 @@
+{
+  "schema": "blu4.vectors-manifest/v1",
+  "contract": "docs/research/blu4-promotion-ladder-v1.md",
+  "trust": "../blu4-vectors/trust.json",
+  "files": {
+    "cases.json": "sha256:059accf248833ad173be4038c388cc69dff4e0f08e52bb0185e560b2bae205f5",
+    "refusals/agreement-below-threshold/promotion.json": "sha256:9460f0fd220dccbff57f124cc3c666f57876a0742fbcfb7c8742a833c6159ea0",
+    "refusals/days-claimed-exceed-elapsed/promotion.json": "sha256:1b85ce3b0ddebea03db2e127ebf71a8130c1a5c6192a15ff1294e4b48d4ef6cb",
+    "refusals/demotion-for-a-hold-made-before-promotion/demotion.json": "sha256:1ddf99101fe2b0145c76b71a80c5877e458f31e0c86ba2d7a1d4035164a0f30c",
+    "refusals/demotion-for-a-hold-made-before-promotion/promotion.json": "sha256:b762aa8bca9424157e9379019d361b6ed9fac4bdbe33203bd908249b83b37db6",
+    "refusals/demotion-of-a-would-hold-rule/demotion.json": "sha256:b065ba48a37d52c477e20dd72f2cb329dd086ebb198b442e4929766854a44659",
+    "refusals/demotion-signed-by-owner/demotion.json": "sha256:d2658f38ac1118a94b1671b382030b580b52de18c7130c4f98b67f51e88d4021",
+    "refusals/policy-written-at-promotion-time/policy.json": "sha256:77ef7cbbe08cedf3e894099461138f04b62a0f20ca74cb8c4f3f9b8f72974451",
+    "refusals/policy-written-at-promotion-time/promotion.json": "sha256:0b01daf3cb14e4cd45b011757c9789199a5763223288e130444108809dc9ae3a",
+    "refusals/promotion-signed-by-receiver/promotion.json": "sha256:240fea9098066fde7789f8f53594fccaccd24da4a54a2ed882fb062f9a0d8d07",
+    "refusals/promotion-skips-a-rung/promotion.json": "sha256:523f70ab6d01d28e136edb312db8ed9b4598e3fb157eea79da449f9c737c536a",
+    "refusals/promotion-without-ml-dsa/promotion.json": "sha256:42aa2c03f598aada47aa812a667bf7a966b7528685e2f81f092eefeef7b0bd91",
+    "refusals/repromotion-of-an-edited-rule/promotion.json": "sha256:4dc4b6229b99703f1a7cd3ccba4e35e6026070953f19d1bfaaef0ce84fe98992",
+    "refusals/too-few-days-in-would-hold/promotion.json": "sha256:4fb40be13359bac4972333e463f8377e6b6ca39fc9186a00c28d8e1f0aa89471",
+    "refusals/too-few-operator-decisions/promotion.json": "sha256:57c0810f5aa1161b4b35f1e4033d621dc30a5ef0c512cbc197cee4021fec42db",
+    "valid/demotion.json": "sha256:1baf3321dbcabf65f836de2a5fcc6f43339d498203deaf1745faaca548340bf2",
+    "valid/policy.json": "sha256:ad3575643b1de1db30607748af2f4ea3419d50b753b03b8b9c2762d528e29238",
+    "valid/promotion-hold.json": "sha256:164b21abb5a8ffd1ea77fd1f35bfc2c7c5e5f0f855e0b7c40ce3a80253f01794",
+    "valid/promotion-would-hold.json": "sha256:1dc6b04bf38869613d41ed3ca5216012354a6d1106a5701da5f466f17947c0e5",
+    "valid/repromotion-hold.json": "sha256:43bcbf682054d8279373387cb05c44b90a2e46b48aaf4556bb0dfae7a9f6c206"
+  }
+}
