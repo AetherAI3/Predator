@@ -10,13 +10,21 @@ Predator is Aether AI’s cybersecurity platform for authorized security testing
 
 <a id="what-has-been-validated"></a><a id="platform-capabilities"></a><a id="start-here"></a>
 
-[Subsystem map](#predator-subsystem-map) · [R4D](#r4d--authorized-offensive-security) · [Nano](#nano-language-and-its-search-mechanics) · [Model 1](#model-1-and-self-improvement-research) · [BLU4](#defensive-swarm-and-watchdog) · [ATL4S](#atlas-delivery)
+[Subsystem map](#predator-subsystem-map) · [R4D](#r4d--authorized-offensive-security) · [Nano](#nano-language-and-its-search-mechanics) · [Model 1](#model-1-and-self-improvement-research) · [BLU4](#defensive-swarm-and-watchdog) · [AntiFlock](#antiflock) · [ATL4S](#atlas-delivery)
 
 [Engineering](#engineering-and-operator-tools) · [Research and results](#research-and-results) · [Evidence and glossary](#evidence-and-glossary) · [Access](#access-and-participation)
 
 ## Predator subsystem map
 
-R4D is the red-team subsystem. Nano runs rules and records decisions. Model 1 is Aether’s training project. BLU4 handles defense and incident response, and ATL4S delivers approved repairs offline. In the map, solid lines show documented handoffs. Dashed lines mark proposed or optional paths.
+| Subsystem | Role in Predator | Where to go |
+| :--- | :--- | :--- |
+| [**R4D**](#r4d--authorized-offensive-security) | Tests systems within an authorized scope and records findings. | [Attack-chain library](#attack-chain-coverage) · [CVE catalog](#cve-research-catalog) · [Gen3 case files](#gen3-private-security) |
+| [**Nano**](#nano-language-and-its-search-mechanics) | Evaluates watchdog rules and produces a record that can be replayed. | [Nano repository](https://github.com/AetherAi4/Nano) · [Search and replay engines](#three-engines) |
+| [**Model 1**](#model-1-and-self-improvement-research) | Tests whether training and replay improve decisions on held-out cases. | [Experiment records](#model-1-experiments) |
+| [**BLU4**](#defensive-swarm-and-watchdog) | Uses signed observations and owner policy to govern holds and recovery. | [BLU4 contract](docs/research/blu4-contract-v1.md) · [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) |
+| [**ATL4S**](#atlas-delivery) | Delivers approved repairs offline and records apply and rollback. | [Offline qualification](docs/research/atlas-delivery-qualification.md) · [Receipt verifier](docs/research/atlas-receipt-verification.md) |
+
+Solid lines show documented handoffs. Dashed lines mark proposed or optional paths.
 
 [![Predator subsystem map linking the CLI and MCP, research libraries, Crucible, System 1 and System 2, Nano, ATLAS, IBM hardware, BLU3, verification, replay, training, and Ship](docs/assets/predator-subsystem-map.svg)](docs/assets/predator-subsystem-map.svg)
 
@@ -26,7 +34,7 @@ R4D is the red-team subsystem. Nano runs rules and records decisions. Model 1 is
 - **Operator interfaces.** The Predator CLI and RC provide a console and remote control. The local MCP bridge and Aether Cloud MCP expose separately scoped capabilities. The tool registry covers HTTP, Agent Browser and source tools. P-BOX runs disposable VMs for scoped work and HTB training with reviewed control, viewing and cleanup.
 - **Research and decisions.** Drive tracks scope, revisions, hosts, budget and mission receipts. The MITRE ATT&CK chain bank, CVE catalog and source-grounded energy profiles inform Crucible. System 2, CodePro and CFC coordinate scoped AgentPool workers through shared IR and UCL memory. JEV can advise between Crucible stages. The opt-in System 1 gate applies a separate allow, ask or deny decision to tool calls using policy rules, operator review, or a configured JEV adapter.
 - **Nano and quantum research.** Nano parses words and syntax into checked IR, executes deterministic rules and includes an adaptive energy tokenizer. The classical brute-force engine tests bounded candidates. ATLAS houses AQRC, the third engine in the research architecture. Its reconstruction and replay work is distinct from QUBO circuit compilation, where AQRC and joint5 feed Qiskit. Qiskit can use Aer or FakeFez for simulation and IBM Runtime for authorized physical QPU jobs. Quantum Comm Ops demonstrated sealed briefing delivery on IBM hardware. Its mission bus was tested in shadow mode. The optional Quantum Oracle is a bounded candidate source.
-- **BLU4 defense.** BLU4 sensors sign what they observe on web servers, workstations, and MCP servers and agents. Two independent sensors must agree before a hold, an owner-signed capability bounds any action, and every step is a record the public verifier checks offline. The map shows the earlier BLU3 pilot: Scrambler rotates approved routes. AntiFlock signs route observations, independent probes check the service, and the Nano watchdog can hold an operation. In the local demonstration, ATLAS QOTC ordered checks on CPU and AgentPool collected evidence. Receiver policy controls CircuitPool replay, review and owner alerts.
+- **BLU4 defense.** BLU4 sensors sign what they observe on web servers, workstations, and MCP servers and agents. Two independent sensors must agree before a hold, an owner-signed capability bounds any action, and every step is a record the public verifier checks offline. The map also shows the earlier BLU3 pilot. Scrambler rotates approved routes, [AntiFlock](#antiflock) signs route observations, and an independent probe checks the service. Nano evaluates the watchdog rule and the receiver enforces local policy. In the local demonstration, ATLAS QOTC ordered checks on CPU and AgentPool collected evidence. Receiver policy controls CircuitPool replay, review and owner alerts.
 - **Verification, reuse, learning and Ship.** Native reproduction, ASan and regression checks can run under qualified Predator CI profiles or self-hosted runners. Verified receipts feed the ATLAS evidence bank and Observatory. CircuitPool revalidates preconditions before local replay. Its opt-in ModelPool provides bounded model routing for CircuitPool callers. GenPool is opt-in and plan-only. Aether's Model 1 training experiments have separate evaluation and promotion gates. Predator Ship hands a bound PR draft to Aether Agent Ship for reviewed publication.
 
 </details>
@@ -59,7 +67,9 @@ Two more ways to check the evidence here, both offline:
 
 ### R4D · Authorized offensive security
 
-R4D is Predator’s Gen4 subsystem for authorized security testing. The Gen3 case files document the test environment, the observed results, and the disclosure status of each case.
+R4D is Predator’s subsystem for authorized security testing. The Gen3 case files document where each test ran, what it confirmed, and what was disclosed.
+
+[P-BOX and HTB training](#p-box-htb-training) · [Attack-chain library](#attack-chain-coverage) · [CVE catalog](#cve-research-catalog) · [Gen3 case files](#gen3-private-security)
 
 <a id="p-box-htb-training"></a>
 
@@ -338,9 +348,13 @@ The CVE library connects chain references to vulnerability records by CVE ID. Th
 
 <a id="nano--language-runtime-and-verification"></a>
 
-### Nano · Rules, search, and replay
+<a id="nano--rules-search-and-replay"></a>
 
-Nano runs the same rule the same way on the same inputs and records each decision. In Predator, the BLU4 watchdog uses Nano to propose a hold. The receiving host decides whether to act. The public repository contains the language, compiler, runtime, and receipt format. [Nano repository](https://github.com/AetherAi4/Nano)
+### [<img src="docs/assets/nano-readme-badge.png" width="24" height="28" alt=""> Nano · Rules, search, and replay](https://github.com/AetherAi4/Nano)
+
+Predator uses Nano so a watchdog decision can be replayed from the same rule and observations. Nano compiles rules into a checked intermediate representation, evaluates the inputs the host supplies, and records its proposed decision. In the [recorded route pilot](#recorded-blu3-pilots), Nano proposed a hold and the receiver applied local policy. Predator’s search and replay experiments use Nano to study which candidates to test and which verified steps can be reused.
+
+[Language reference](https://github.com/AetherAi4/Nano/blob/main/docs/language.md) · [Run receipts](https://github.com/AetherAi4/Nano/blob/main/docs/receipts.md) · [Search and replay engines](#three-engines)
 
 ```mermaid
 flowchart LR
@@ -358,7 +372,7 @@ flowchart LR
 
 #### 1. Adaptive energy tokenizer
 
-When a test stalls, the tokenizer describes a few possible choices and scores them. Feedback from each trial changes the next choice. The Nano compiler also has a lexer, which reads program syntax.
+When a test stalls, the experimental tokenizer turns the checkpoint into a bounded set of choices. It ranks them by estimated cost and updates the ordering after each trial. Nano’s compiler lexer handles source syntax separately.
 
 <p align="center">
   <a href="docs/assets/engine-nano-tokenizer.svg"><img src="docs/assets/engine-nano-tokenizer.svg" width="960" alt="Nano encodes a saved halt as bounded tool-call choices, assigns hand-written energy estimates without seeing the answer, and updates the next choice from blind feedback. A verifier-confirmed hit stops the search. The scripted reader improved search efficiency; Model 1's PL1 test showed no lift over random hints."></a>
@@ -368,7 +382,7 @@ On 260 synthetic cases, a scripted reader needed about two tries with the tokeni
 
 #### 2. Classical brute-force engine
 
-This engine tests the choices on a CPU. In the tokenizer experiment it stopped at an independently verified result or after 32 tries. On a separate finite selection task, it checked all 65,536 combinations in each block of 16 and cross-checked the winner.
+The classical engine tests candidates on a CPU. In the tokenizer experiment, it stopped when an independent verifier confirmed a result or the run used all 32 attempts. A separate selection experiment checked all 65,536 combinations in each block of 16 and cross-checked the winner.
 
 <p align="center">
   <a href="docs/assets/engine-classical-search.svg"><img src="docs/assets/engine-classical-search.svg" width="960" alt="The classical engine replays one candidate's tool calls, receives blind feedback, and tries another candidate while the 32-try budget remains. A scripted reader makes a candidate claim; only independent verification ends with a hit. Exhaustion stops without a hit. No model runs inside the engine, and the optional quantum sampler is not wired into this loop."></a>
@@ -378,7 +392,7 @@ The optional quantum sampler played no part in these runs. A separate Gen2 exper
 
 #### 3. Reconstruction and replay
 
-Replay runs a previously recorded step. Predator has demonstrated two forms on synthetic tests: a hand-written procedure and a recorded teacher path replayed into the same case. AQRC, the reconstruction compiler in ATLAS, is a separate experiment in making reusable parts from a trained network.
+Replay lets Predator reuse a procedure or a recorded path. Synthetic tests covered a hand-written procedure and a teacher path replayed on the same case. AQRC is a separate Atlas research project that tests whether steps from a trained network can be reconstructed for reuse.
 
 <p align="center">
   <a href="docs/assets/engine-aqrc-reconstruction.svg"><img src="docs/assets/engine-aqrc-reconstruction.svg" width="960" alt="AQRC checks that a toy-network step repeats across retraining, keeps its function, and affects the output when broken. Passing steps are reconstructed through bypass, linear, low-rank, or simulated 3-qubit routes, compared with a same-size classical baseline, and retained only if behavior matches. These are toy-network simulator results; AQRC has not compiled Model 1 or run on quantum hardware."></a>
@@ -415,11 +429,17 @@ In a 60-case replay test, an independent verifier confirmed 13–14 of 32 findin
 
 ### BLU4 · Defense and incident response
 
-BLU4 watches a protected system, decides when something is wrong, and moves it to a safe state it can undo. Every step is written down as a signed record that anyone can check offline.
+BLU4 is Predator’s defensive subsystem. Its receiver checks signed sensor observations and uses owner-approved policy to decide whether to hold an operation, switch a service to safe mode, or allow recovery. A reviewer can verify the evidence and decision chain offline. Aether maintains the receiver software privately and publishes the [record formats, fixtures, and verifier](docs/research/blu4-contract-v1-e2e/README.md) here.
 
-BLU4 is designed as a small, checkable building block for defense. It makes one kind of decision, shows the evidence that decision rested on, and leaves a record a stranger can verify. More capable automation gets built on that block one step at a time, and only when the evidence supports it.
+[Decision rules](#how-blu4-makes-a-decision) · [Verify a BLU4 record](#checking-a-blu4-record-yourself) · [Recorded BLU3 pilots](#recorded-blu3-pilots)
 
-Aether maintains the BLU4 software privately. The record formats, test vectors and verifier are public in this repository.
+<a id="antiflock"></a>
+
+#### [<img src="docs/assets/antiflock-readme-badge.png" width="32" height="28" alt=""> AntiFlock · Signed route observations](https://github.com/AetherAi4/AntiFlock)
+
+AntiFlock is an open-source project for verifying network routes on systems you control. Predator uses its signed route observations to check whether traffic is taking the owner-approved path, even when the application still responds. In the earlier BLU3 pilot, AntiFlock supplied route evidence, a separate HTTPS probe checked application health, and [Nano](#nano-language-and-its-search-mechanics) proposed a hold when the route differed. The receiver enforced local policy and required fresh route and health evidence before recovery.
+
+[AntiFlock demo](https://github.com/AetherAi4/AntiFlock#run-the-demo) · [Predator route-hold walkthrough](docs/research/blu4-route-hold-demo.md)
 
 #### How BLU4 makes a decision
 
@@ -491,7 +511,7 @@ A PASS means every signature verified under the keys you trusted, every record f
 
 #### Recorded BLU3 pilots
 
-The recordings below are from BLU3, the earlier generation, and show the route check that BLU4 builds on. In the recorded pilot, AntiFlock signed the network route it observed, an HTTPS probe checked the application, and the Nano watchdog requested a hold when the route differed from the approved one. The receiver enforced local policy. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) · [Nano repository](https://github.com/AetherAi4/Nano)
+These BLU3 recordings show the route check that BLU4 builds on. They cover the [AntiFlock](#antiflock) evidence handoff, a hold that survives a receiver restart, and the checks that clear it.
 
 #### Route hold walkthrough
 
@@ -552,7 +572,7 @@ Workers report confidence, contradictions, and gaps across host, network, identi
 
 ### ATL4S · Offline validation and delivery
 
-ATL4S delivers a signed repair that a client can apply on a disconnected machine. The operator approves the exact change locally. A reviewer can later verify the signed apply and rollback receipts.
+ATL4S is Predator’s offline delivery subsystem. An operator on a disconnected machine can approve and apply an exact signed repair. A reviewer can later verify the signed apply and rollback receipts offline.
 
 The Atlas Delivery qualification covered **one synthetic audit-logging repair** on an Aether-owned Linux guest with no network adapter. The client installed the package from read-only media and the operator approved the change. Logging turned on, report behavior stayed the same, and the repair survived reboot. Repeating the request produced one commit. Rollback restored the original settings, and a signed revocation blocked a fresh apply.
 
@@ -570,7 +590,7 @@ Those two receipts are signed with Ed25519 alone. The [v2 receipt format](docs/r
 | Approved apply attempts / commits | 2 / 1 |
 | Model inference calls / QPU calls | 0 / 0 |
 
-[Read the qualification evidence and run conditions](docs/research/atlas-delivery-qualification.md)
+[Qualification evidence and run conditions](docs/research/atlas-delivery-qualification.md) · [Verify the apply and rollback receipts](docs/research/atlas-receipt-verification.md)
 
 ## Engineering and operator tools
 
@@ -1280,7 +1300,7 @@ Another lab may supply the first evidence for a research trigger. Model labs now
 | **[HTB training evidence](docs/htb/README.md)** | Courses, tracks, machines, certificates, replay index |
 | **[Crucible](#crucible-adaptive-quantum-threat-modeling)** | The loop as a lockpick, with [MITRE chains](#mitre-attck-chain-library) and the [CVE catalog](#cve-research-catalog) |
 | **[Nano](#nano-language-and-its-search-mechanics)** | Compiler, deterministic runtime, and search experiments. [Public language repository](https://github.com/AetherAi4/Nano) |
-| **[BLU4 defense](#defensive-swarm-and-watchdog)** | Signed observations, two-sensor agreement, safe mode and recovery, with the public contract and verifier. Recorded pilot: route mismatch, watchdog hold, and verified recovery. [AntiFlock repository](https://github.com/AetherAi4/AntiFlock) |
+| **[BLU4 defense](#defensive-swarm-and-watchdog)** | Signed observations, two-sensor agreement, safe mode and recovery, with the public contract and verifier. Recorded pilot: route mismatch, watchdog hold, and verified recovery. [AntiFlock integration](#antiflock) |
 | **[Atlas Delivery qualification](docs/research/atlas-delivery-qualification.md)** | Offline install, isolated reboot, rollback, revocation, and verifiable signed receipts |
 | **[CodePro and System-2](#codepro-and-system-2)** | How the fanout runs, and the private CLI around it |
 | **[Unlimited Context](https://github.com/AetherAI3/Unlimited-Context-LLM)** | [How it works](https://github.com/AetherAI3/Unlimited-Context-LLM#how-it-works) and [safety measures](https://github.com/AetherAI3/Unlimited-Context-LLM/blob/main/SAFETY.md) |
