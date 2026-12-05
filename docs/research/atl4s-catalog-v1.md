@@ -97,7 +97,7 @@ The Python shell needs `cryptography` 50 or newer (or `dilithium-py` 1.5.1) and 
 
 | Repository | Role | Status |
 | --- | --- | --- |
-| Predator | format, vectors, `predator-verify catalog` | Python shell **measured** on Linux (Python 3.13, cryptography 50.0.1); Node shell **built-not-run** for ML-DSA-65 (only Node 22 was available) |
+| Predator | format, vectors, `predator-verify catalog` | Python shell **measured** on Linux (Python 3.13, cryptography 50.0.1); Node shell **measured** on Linux (Node 24.23.0): all 23 vectors, and the cross-shell check agrees with Python |
 | AETHER-ATLAS | pull receiver (`atlas-delivery pull` / `watch`) | **measured** on loopback in one Linux container; not run on a reference guest |
 
 Out of scope for v1: TUF-style delegation and key rotation, push delivery and automatic apply. **design**
