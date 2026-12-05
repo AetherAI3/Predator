@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Check a Predator receipt</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Check a Predator receipt</h1>
+    <p class="lede">Drop a receipt, a chain or a BLU4 incident here, with the public key you trust. Everything happens
+      inside this page. Nothing is uploaded, and the page cannot reach the network at all.</p>
+  </header>
+
+  <p id="unsupported" class="result fail" hidden>This browser has no Ed25519 in WebCrypto, so the page cannot check
+    anything. Chrome 137, Firefox 129 and Safari 17 or newer have it. The command-line verifier in
+    packages/README.md works anywhere Node 22 or Python 3.10 runs.</p>
+
+  <section id="drop" class="drop" aria-label="Drop files here">
+    <p class="big">Drop files or a folder here</p>
+    <p>or <label class="pick">choose files<input id="files" type="file" multiple></label>
+      or <label class="pick">choose a folder<input id="folder" type="file" webkitdirectory></label></p>
+    <p id="dropped" class="dropped" aria-live="polite"></p>
+  </section>
+
+  <section id="result" class="result" tabindex="-1" aria-live="polite" hidden></section>
+
+  <section class="options">
+    <label><input id="legacy" type="checkbox"> Accept older Ed25519 receipts that carry no algorithm label
+      (the command line's <code>--legacy-ed25519</code>)</label>
+  </section>
+
+  <details>
+    <summary>What can I drop?</summary>
+    <ul>
+      <li>One receipt (<code>.json</code>) and the public key you trust (<code>.pem</code>, or a
+        <code>predator.trusted-keys/v1</code> file). With no key, the page uses the key the Predator repository
+        publishes, and says so.</li>
+      <li>Several chain links at once. The page puts them in <code>seq</code> order and checks every link.</li>
+      <li>BLU4 objects with their <code>blu4.trust/v1</code> file. The page orders them parent first.</li>
+      <li>A folder that holds <code>docs/research/</code>. The page checks every receipt in it, like
+        <code>predator-verify repo</code>.</li>
+    </ul>
+    <p>Anything the page does not recognise as one of these is never a pass. A private key is refused unread.</p>
+  </details>
+
+  <details>
+    <summary>Can I trust this page?</summary>
+    <p>Check this file's SHA-256 against <code>packages/SHA256SUMS.txt</code> in AetherAi4/Predator before you rely
+      on a PASS. Then run the self-test: it checks the same 55 fixtures and 17 BLU4 runs the command-line
+      verifiers are held to, inside this page.</p>
+    <p><button id="selftest" class="act" type="button">Run the self-test</button></p>
+    <pre id="selftest-out" class="lines" hidden></pre>
+    <p>The page's Content-Security-Policy forbids every request: no fetch, no images, fonts or scripts from
+      anywhere, no forms, no frames. Ed25519 is your browser's own WebCrypto. ML-DSA-65, used only by BLU4
+      capabilities, is <span id="mldsa"></span>, vendored into this file: a third implementation, not audited by us.</p>
+  </details>
+
+  <footer>predator-verify 0.1.0, browser page. Built from AetherAi4/Predator <span id="build"></span>.</footer>
+</main>
+<script>@@SCRIPT@@</script>
+</body>
+</html>
