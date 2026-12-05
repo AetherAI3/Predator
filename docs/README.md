@@ -21,6 +21,8 @@ This is the public documentation and evidence repository for Aether's AI securit
 - [BLU4 purple range scoreboard format](research/blu4-range-scoreboard-format.md) explains how attack runs against a BLU4-watched guest will be scored and checked. No runs yet.
 - [BLU4 replay recording v1](research/blu4-replay-recording-v1.md) is the file format for recording the observations a run delivered and replaying them offline. Draft; two rehearsal recordings so far, none from a guest.
 - [BLU4 promotion ladder v1](research/blu4-promotion-ladder-v1.md) adds the owner-signed records that move a rule from observe to would-hold to hold, and the receiver-signed demotion that drops it back after one false hold. Draft; 14 refusal vectors, checked in the Python shell on Linux.
+- [R4D findings v1](research/r4d-findings-v1.md) covers the finding record, the regression set and the pre-deploy gate verdict R4D uses day to day. Draft; loopback runs only, none from a guest.
+- [BLU4 sensor kit and coverage map v1](research/blu4-sensor-kit-v1.md) is the heartbeat every kit-built sensor sends and the per-asset map of which planes have a live sensor, where a silent sensor shows as blind. Draft; no map of a real host yet.
 - [Authorized security testing](research/htb-academy-nmap.md) records the roles of the operator and the Predator agent in the Academy lab.
 - [Earlier platform overview](https://github.com/AetherAi4/Predator/blob/e0ceff1026b29409602b1763b7cf98d22367324f/README.md) preserves the previous README, including the subsystem map, experiment timeline, glossary, and historical names.
 
