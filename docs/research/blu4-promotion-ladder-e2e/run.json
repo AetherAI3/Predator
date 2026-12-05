@@ -1,0 +1,47 @@
+{
+  "schema": "predator.blu4-promotion-ladder-e2e/v1",
+  "producer": {
+    "repo": "AetherAi4/AETHER-PREDATOR-M",
+    "branch": "feat/blu4-promotion-ladder-lane47",
+    "commit": "e59f93a",
+    "code": "predator/gen4_defense/blu4_promotion.py (PromotionLedger) driven by tests/blu4_ladder_fixture.py"
+  },
+  "verifier": {
+    "repo": "AetherAi4/Predator",
+    "branch": "feat/blu4-promotion-ladder-lane47",
+    "commit": "764e4ed"
+  },
+  "keys": "generated in memory for this run and discarded; trust.json holds the public keys only",
+  "evidence": "REHEARSAL: would-hold decisions and operator actions are fixture records, not a guest run",
+  "results": [
+    {
+      "shell": "python",
+      "runtime": "Python 3.13, cryptography 50.0.1, Linux",
+      "exit": 0,
+      "verdict": "PASS",
+      "label": "measured"
+    },
+    {
+      "shell": "node",
+      "runtime": "Node.js 22, Linux, ML-DSA-65 check stubbed",
+      "exit": 0,
+      "stdout": "byte-identical to python",
+      "label": "measured, with stub"
+    },
+    {
+      "shell": "node",
+      "runtime": "Node.js 24.18+",
+      "label": "built-not-run"
+    }
+  ],
+  "files": {
+    "chain/00-promotion-policy.json": "sha256:c572055634378f885f129890aa77b03c4b679eb742b2055217313da7b82206f3",
+    "chain/01-promotion.json": "sha256:025d8083c2dc3276f45184a9f43848727deee7720f2601a91e8443457e8d5697",
+    "chain/02-promotion.json": "sha256:90f4bb84c5ab66bfba7e2d275a7ca0c6fd53d7a53b6f21474653800536377f8d",
+    "chain/03-observation.json": "sha256:4a9f8c1c1ade04b5a0756a09d9767de0705a009755a0b0ff5ffb3374cf02c81b",
+    "chain/04-observation.json": "sha256:6daabe628863ae6fb2950c40f2f5f5c82e7a9365e8ba4ef0940a9d8bc3b7fc75",
+    "chain/05-hold.json": "sha256:6485f91a11666c23981c5cf1894200474799fe51c55d48f5470432b9b3825e30",
+    "chain/06-demotion.json": "sha256:77bc8d02f572973c109d7aeedf619b0a6dac5779b30ee342d4d68f31851411a0",
+    "trust.json": "sha256:9185337cef14c5906fe0ca902d2e12454774a17424338549b4b81cb3cb4de339"
+  }
+}

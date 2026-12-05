@@ -321,6 +321,14 @@ WOULD = "blu4.would-hold/v1"
 CAP = "blu4.capability/v1"
 ACT = "blu4.action/v1"
 REC = "blu4.recovery/v1"
+# Promotion ladder (docs/research/blu4-promotion-ladder-v1.md). Additive: the six objects above are unchanged.
+POLICY = "blu4.promotion-policy/v1"
+PROMO = "blu4.promotion/v1"
+DEMO = "blu4.demotion/v1"
+RUNGS = ["observe", "would-hold", "hold"]
+DAY_MS = 86400000
+PPM = 1000000
+BLU4_HYBRID = (CAP, POLICY, PROMO)
 BLU4_LIMIT = 32768
 BLU4_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}")
 BLU4_PAIR_DOMAIN = b"blu4.key-pair/v1\x00"
@@ -346,9 +354,17 @@ BLU4_FIELDS = {
                     "effect_id", "from_state", "to_state", "at_ms"],
     REC: _COMMON + ["incident_id", "action", "target", "trigger", "capability", "operator_command",
                     "evidence", "effect_id", "from_state", "to_state", "at_ms"],
+    POLICY: ["schema", "issuer", "issuer_key_fingerprint", "audience", "policy_id", "written_at_ms",
+             "min_would_hold_days", "min_operator_decided", "min_agreement_ppm", "parent", "generation"],
+    PROMO: ["schema", "issuer", "issuer_key_fingerprint", "audience", "rule_id", "rule_digest", "from_rung",
+            "to_rung", "policy", "replay_report", "would_hold_report", "would_hold_days", "operator_agreed",
+            "operator_disagreed", "parent", "generation", "at_ms"],
+    DEMO: _COMMON + ["rule_id", "rule_digest", "from_rung", "to_rung", "reason", "false_hold", "verdict", "at_ms"],
 }
-BLU4_ROLE = {OBS: "sensor", HOLD: "receiver", WOULD: "receiver", CAP: "owner", ACT: "receiver", REC: "receiver"}
-BLU4_PARENTS = {OBS: [OBS], HOLD: [OBS], WOULD: [OBS], CAP: [CAP], ACT: [HOLD, REC], REC: [ACT]}
+BLU4_ROLE = {OBS: "sensor", HOLD: "receiver", WOULD: "receiver", CAP: "owner", ACT: "receiver", REC: "receiver",
+             POLICY: "owner", PROMO: "owner", DEMO: "receiver"}
+BLU4_PARENTS = {OBS: [OBS], HOLD: [OBS], WOULD: [OBS], CAP: [CAP], ACT: [HOLD, REC], REC: [ACT],
+                POLICY: [POLICY], PROMO: [PROMO, DEMO], DEMO: [PROMO]}
 BLU4_PASS = "Verdict PASS (BLU4: signatures, parents, generations and capability scope verify under the trusted keys)"
 
 
@@ -445,7 +461,7 @@ def _check_blu4_statement(s):
         refuse("invalid " + member)
 
     schema = s["schema"]
-    signer_key = "issuer" if schema == CAP else "signer"
+    signer_key = "issuer" if schema in BLU4_HYBRID else "signer"
     if not _is_id(s[signer_key]):
         bad(signer_key)
     if not is_digest(s[signer_key + "_key_fingerprint"]):
@@ -505,6 +521,65 @@ def _check_blu4_statement(s):
         for m, lo, hi in limits:
             if not is_safe_int(s[m]) or s[m] < lo or s[m] > hi:
                 refuse("invalid capability limit " + m)
+    elif schema == POLICY:
+        for m in ("audience", "policy_id"):
+            if not _is_id(s[m]):
+                bad(m)
+        if not _is_time(s["written_at_ms"]):
+            bad("written_at_ms")
+        # Promotion to hold always rests on time in would-hold and on operator decisions.
+        if not _is_generation(s["min_would_hold_days"]):
+            bad("min_would_hold_days")
+        if not _is_generation(s["min_operator_decided"]):
+            bad("min_operator_decided")
+        if not is_safe_int(s["min_agreement_ppm"]) or not 0 <= s["min_agreement_ppm"] <= PPM:
+            bad("min_agreement_ppm")
+    elif schema == PROMO:
+        for m in ("audience", "rule_id"):
+            if not _is_id(s[m]):
+                bad(m)
+        if not is_digest(s["rule_digest"]):
+            bad("rule_digest")
+        step = RUNGS.index(s["from_rung"]) if isinstance(s["from_rung"], str) and s["from_rung"] in RUNGS else -1
+        if step < 0 or step > 1:
+            bad("from_rung")
+        if s["to_rung"] != RUNGS[step + 1]:
+            bad("to_rung")
+        if not is_digest(s["policy"]):
+            bad("policy")
+        if not is_digest(s["replay_report"]):
+            bad("replay_report")
+        for m in ("would_hold_days", "operator_agreed", "operator_disagreed"):
+            if not _is_time(s[m]):
+                bad(m)
+        if s["to_rung"] == "would-hold":
+            # A rule entering would-hold has no would-hold record yet.
+            if s["would_hold_report"] is not None:
+                bad("would_hold_report")
+            for m in ("would_hold_days", "operator_agreed", "operator_disagreed"):
+                if s[m] != 0:
+                    bad(m)
+        elif not is_digest(s["would_hold_report"]):
+            bad("would_hold_report")
+        if not _is_time(s["at_ms"]):
+            bad("at_ms")
+    elif schema == DEMO:
+        if not _is_id(s["rule_id"]):
+            bad("rule_id")
+        if not is_digest(s["rule_digest"]):
+            bad("rule_digest")
+        if s["from_rung"] != "hold":
+            bad("from_rung")
+        if s["to_rung"] != "would-hold":
+            bad("to_rung")
+        if s["reason"] != "FALSE_HOLD":
+            bad("reason")
+        if not is_digest(s["false_hold"]):
+            bad("false_hold")
+        if not is_digest(s["verdict"]):
+            bad("verdict")
+        if not _is_time(s["at_ms"]):
+            bad("at_ms")
     else:
         if not _is_id(s["incident_id"]):
             bad("incident_id")
@@ -572,7 +647,7 @@ def verify_blu4_bytes(data, trust):
     _check_blu4_statement(s)
     if data != canonical_json(envelope).encode("ascii"):
         refuse("noncanonical JSON")
-    hybrid = s["schema"] == CAP
+    hybrid = s["schema"] in BLU4_HYBRID
     algs = [ED, ML] if hybrid else [ED]
     if not _same_members(envelope["signatures"], algs):
         refuse("signatures must be exactly Ed25519 and ML-DSA-65" if hybrid else "signatures must be exactly Ed25519")
@@ -614,7 +689,8 @@ def check_blu4_links(r, seen):
     if r["digest"] in seen:
         refuse("object appears twice in this run")
     if s["parent"] is None:
-        if schema in (HOLD, WOULD, REC) or (schema == ACT and s["trigger"] != "operator"):
+        if (schema in (HOLD, WOULD, REC, DEMO) or (schema == ACT and s["trigger"] != "operator")
+                or (schema == PROMO and s["from_rung"] != "observe")):
             refuse("a root is not allowed for " + schema)
     else:
         parent = seen.get(s["parent"])
@@ -625,8 +701,10 @@ def check_blu4_links(r, seen):
             refuse("parent kind " + p["schema"] + " is not allowed for " + schema)
         if s["generation"] <= p["generation"]:
             refuse("generation does not rise above the parent")
-        if schema in (OBS, CAP) and parent["signer"] != r["signer"]:
+        if schema in (OBS, CAP, POLICY) and parent["signer"] != r["signer"]:
             refuse("parent has a different signer")
+        if schema == POLICY and p["audience"] != s["audience"]:
+            refuse("parent has a different audience")
         if schema in (ACT, REC):
             if parent["signer"] != r["signer"]:
                 refuse("parent has a different signer")
@@ -666,6 +744,8 @@ def check_blu4_links(r, seen):
         if planes < c["minimum_independent_planes"]:
             refuse("independent plane count is " + str(planes) + "; the capability requires "
                    + str(c["minimum_independent_planes"]))
+    if schema in (PROMO, DEMO):
+        _check_ladder_links(r, seen)
     if schema == REC:
         p = seen[s["parent"]]["statement"]
         if s["action"] != p["action"] or canonical_json(s["target"]) != canonical_json(p["target"]):
@@ -679,6 +759,56 @@ def check_blu4_links(r, seen):
             if capability is None:
                 refuse("capability is not an earlier capability in this run")
             _capability_at(capability["statement"], s["at_ms"], "recovery")
+
+
+def _check_ladder_links(r, seen):
+    """Promotion ladder: one rule moves observe -> would-hold -> hold only on owner-signed evidence,
+    and falls back to would-hold on a receiver-signed demotion that names the false hold."""
+    s = r["statement"]
+    receiver = s["audience"] if s["schema"] == PROMO else r["signer"]
+    since = None
+    if s["parent"] is not None:
+        parent = seen[s["parent"]]
+        p = parent["statement"]
+        if p["rule_id"] != s["rule_id"] or p["rule_digest"] != s["rule_digest"]:
+            refuse("parent is for another rule")
+        if (p["audience"] if p["schema"] == PROMO else parent["signer"]) != receiver:
+            refuse("parent is for another receiver")
+        if p["to_rung"] != s["from_rung"]:
+            refuse("from_rung is not the rung the parent left the rule on")
+        if p["at_ms"] > s["at_ms"]:
+            refuse("parent is dated after this record")
+        since = p["at_ms"]
+    if s["schema"] == PROMO:
+        policy = seen.get(s["policy"])
+        if policy is None or policy["schema"] != POLICY:
+            refuse("policy is not an earlier promotion policy in this run")
+        t = policy["statement"]
+        if policy["signer"] != r["signer"] or t["audience"] != s["audience"]:
+            refuse("policy is for another owner or receiver")
+        if t["written_at_ms"] >= s["at_ms"]:
+            refuse("promotion policy was not written before the promotion")
+        if s["to_rung"] == "hold":
+            decided = s["operator_agreed"] + s["operator_disagreed"]
+            if s["would_hold_days"] > (s["at_ms"] - since) // DAY_MS:
+                refuse("would_hold_days exceeds the time since the rule entered would-hold")
+            if s["would_hold_days"] < t["min_would_hold_days"]:
+                refuse("would_hold_days is below the policy threshold")
+            if decided < t["min_operator_decided"]:
+                refuse("operator decisions are below the policy threshold")
+            if s["operator_agreed"] * PPM < t["min_agreement_ppm"] * decided:
+                refuse("operator agreement share is below the policy threshold")
+    else:
+        p = seen[s["parent"]]["statement"]
+        if p["schema"] != PROMO or p["to_rung"] != "hold":
+            refuse("a demotion needs a promotion to hold as its parent")
+        hold = seen.get(s["false_hold"])
+        if hold is None or hold["schema"] != HOLD:
+            refuse("false_hold is not an earlier hold in this run")
+        if hold["signer"] != r["signer"] or hold["statement"]["rule_id"] != s["rule_id"]:
+            refuse("false_hold is for another receiver or rule")
+        if hold["statement"]["at_ms"] < p["at_ms"] or hold["statement"]["at_ms"] > s["at_ms"]:
+            refuse("false_hold was not made while the rule was at hold")
 
 
 def cmd_blu4(opts, cwd):
