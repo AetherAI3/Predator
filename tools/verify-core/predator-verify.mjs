@@ -40,6 +40,7 @@ export const USAGE = [
   '  predator-verify repo [path] [--staged] [--trusted-key PEM | --trusted JSON] [--legacy-ed25519]',
   '  predator-verify fixtures',
   '  predator-verify blu4 <files...> --trust JSON   (BLU4 contract v1 objects, oldest first)',
+  '  predator-verify catalog <file> --trust JSON [--at MS] [--min-generation N]   (ATL4S catalog v1)',
   'Every command also accepts --offline, which asserts what is always true: no network access.',
   'Exit 0 only when every check passes. 1 means a check failed. 2 means the command was malformed.',
   'PASS means signature and chain integrity under the keys you trust.',
@@ -642,6 +643,143 @@ function cmdBlu4(opts, cwd) {
   return { code: 0, out };
 }
 
+// ---------- ATL4S catalog v1 ----------
+// docs/research/atl4s-catalog-v1.md. Mirrors the Python shell check for check. Byte
+// rules reused from ATL4S v2; the BLU4 helpers above already implement them.
+
+export const CATALOG = 'atlas.delivery-catalog/v1';
+const CATALOG_TRUST = 'atlas.delivery-catalog-trust/v1';
+const CATALOG_PAIR_DOMAIN = Buffer.from(CATALOG + '/key-pair\0', 'ascii');
+const CATALOG_FIELDS = ['schema', 'issuer', 'issuer_key_fingerprint', 'audience', 'generation', 'issued_at_ms',
+  'expires_at_ms', 'packages'];
+const CATALOG_PACKAGE = ['name', 'path', 'package_digest', 'size', 'suite', 'generation', 'sender_sha256',
+  'recipient_sha256'];
+const CATALOG_SUITES = ['v1', 'cnsa2', 'slh192'];
+const CATALOG_PATH = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(?:\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}){0,7}$/;
+const CATALOG_MAX_SIZE = 16777216;
+
+export function catalogPairFingerprint(ders) {
+  const hash = createHash('sha256').update(CATALOG_PAIR_DOMAIN);
+  for (const der of ders) {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(der.length);
+    hash.update(length).update(der);
+  }
+  return 'sha256:' + hash.digest('hex');
+}
+
+export function loadCatalogTrust(path, cwd) {
+  const bytes = readBytes(resolve(cwd, path), 'trust file');
+  const doc = parseStrict(decodeUtf8(bytes));
+  if (!sameMembers(doc, ['schema', 'issuer', 'audience', 'public_keys', 'key_pair_fingerprint']) ||
+      doc.schema !== CATALOG_TRUST || !isId(doc.issuer) || !isId(doc.audience) ||
+      !sameMembers(doc.public_keys, [ED, ML])) {
+    refuse('trust file must be exactly an ' + CATALOG_TRUST + ' record');
+  }
+  if (!bytes.equals(Buffer.from(canonicalJson(doc), 'ascii'))) refuse('trust file is not canonical JSON');
+  const ders = [ED, ML].map(alg => {
+    const der = decodeB64url(doc.public_keys[alg], BLU4_ALG[alg].der, alg + ' public key');
+    if (!der.subarray(0, BLU4_ALG[alg].prefix.length).equals(BLU4_ALG[alg].prefix)) refuse('invalid ' + alg + ' public key');
+    return der;
+  });
+  if (!edPointBytesCanonical(ders[0].subarray(12))) refuse('invalid Ed25519 public key');
+  const fingerprint = catalogPairFingerprint(ders);
+  if (doc.key_pair_fingerprint !== fingerprint) refuse('trust key-pair fingerprint mismatch');
+  return { issuer: doc.issuer, audience: doc.audience, ders, fingerprint,
+    ed: createPublicKey({ key: ders[0], format: 'der', type: 'spki' }) };
+}
+
+function checkCatalogStatement(s) {
+  for (const m of ['issuer', 'audience']) if (!isId(s[m])) refuse('invalid ' + m);
+  if (!isDigest(s.issuer_key_fingerprint)) refuse('invalid issuer_key_fingerprint');
+  if (!isGeneration(s.generation)) refuse('invalid generation');
+  if (!isTime(s.issued_at_ms) || !isTime(s.expires_at_ms) || !(s.expires_at_ms - s.issued_at_ms > 0) ||
+      s.expires_at_ms - s.issued_at_ms > MAX_LIFETIME_MS) {
+    refuse('invalid validity window');
+  }
+  const packages = s.packages;
+  if (!Array.isArray(packages) || packages.length < 1 || packages.length > 32) refuse('invalid packages');
+  const names = new Set();
+  for (const p of packages) {
+    if (!sameMembers(p, CATALOG_PACKAGE)) refuse('invalid package members');
+    if (!isId(p.name)) refuse('invalid package name');
+    if (names.has(p.name)) refuse('duplicate package name ' + quote(p.name));
+    names.add(p.name);
+    if (typeof p.path !== 'string' || !CATALOG_PATH.test(p.path)) refuse('invalid package path');
+    if (!Number.isSafeInteger(p.size) || p.size < 1 || p.size > CATALOG_MAX_SIZE) refuse('invalid package size');
+    if (typeof p.suite !== 'string' || !CATALOG_SUITES.includes(p.suite)) refuse('invalid package suite');
+    if (!isGeneration(p.generation)) refuse('invalid package generation');
+    for (const m of ['package_digest', 'sender_sha256', 'recipient_sha256']) {
+      if (!isDigest(p[m])) refuse('invalid package ' + m);
+    }
+  }
+}
+
+// Rules 1-5 of the catalog contract: bytes, shape, keys, both signatures, audience, time.
+export function verifyCatalogBytes(bytes, trust, at, minGeneration) {
+  if (bytes.length > BLU4_LIMIT) refuse('catalog exceeds 32768 bytes');
+  const envelope = parseStrict(decodeUtf8(bytes));
+  if (!sameMembers(envelope, ['signatures', 'statement']) || !isObject(envelope.signatures) ||
+      !isObject(envelope.statement)) {
+    refuse('not a catalog envelope (expected exactly signatures and statement)');
+  }
+  const s = envelope.statement;
+  if (s.schema !== CATALOG) refuse('unsupported catalog schema');
+  if (!sameMembers(s, CATALOG_FIELDS)) refuse('unexpected or missing statement members');
+  checkCatalogStatement(s);
+  if (!bytes.equals(Buffer.from(canonicalJson(envelope), 'ascii'))) refuse('noncanonical JSON');
+  if (!sameMembers(envelope.signatures, [ED, ML])) refuse('signatures must be exactly Ed25519 and ML-DSA-65');
+  if (s.issuer !== trust.issuer) refuse('catalog issuer does not match the trust record');
+  if (s.issuer_key_fingerprint !== trust.fingerprint) refuse('issuer key fingerprint does not match the trusted pair');
+  const message = Buffer.concat([Buffer.from(CATALOG + '\0', 'ascii'), Buffer.from(canonicalJson(s), 'ascii')]);
+  const edSig = decodeB64url(envelope.signatures[ED], 64, 'Ed25519 signature');
+  if (!scalarBelowOrder(edSig.subarray(32)) || !cryptoVerify(null, message, trust.ed, edSig)) {
+    refuse('Ed25519 signature does not verify');
+  }
+  const mlSig = decodeB64url(envelope.signatures[ML], 3309, 'ML-DSA-65 signature');
+  if (!verifyMlDsa(trust.ders[1], message, Buffer.from(CATALOG, 'ascii'), mlSig)) {
+    refuse('ML-DSA-65 signature does not verify');
+  }
+  if (s.audience !== trust.audience) refuse('catalog audience does not match the trust record');
+  if (at < s.issued_at_ms) refuse('catalog is not yet valid at the given time');
+  if (at >= s.expires_at_ms) refuse('catalog expired before the given time');
+  if (minGeneration !== undefined && s.generation < minGeneration) {
+    refuse('generation ' + s.generation + ' is lower than ' + minGeneration);
+  }
+  return { statement: s, snapshot: 'sha256:' + sha256hex(bytes) };
+}
+
+function cmdCatalog(opts, cwd, nowMs) {
+  const trust = loadCatalogTrust(opts.trust, cwd);
+  const out = ['Trusted catalog issuer ' + trust.issuer + ' ' + trust.fingerprint + ' from ' + opts.trust];
+  const name = opts.positional[0];
+  const at = opts.at ?? nowMs;
+  let result;
+  try {
+    let bytes;
+    try {
+      bytes = readFileSync(resolve(cwd, name));
+    } catch {
+      refuse('cannot read file');
+    }
+    result = verifyCatalogBytes(bytes, trust, at, opts.minGeneration);
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    return { code: 1, out: [...out, name + ' FAIL | ' + error.message, 'Verdict FAIL'] };
+  }
+  const s = result.statement;
+  const count = s.packages.length;
+  out.push(name + ' PASS | ' + CATALOG + ' | ed25519+ml-dsa-65 | issuer ' + s.issuer + ' | generation ' +
+    s.generation + ' | ' + count + (count === 1 ? ' package' : ' packages') + ' | ' + result.snapshot);
+  for (const p of s.packages) {
+    out.push('Package ' + p.name + ' | ' + p.suite + ' | generation ' + p.generation + ' | ' + p.size + ' bytes | ' +
+      p.package_digest);
+  }
+  const when = opts.at !== undefined ? 'at ' + opts.at : 'now';
+  out.push('Verdict PASS (catalog: both signatures verify under the trusted pair and it is valid ' + when + ')');
+  return { code: 0, out };
+}
+
 // ---------- commands ----------
 
 function cmdReceipt(opts, cwd) {
@@ -914,7 +1052,7 @@ function cmdFixtures() {
 
 // ---------- argument parsing ----------
 
-const COMMANDS = ['receipt', 'chain', 'repo', 'fixtures', 'blu4'];
+const COMMANDS = ['receipt', 'chain', 'repo', 'fixtures', 'blu4', 'catalog'];
 
 function usageError(message) {
   return { code: 2, out: [], err: ['Usage error: ' + message, ...USAGE] };
@@ -941,6 +1079,12 @@ export function parseArgv(argv) {
       const value = inline ?? rest[++i];
       if (!isNonempty(value)) return { error: flag + ' needs a value' };
       opts[{ '--trusted': 'trusted', '--trusted-key': 'trustedKey', '--trust': 'trust' }[flag]] = value;
+    } else if (flag === '--at' || flag === '--min-generation') {
+      const value = inline ?? rest[++i];
+      if (typeof value !== 'string' || !/^(?:0|[1-9][0-9]{0,15})$/.test(value) || Number(value) > Number.MAX_SAFE_INTEGER) {
+        return { error: flag + ' needs a whole number from 0 to 9007199254740991' };
+      }
+      opts[flag === '--at' ? 'at' : 'minGeneration'] = Number(value);
     } else if (flag === '--legacy-ed25519' || flag === '--offline' || flag === '--staged') {
       if (inline !== undefined) return { error: flag + ' takes no value' };
       opts[{ '--legacy-ed25519': 'legacy', '--offline': 'offline', '--staged': 'staged' }[flag]] = true;
@@ -972,7 +1116,18 @@ export function run(argv, { cwd = process.cwd() } = {}) {
     return usageError('fixtures takes no arguments');
   }
   if ((c === 'receipt' || c === 'chain') && !hasTrust) return usageError(c + ' needs --trusted-key or --trusted');
-  if (opts.trust !== undefined && c !== 'blu4') return usageError('--trust applies to blu4 only');
+  if (opts.trust !== undefined && c !== 'blu4' && c !== 'catalog') {
+    return usageError('--trust applies to blu4 and catalog only');
+  }
+  if ((opts.at !== undefined || opts.minGeneration !== undefined) && c !== 'catalog') {
+    return usageError('--at and --min-generation apply to catalog only');
+  }
+  if (c === 'catalog' && (hasTrust || opts.legacy || opts.staged)) {
+    return usageError('catalog takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged');
+  }
+  if (c === 'catalog' && (opts.trust === undefined || opts.positional.length !== 1)) {
+    return usageError('catalog needs --trust and exactly one file');
+  }
   if (c === 'blu4' && (hasTrust || opts.legacy || opts.staged)) {
     return usageError('blu4 takes --trust, not --trusted-key, --trusted, --legacy-ed25519 or --staged');
   }
@@ -984,6 +1139,7 @@ export function run(argv, { cwd = process.cwd() } = {}) {
     if (c === 'chain') return cmdChain(opts, cwd);
     if (c === 'repo') return cmdRepo(opts, cwd);
     if (c === 'blu4') return cmdBlu4(opts, cwd);
+    if (c === 'catalog') return cmdCatalog(opts, cwd, Date.now());
     return cmdFixtures();
   } catch (error) {
     if (error instanceof Refusal) return { code: 1, out: ['Verdict FAIL (' + error.message + ')'] };

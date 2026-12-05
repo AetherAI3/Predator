@@ -1,6 +1,6 @@
 # Install predator-verify
 
-Two ways to get the offline verifier without cloning this repository. Both run with no network access once installed, and both are the same code that lives in `tools/`.
+Three ways to get the offline verifier without cloning this repository. The Python and Node ones run with no network access once installed and are the same code that lives in `tools/`. The browser page is a port of that code, held to the same test cases.
 
 ## Python
 
@@ -20,6 +20,10 @@ sha256sum -c SHA256SUMS.txt
 node predator-verify.mjs fixtures
 ```
 
+## In a browser, nothing to install
+
+Download [`predator-verify-web/predator-verify.html`](predator-verify-web/predator-verify.html), check it with the same `SHA256SUMS.txt`, open it from disk, and drop a receipt or a chain on it. It runs the same rules, prints the same lines, and its Content-Security-Policy blocks every network request. [How it works and how it is tested](predator-verify-web/README.md).
+
 ## Check a receipt
 
 ```sh
@@ -27,6 +31,14 @@ predator-verify receipt apply.json --trusted-key client-public.pem --legacy-ed25
 ```
 
 The two published ATL4S receipts are in [`docs/research/atlas-delivery-evidence/`](../docs/research/atlas-delivery-evidence/). A PASS means the signature holds under the key you supplied. It says nothing about severity or about any research claim. Hybrid v2 receipts are checked by the [strict v2 verifier](../docs/research/atlas-receipt-v2.md) for now.
+
+## Check an ATL4S catalog
+
+```sh
+predator-verify catalog catalog.json --trust catalog-trust.json --min-generation 7
+```
+
+`--trust` is the publisher record you got from the operator, not from the catalog. A PASS means both signatures (Ed25519 and ML-DSA-65) hold under that pair and the catalog is valid now; `--min-generation` refuses a replayed older one. ML-DSA-65 needs Python with `cryptography` 50 or newer, or Node.js 24.18 or newer. The format is [ATL4S catalog v1](../docs/research/atl4s-catalog-v1.md).
 
 ## What has been measured
 

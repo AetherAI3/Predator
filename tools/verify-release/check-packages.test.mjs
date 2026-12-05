@@ -37,8 +37,14 @@ test('Python package fixtures match tools/verify-fixtures/set', () => {
 
 test('single-file verifier matches its published checksum and passes its self-test', () => {
   const file = join(repo, 'packages', 'predator-verify.mjs');
-  const listed = readFileSync(join(repo, 'packages', 'SHA256SUMS.txt'), 'utf8').split(/\s+/)[0];
+  const listed = readFileSync(join(repo, 'packages', 'SHA256SUMS.txt'), 'utf8').split('\n')
+    .find(line => line.endsWith('  predator-verify.mjs')).split(' ')[0];
   assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), listed);
   const out = execFileSync(process.execPath, [file, 'fixtures'], { encoding: 'utf8' });
   assert.match(out, /Verdict PASS/);
+});
+
+test('browser page matches its published checksum and rebuilds byte for byte', () => {
+  const out = execFileSync(process.execPath, [join(repo, 'packages', 'predator-verify-web', 'build.mjs'), '--check'], { encoding: 'utf8' });
+  assert.match(out, /rebuild MATCH, SHA256SUMS MATCH/);
 });

@@ -124,3 +124,50 @@ test('the core contains no network code', () => {
     assert.ok(!text.includes(banned), banned);
   }
 });
+
+// ---------- ATL4S catalog v1 ----------
+
+const catalogVectors = join(tools, 'atl4s-catalog-vectors');
+const catalogArgs = (file, ...extra) =>
+  ['catalog', '--trust', join(catalogVectors, 'trust.json'), '--at', '1796346000000', ...extra, join(catalogVectors, file)];
+const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
+const nodeHasMlDsa = nodeMajor > 24 || (nodeMajor === 24 && nodeMinor >= 18);
+
+test('catalog: rules that need no ML-DSA-65 refuse with their own reason', () => {
+  for (const [file, reason] of [
+    ['refusals/noncanonical/catalog.json', 'noncanonical JSON'],
+    ['refusals/path-escapes/catalog.json', 'invalid package path'],
+    ['refusals/ml-dsa-missing/catalog.json', 'signatures must be exactly Ed25519 and ML-DSA-65'],
+    ['refusals/ed25519-from-another-key/catalog.json', 'Ed25519 signature does not verify'],
+    ['refusals/issuer-key-not-trusted/catalog.json', 'issuer key fingerprint does not match the trusted pair'],
+  ]) {
+    const r = run(catalogArgs(file));
+    assert.equal(r.code, 1, file);
+    assert.equal(r.out.at(-2), join(catalogVectors, file) + ' FAIL | ' + reason);
+  }
+});
+
+test('catalog: a valid catalog passes, and an older one fails --min-generation', { skip: !nodeHasMlDsa && 'needs Node.js 24.18+ for ML-DSA-65' }, () => {
+  let r = run(catalogArgs('valid/catalog-g2.json'));
+  assert.equal(r.code, 0, r.out.join('\n'));
+  assert.match(r.out.at(-1), /^Verdict PASS \(catalog: /);
+  r = run(catalogArgs('valid/catalog-g1.json', '--min-generation', '2'));
+  assert.equal(r.out.at(-2).endsWith(' FAIL | generation 1 is lower than 2'), true);
+});
+
+test('catalog: without ML-DSA-65 a valid catalog is refused, never passed', { skip: nodeHasMlDsa && 'this Node has ML-DSA-65' }, () => {
+  const r = run(catalogArgs('valid/catalog-g2.json'));
+  assert.equal(r.code, 1);
+  assert.match(r.out.at(-2), / FAIL \| ML-DSA-65 verification is not available in this runtime$/);
+});
+
+test('catalog: usage errors exit 2', () => {
+  const trust = join(catalogVectors, 'trust.json');
+  for (const argv of [['catalog'], ['catalog', 'x'], ['catalog', '--trust', trust], ['catalog', '--trust', trust, 'a', 'b'],
+    ['catalog', '--trust', trust, '--at', '01', 'a'], ['catalog', '--trust', trust, '--at', '-1', 'a'],
+    ['catalog', '--trusted', trust, 'a'], ['receipt', 'a', '--trusted', trust, '--at', '5']]) {
+    const r = run(argv);
+    assert.equal(r.code, 2, JSON.stringify(argv));
+    assert.deepEqual(r.out, []);
+  }
+});
