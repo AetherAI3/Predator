@@ -1,0 +1,15 @@
+{
+  "name": "predator-verify-web",
+  "private": true,
+  "description": "predator-verify as one self-contained HTML page. Not published; the built file is the product.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node test/browser.test.mjs --browsers chromium,firefox"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

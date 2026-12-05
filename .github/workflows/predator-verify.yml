@@ -72,6 +72,34 @@ jobs:
           python -m pip install --quiet "cryptography>=50"
           node tools/blu4-vectors/crosscheck.mjs --python python
 
+  browser-page:
+    # The one-file browser verifier: same verdicts as the shells, zero network, unknown types refused.
+    name: browser page ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Page rebuilds byte for byte and matches SHA256SUMS.txt
+        run: node packages/predator-verify-web/build.mjs --check
+      - name: Install the browser
+        working-directory: packages/predator-verify-web
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Fixtures, BLU4 vectors, zero network and refusals in the page
+        run: |
+          python -m pip install --quiet "cryptography>=50"
+          node packages/predator-verify-web/test/browser.test.mjs --browsers ${{ matrix.browser }} --python python
+
   time-to-pass-js:
     name: time to PASS js ${{ matrix.os }} node ${{ matrix.node }}
     needs: crosscheck

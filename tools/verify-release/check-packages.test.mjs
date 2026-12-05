@@ -42,3 +42,8 @@ test('single-file verifier matches its published checksum and passes its self-te
   const out = execFileSync(process.execPath, [file, 'fixtures'], { encoding: 'utf8' });
   assert.match(out, /Verdict PASS/);
 });
+
+test('browser page matches its published checksum and rebuilds byte for byte', () => {
+  const out = execFileSync(process.execPath, [join(repo, 'packages', 'predator-verify-web', 'build.mjs'), '--check'], { encoding: 'utf8' });
+  assert.match(out, /rebuild MATCH, SHA256SUMS MATCH/);
+});
