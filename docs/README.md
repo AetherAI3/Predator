@@ -18,6 +18,7 @@ This is the public documentation and evidence repository for Aether's AI securit
 - [BLU4 contract v1](research/blu4-contract-v1.md) is the one wire format for BLU4 observations, holds, capabilities, actions and recoveries, with pinned test vectors and an [end-to-end chain](research/blu4-contract-v1-e2e/README.md) both verifier shells accept. Draft; the capability check needs Node.js 24.
 - [ATL4S catalog v1](research/atl4s-catalog-v1.md) is the signed list a pull receiver polls over HTTPS: package digest, size, suite, generation and expiry under both Ed25519 and ML-DSA-65, with pinned vectors and `predator-verify catalog`. Draft; both shells agree on all 23 vectors on Linux.
 - [BLU4 defensive evidence](research/blu3-watchdog-validation.md) covers both BLU3 watchdog demonstrations and their test environments.
+- [BLU4 purple range scoreboard format](research/blu4-range-scoreboard-format.md) explains how attack runs against a BLU4-watched guest will be scored and checked. No runs yet.
 - [Authorized security testing](research/htb-academy-nmap.md) records the roles of the operator and the Predator agent in the Academy lab.
 - [Earlier platform overview](https://github.com/AetherAi4/Predator/blob/e0ceff1026b29409602b1763b7cf98d22367324f/README.md) preserves the previous README, including the subsystem map, experiment timeline, glossary, and historical names.
 
