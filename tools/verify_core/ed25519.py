@@ -82,6 +82,16 @@ def is_canonical_point(raw):
     return len(raw) == 32 and (int.from_bytes(raw, "little") & ((1 << 255) - 1)) < P
 
 
+def is_small_order(raw):
+    """True when [8]A is the identity: one of the eight points no honest key can be.
+    Under such a key the check passes for signatures nobody made, so callers refuse it at load."""
+    a = _decode(raw)
+    if a is None:
+        return False
+    x, y, z, _ = _mul(8, a)
+    return x % P == 0 and (y - z) % P == 0
+
+
 def scalar_below_order(raw):
     return int.from_bytes(raw, "little") < L
 

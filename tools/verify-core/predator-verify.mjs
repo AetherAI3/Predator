@@ -162,6 +162,29 @@ function edPointBytesCanonical(bytes32) {
   return y < P;
 }
 
+// The canonical encodings of the eight points whose order divides 8 (two of them have a second
+// accepted spelling). Under such a key a signature nobody made can satisfy the equation, and
+// crypto libraries disagree on whether to load one, so every shell refuses them by name.
+// tools/verify_core/test_verify_core.py recomputes this list from the curve arithmetic.
+const ED25519_SMALL_ORDER = new Set([
+  '0000000000000000000000000000000000000000000000000000000000000000',
+  '0000000000000000000000000000000000000000000000000000000000000080',
+  '0100000000000000000000000000000000000000000000000000000000000000',
+  '0100000000000000000000000000000000000000000000000000000000000080',
+  '26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05',
+  '26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85',
+  'c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a',
+  'c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa',
+  'ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f',
+  'ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
+]);
+
+function edPointSmallOrder(bytes32) {
+  let hex = '';
+  for (const byte of bytes32) hex += byte.toString(16).padStart(2, '0');
+  return ED25519_SMALL_ORDER.has(hex);
+}
+
 function scalarBelowOrder(bytes32) {
   let s = 0n;
   for (let i = 31; i >= 0; i -= 1) s = (s << 8n) | BigInt(bytes32[i]);
@@ -180,6 +203,7 @@ export function keyFromPem(text) {
     refuse('trusted key is not an Ed25519 public key PEM');
   }
   if (!edPointBytesCanonical(der.subarray(12))) refuse('trusted key is not a canonical Ed25519 point');
+  if (edPointSmallOrder(der.subarray(12))) refuse('trusted key is a small-order Ed25519 point');
   return {
     der,
     raw: der.subarray(12),
@@ -408,7 +432,7 @@ export function loadBlu4Trust(path, cwd) {
       }
       return der;
     });
-    if (!edPointBytesCanonical(ders[0].subarray(12))) refuse('invalid public keys for ' + quote(entry.id));
+    if (!edPointBytesCanonical(ders[0].subarray(12)) || edPointSmallOrder(ders[0].subarray(12))) refuse('invalid public keys for ' + quote(entry.id));
     const fingerprint = blu4KeyFingerprint(ders);
     if (entry.key_fingerprint !== fingerprint) refuse('trust key fingerprint mismatch for ' + quote(entry.id));
     byId.set(entry.id, { id: entry.id, role: entry.role, plane: entry.plane, ders, fingerprint,
@@ -682,7 +706,7 @@ export function loadCatalogTrust(path, cwd) {
     if (!der.subarray(0, BLU4_ALG[alg].prefix.length).equals(BLU4_ALG[alg].prefix)) refuse('invalid ' + alg + ' public key');
     return der;
   });
-  if (!edPointBytesCanonical(ders[0].subarray(12))) refuse('invalid Ed25519 public key');
+  if (!edPointBytesCanonical(ders[0].subarray(12)) || edPointSmallOrder(ders[0].subarray(12))) refuse('invalid Ed25519 public key');
   const fingerprint = catalogPairFingerprint(ders);
   if (doc.key_pair_fingerprint !== fingerprint) refuse('trust key-pair fingerprint mismatch');
   return { issuer: doc.issuer, audience: doc.audience, ders, fingerprint,

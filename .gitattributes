@@ -6,3 +6,9 @@ tools/verify-fixtures/** -text
 tools/verify-release/** -text
 docs/research/trusted-keys.json -text
 evidence/lane32/** -text
+# Lane 32 findings (issues #87, #88): these trees are also pinned by SHA-256.
+packages/** -text
+tools/blu4-vectors/** -text
+tools/atl4s-catalog-vectors/** -text
+tools/atlas-receipt-v2-vectors/** -text
+docs/research/blu4-contract-v1-e2e/** -text

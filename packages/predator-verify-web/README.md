@@ -36,7 +36,7 @@ A port of [`tools/verify-core/predator-verify.mjs`](../../tools/verify-core/pred
 - **ML-DSA-65**, used only by BLU4 capabilities, is [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) 0.7.1, vendored into the file. **This is a third implementation of ML-DSA-65, beside Node's and Python cryptography's, and we have not audited it.** Upstream says it has not been independently audited either; its authors self-audited 0.6.1 in April 2026. [`vendor/VENDOR.json`](vendor/VENDOR.json) pins the exact packages by npm integrity and the bundle by SHA-256 (`d25e8a02db41c03f1c457aaa6ee27d6c4ede471aef34d8d09ddb4d7df6437be3`), and [`vendor/rebundle.mjs`](vendor/rebundle.mjs) rebuilds it byte for byte from those tarballs.
 - **No network.** The file's Content-Security-Policy is `default-src 'none'`, plus its own script and style allowed by hash only. Fetch, images, fonts, frames, forms, workers and sockets are all refused.
 - **Unknown means refused.** A receipt of a type the verifier does not know fails with the verifier's reason, even when its signature is good. A file that is not a receipt, chain link, BLU4 object or key is listed as not checked, and a drop with nothing to check is a FAIL. A private key is refused unread.
-- **The self-test** ("Can I trust this page?") runs the 55 fixture cases and 17 BLU4 runs the shells are held to, inside the page.
+- **The self-test** ("Can I trust this page?") runs the 56 fixture cases and 17 BLU4 runs the shells are held to, inside the page.
 
 `repo --staged` reads git, so the page refuses it.
 
@@ -44,7 +44,7 @@ A port of [`tools/verify-core/predator-verify.mjs`](../../tools/verify-core/pred
 
 | Check | Where | Status |
 | :--- | :--- | :--- |
-| All 55 cases in `tools/verify-fixtures/set/cases.json` print the recorded lines and exit code | Chromium 158, headless | **measured**, 55/55 |
+| All 56 cases in `tools/verify-fixtures/set/cases.json` print the recorded lines and exit code | Chromium 158, headless | **measured**, 56/56 |
 | All 17 BLU4 runs print exactly what the Python shell prints | Chromium 158, headless | **measured**, 17/17 |
 | Served over HTTP, a local server sees one request (the page) while it opens, checks a receipt, and a script inside it tries fetch, image, script, iframe, WebSocket, EventSource and beacon | Chromium 158, headless | **measured**: 1 request, every attempt blocked |
 | Seven unknown or hostile drops are FAIL, never PASS | Chromium 158, headless | **measured**, 7/7 |

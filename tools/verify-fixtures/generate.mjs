@@ -70,6 +70,11 @@ put('keys/not-a-key.pem', '-----BEGIN PUBLIC KEY-----\nbm90IGEga2V5\n-----END PU
 put('keys/noncanonical.pem', '-----BEGIN PUBLIC KEY-----\n' +
   Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from('ff'.repeat(31) + '7f', 'hex')]).toString('base64') +
   '\n-----END PUBLIC KEY-----\n');
+// The identity point as a key. With it, R = identity and S = 0 satisfy the Ed25519 equation for
+// every message, so a verifier that loads it would pass a receipt nobody signed.
+put('keys/small-order.pem', '-----BEGIN PUBLIC KEY-----\n' +
+  Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from('01' + '00'.repeat(31), 'hex')]).toString('base64') +
+  '\n-----END PUBLIC KEY-----\n');
 const fpr = pem => 'sha256:' + createHash('sha256').update(createPublicKey(pem).export({ type: 'spki', format: 'der' })).digest('hex');
 put('keys/trusted.json', JSON.stringify({
   schema: 'predator.trusted-keys/v1',
@@ -101,6 +106,9 @@ const l2 = envelope(link(2, digestOf(l1)), A);
 put('chain/link-0.json', json(l0));
 put('chain/link-1.json', json(l1));
 put('chain/link-2.json', json(l2));
+
+// signed by nobody: R is the identity point and S is zero
+put('forged/small-order-signature.json', json({ alg: 'ed25519', signature: '01' + '00'.repeat(63), statement: atlas({ challenge: 'forged-under-a-small-order-key' }) }));
 
 // broken chains
 put('broken/link-1-wrong-prev.json', json(envelope(link(1, d('9')), A)));
@@ -183,6 +191,7 @@ const caseList = [
   ['missing-file', ['receipt', 'refuse/missing.json', ...KA]],
   ['bad-key-pem', ['receipt', 'good/atlas-labeled.json', '--trusted-key', 'keys/not-a-key.pem']],
   ['noncanonical-key', ['receipt', 'good/atlas-labeled.json', '--trusted-key', 'keys/noncanonical.pem']],
+  ['small-order-key', ['receipt', 'forged/small-order-signature.json', '--trusted-key', 'keys/small-order.pem']],
   ['missing-key-file', ['receipt', 'good/atlas-labeled.json', '--trusted-key', 'keys/missing.pem']],
   ['trusted-bad-fingerprint', ['receipt', 'good/atlas-labeled.json', '--trusted', 'keys/trusted-bad-fingerprint.json']],
   ['trusted-wrong-schema', ['receipt', 'good/atlas-labeled.json', '--trusted', 'keys/trusted-wrong-schema.json']],
