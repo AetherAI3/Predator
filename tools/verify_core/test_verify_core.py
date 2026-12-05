@@ -159,5 +159,109 @@ class VerifyCoreTests(unittest.TestCase):
             self.assertEqual(out, [])
 
 
+SMALL_ORDER = [
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000080",
+    "0100000000000000000000000000000000000000000000000000000000000000",
+    "0100000000000000000000000000000000000000000000000000000000000080",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+]
+
+
+class SmallOrderKeys(unittest.TestCase):
+    """A key of order 1, 2, 4 or 8 lets signatures nobody made pass. Every shell refuses them."""
+
+    def test_the_list_is_exactly_the_torsion_points_the_curve_code_finds(self):
+        found = set()
+        seed = 0
+        while len(found) < 8:
+            raw = hashlib.sha256(b"torsion %d" % seed).digest()
+            seed += 1
+            point = ed25519._decode(raw[:31] + bytes([raw[31] & 0x7F]))
+            if point is None:
+                continue
+            torsion = ed25519._mul(ed25519.L, point)
+            for k in range(8):
+                found.add(ed25519._encode(ed25519._mul(k, torsion) if k else ed25519._ZERO))
+        for raw in list(found):
+            if ed25519._decode(raw)[0] == 0:        # x = 0 is accepted with either sign bit
+                found.add(raw[:31] + bytes([raw[31] | 0x80]))
+        self.assertEqual(sorted(r.hex() for r in found), SMALL_ORDER)
+        for raw in found:
+            self.assertTrue(ed25519.is_canonical_point(raw) and ed25519.is_small_order(raw))
+
+    def test_the_javascript_shells_carry_the_same_list(self):
+        repo = os.path.dirname(TOOLS)
+        for rel in ("tools/verify-core/predator-verify.mjs", "packages/predator-verify-web/src/core.mjs"):
+            with open(os.path.join(repo, *rel.split("/")), encoding="utf-8") as stream:
+                text = stream.read()
+            block = text.split("const ED25519_SMALL_ORDER = new Set([")[1].split("]);")[0]
+            self.assertEqual([line.strip(" ',") for line in block.strip().splitlines()], SMALL_ORDER, rel)
+
+    def test_before_the_refusal_this_shell_passed_unsigned_messages(self):
+        """The reason for the rule, kept as a test: the bare equation holds for a signature nobody made."""
+        identity = bytes.fromhex(SMALL_ORDER[2])
+        for n in range(8):
+            self.assertTrue(ed25519.verify(identity, b"anything %d" % n, identity + bytes(32)))
+
+    def test_honest_keys_are_not_small_order(self):
+        for name in ("fixture-a.pem", "fixture-b.pem"):
+            with open(os.path.join(SET, "keys", name), encoding="ascii") as stream:
+                body = "".join(stream.read().splitlines()[1:-1])
+            import base64
+            self.assertFalse(ed25519.is_small_order(base64.b64decode(body)[12:]))
+
+    def _swap_key(self, doc_path, where, fingerprint):
+        import base64
+        with open(doc_path, encoding="utf-8") as stream:
+            doc = json.load(stream)
+        target = where(doc)
+        prefix = base64.urlsafe_b64decode(target["public_keys"]["Ed25519"] + "=")[:12]
+        other = base64.urlsafe_b64decode(target["public_keys"]["ML-DSA-65"] + "==")
+        results = []
+        for spelled in SMALL_ORDER:
+            der = prefix + bytes.fromhex(spelled)
+            target["public_keys"]["Ed25519"] = base64.urlsafe_b64encode(der).decode().rstrip("=")
+            fingerprint(target, [der, other])
+            with tempfile.TemporaryDirectory() as folder:
+                path = os.path.join(folder, "trust.json")
+                with open(path, "w", encoding="ascii", newline="") as stream:
+                    stream.write(json.dumps(doc, sort_keys=True, separators=(",", ":")))
+                results.append(path_result(path))
+        return results
+
+    def test_blu4_and_catalog_trust_files_refuse_them_too(self):
+        from verify_core import core
+
+        def blu4(path):
+            try:
+                core.load_blu4_trust(path, "/")
+            except core.Refusal as error:
+                return str(error)
+            return "loaded"
+
+        def catalog(path):
+            try:
+                core.load_catalog_trust(path, "/")
+            except core.Refusal as error:
+                return str(error)
+            return "loaded"
+
+        global path_result
+        path_result = blu4
+        out = self._swap_key(os.path.join(TOOLS, "blu4-vectors", "trust.json"), lambda d: d["keys"][0],
+                             lambda t, ders: t.__setitem__("key_fingerprint", core.blu4_key_fingerprint(ders)))
+        self.assertEqual(set(out), {'invalid public keys for "fixture-blu4-owner-01"'})
+        path_result = catalog
+        out = self._swap_key(os.path.join(TOOLS, "atl4s-catalog-vectors", "trust.json"), lambda d: d,
+                             lambda t, ders: t.__setitem__("key_pair_fingerprint", core.catalog_pair_fingerprint(ders)))
+        self.assertEqual(set(out), {"invalid Ed25519 public key"})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -178,6 +178,8 @@ def key_from_pem(text):
     raw = der[12:]
     if not ed25519.is_canonical_point(raw):
         refuse("trusted key is not a canonical Ed25519 point")
+    if ed25519.is_small_order(raw):
+        refuse("trusted key is a small-order Ed25519 point")
     return {"der": der, "raw": raw, "fingerprint": "sha256:" + sha256hex(der)}
 
 
@@ -428,7 +430,7 @@ def load_blu4_trust(path, cwd):
             if der[:len(BLU4_ALG[alg]["prefix"])] != BLU4_ALG[alg]["prefix"]:
                 refuse("invalid public keys for " + quote(entry["id"]))
             ders.append(der)
-        if not ed25519.is_canonical_point(ders[0][12:]):
+        if not ed25519.is_canonical_point(ders[0][12:]) or ed25519.is_small_order(ders[0][12:]):
             refuse("invalid public keys for " + quote(entry["id"]))
         fingerprint = blu4_key_fingerprint(ders)
         if entry["key_fingerprint"] != fingerprint:
@@ -747,7 +749,7 @@ def load_catalog_trust(path, cwd):
         if der[:len(BLU4_ALG[alg]["prefix"])] != BLU4_ALG[alg]["prefix"]:
             refuse("invalid " + alg + " public key")
         ders.append(der)
-    if not ed25519.is_canonical_point(ders[0][12:]):
+    if not ed25519.is_canonical_point(ders[0][12:]) or ed25519.is_small_order(ders[0][12:]):
         refuse("invalid Ed25519 public key")
     fingerprint = catalog_pair_fingerprint(ders)
     if doc["key_pair_fingerprint"] != fingerprint:

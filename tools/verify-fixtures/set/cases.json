@@ -346,6 +346,19 @@
    ]
   },
   {
+   "name": "small-order-key",
+   "argv": [
+    "receipt",
+    "forged/small-order-signature.json",
+    "--trusted-key",
+    "keys/small-order.pem"
+   ],
+   "exit": 1,
+   "out": [
+    "Verdict FAIL (trusted key is a small-order Ed25519 point)"
+   ]
+  },
+  {
    "name": "missing-key-file",
    "argv": [
     "receipt",

@@ -13,7 +13,7 @@ Needs Python 3.10 or newer and has no dependencies. `predator-verify fixtures` r
 
 ## Node, one file
 
-Download [`predator-verify.mjs`](predator-verify.mjs) and [`SHA256SUMS.txt`](SHA256SUMS.txt) from this folder, check the file, and run it with Node 22 or newer.
+Download [`predator-verify.mjs`](predator-verify.mjs) and [`SHA256SUMS.txt`](SHA256SUMS.txt) from this folder, check the file, and run it with Node 22 or newer. Node 22 is enough for Ed25519 receipts and chains. Anything carrying an ML-DSA-65 signature (a BLU4 capability, a catalog, a v2 receipt) needs Node 24.18 or newer; on older Node those are refused, never passed.
 
 ```sh
 sha256sum -c SHA256SUMS.txt

@@ -8,7 +8,7 @@
 // CHROMIUM_PATH or FIREFOX_PATH point Playwright at a browser it did not download itself.
 //
 // What it proves, in every browser named:
-//   1. all 55 fixture cases print the recorded lines and exit code, which both shells match in CI;
+//   1. all 56 fixture cases print the recorded lines and exit code, which both shells match in CI;
 //   2. all 17 BLU4 runs print exactly what the Python shell prints (and the Node shell, on Node 24.18+);
 //   3. the page makes zero network requests while opening, checking files and self-testing, and its
 //      CSP blocks every request a script inside it tries to make;
@@ -57,7 +57,7 @@ function tree(root) {
 const fixtureSet = join(repo, 'tools', 'verify-fixtures', 'set');
 const fixtureFiles = tree(fixtureSet);
 const { cases } = JSON.parse(readFileSync(join(fixtureSet, 'cases.json'), 'utf8'));
-assert.equal(cases.length, 55, 'the lane is held to the 55 recorded fixture cases');
+assert.equal(cases.length, 56, 'held to the 56 recorded fixture cases');
 
 const blu4Dir = join(repo, 'tools', 'blu4-vectors');
 const blu4Files = {};
@@ -200,7 +200,7 @@ for (const name of browsers) {
   const record = { requests: [], errors: [] };
   const { context, page } = await open(browser, fileUrl, record);
 
-  await check(name + ': 55 fixture cases match the recorded output', async () => {
+  await check(name + ': 56 fixture cases match the recorded output', async () => {
     const bad = [];
     for (const c of cases) {
       const r = await page.evaluate(([argv, files]) => window.predatorVerify.run(argv, files), [c.argv, fixtureFiles]);
@@ -226,7 +226,7 @@ for (const name of browsers) {
     await page.click('#selftest');
     await page.waitForFunction(() => /Verdict (PASS|FAIL)/.test(document.getElementById('selftest-out').textContent));
     const text = await page.textContent('#selftest-out');
-    assert.match(text, /Fixtures 55\/55\nBLU4 runs 17\/17\n.*\nVerdict PASS/);
+    assert.match(text, /Fixtures 56\/56\nBLU4 runs 17\/17\n.*\nVerdict PASS/);
   });
 
   // Unknown types, each in a fresh page so nothing carries over.
