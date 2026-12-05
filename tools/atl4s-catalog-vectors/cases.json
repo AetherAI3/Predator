@@ -1,0 +1,345 @@
+{
+  "schema": "atlas.delivery-catalog-vectors/v1",
+  "contract": "docs/research/atl4s-catalog-v1.md",
+  "package": {
+    "path": "package/package.pq",
+    "suite": "v1",
+    "payload_sha256": "sha256:d72c578a9a36030d90b2f1e824d001fa03c6563e8f137140402dc6bc11673321",
+    "sealed_by": "Protocol-Q 96e5b25 --backend native"
+  },
+  "cases": [
+    {
+      "name": "valid-g1",
+      "catalog": "valid/catalog-g1.json",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 0
+      },
+      "receiver": {
+        "state": null,
+        "expect": "STAGED"
+      }
+    },
+    {
+      "name": "valid-g2",
+      "catalog": "valid/catalog-g2.json",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 0
+      },
+      "receiver": {
+        "state": null,
+        "expect": "STAGED"
+      }
+    },
+    {
+      "name": "same-catalog-polled-again",
+      "catalog": "valid/catalog-g2.json",
+      "at_ms": 1796346000000,
+      "min_generation": 2,
+      "verifier": {
+        "exit": 0
+      },
+      "receiver": {
+        "state": {
+          "catalog_generation": 2,
+          "catalog_snapshot": "valid/catalog-g2.json",
+          "package_generation": 2
+        },
+        "expect": "STAGED"
+      }
+    },
+    {
+      "name": "replayed-older-generation",
+      "at_ms": 1796346000000,
+      "min_generation": 2,
+      "verifier": {
+        "exit": 1,
+        "reason": "generation 1 is lower than 2"
+      },
+      "receiver": {
+        "state": {
+          "catalog_generation": 2,
+          "catalog_snapshot": "valid/catalog-g2.json",
+          "package_generation": 2
+        },
+        "expect": "CATALOG_GENERATION_ROLLBACK"
+      },
+      "catalog": "refusals/replayed-older-generation/catalog.json"
+    },
+    {
+      "name": "generation-reused",
+      "at_ms": 1796346000000,
+      "min_generation": 2,
+      "verifier": {
+        "exit": 0
+      },
+      "receiver": {
+        "state": {
+          "catalog_generation": 2,
+          "catalog_snapshot": "valid/catalog-g2.json",
+          "package_generation": 2
+        },
+        "expect": "CATALOG_GENERATION_REUSED"
+      },
+      "catalog": "refusals/generation-reused/catalog.json"
+    },
+    {
+      "name": "expired",
+      "at_ms": 1796860800000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "catalog expired before the given time"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "CATALOG_EXPIRED"
+      },
+      "catalog": "refusals/expired/catalog.json"
+    },
+    {
+      "name": "not-yet-valid",
+      "at_ms": 1796342399999,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "catalog is not yet valid at the given time"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "CATALOG_NOT_YET_VALID"
+      },
+      "catalog": "refusals/not-yet-valid/catalog.json"
+    },
+    {
+      "name": "digest-mismatch",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 0
+      },
+      "receiver": {
+        "state": null,
+        "serve": "refusals/digest-mismatch/package.pq",
+        "expect": "PACKAGE_DIGEST_MISMATCH"
+      },
+      "catalog": "refusals/digest-mismatch/catalog.json"
+    },
+    {
+      "name": "sender-pin-differs",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 0
+      },
+      "receiver": {
+        "state": null,
+        "expect": "SENDER_PIN_MISMATCH"
+      },
+      "catalog": "refusals/sender-pin-differs/catalog.json"
+    },
+    {
+      "name": "package-generation-lower",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 0
+      },
+      "receiver": {
+        "state": {
+          "catalog_generation": 2,
+          "catalog_snapshot": "valid/catalog-g2.json",
+          "package_generation": 2
+        },
+        "select": "report",
+        "expect": "PACKAGE_GENERATION_ROLLBACK"
+      },
+      "catalog": "refusals/package-generation-lower/catalog.json"
+    },
+    {
+      "name": "ml-dsa-from-another-key",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "ML-DSA-65 signature does not verify"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG_SIGNATURE"
+      },
+      "catalog": "refusals/ml-dsa-from-another-key/catalog.json"
+    },
+    {
+      "name": "ml-dsa-other-context",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "ML-DSA-65 signature does not verify"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG_SIGNATURE"
+      },
+      "catalog": "refusals/ml-dsa-other-context/catalog.json"
+    },
+    {
+      "name": "ml-dsa-missing",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "signatures must be exactly Ed25519 and ML-DSA-65"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG_SIGNATURE"
+      },
+      "catalog": "refusals/ml-dsa-missing/catalog.json"
+    },
+    {
+      "name": "ed25519-from-another-key",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "Ed25519 signature does not verify"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG_SIGNATURE"
+      },
+      "catalog": "refusals/ed25519-from-another-key/catalog.json"
+    },
+    {
+      "name": "receipt-domain",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "Ed25519 signature does not verify"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG_SIGNATURE"
+      },
+      "catalog": "refusals/receipt-domain/catalog.json"
+    },
+    {
+      "name": "issuer-key-not-trusted",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "issuer key fingerprint does not match the trusted pair"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG_SIGNATURE"
+      },
+      "catalog": "refusals/issuer-key-not-trusted/catalog.json"
+    },
+    {
+      "name": "tampered-after-signing",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "Ed25519 signature does not verify"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG_SIGNATURE"
+      },
+      "catalog": "refusals/tampered-after-signing/catalog.json"
+    },
+    {
+      "name": "noncanonical",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "noncanonical JSON"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG"
+      },
+      "catalog": "refusals/noncanonical/catalog.json"
+    },
+    {
+      "name": "unknown-member",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "unexpected or missing statement members"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG"
+      },
+      "catalog": "refusals/unknown-member/catalog.json"
+    },
+    {
+      "name": "path-escapes",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "invalid package path"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG"
+      },
+      "catalog": "refusals/path-escapes/catalog.json"
+    },
+    {
+      "name": "unknown-suite",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "invalid package suite"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG"
+      },
+      "catalog": "refusals/unknown-suite/catalog.json"
+    },
+    {
+      "name": "longer-than-seven-days",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "invalid validity window"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "INVALID_CATALOG"
+      },
+      "catalog": "refusals/longer-than-seven-days/catalog.json"
+    },
+    {
+      "name": "other-audience",
+      "at_ms": 1796346000000,
+      "min_generation": null,
+      "verifier": {
+        "exit": 1,
+        "reason": "catalog audience does not match the trust record"
+      },
+      "receiver": {
+        "state": null,
+        "expect": "CATALOG_AUDIENCE_MISMATCH"
+      },
+      "catalog": "refusals/other-audience/catalog.json"
+    }
+  ]
+}
