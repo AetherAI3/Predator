@@ -5,3 +5,4 @@ tools/verify_core/** -text
 tools/verify-fixtures/** -text
 tools/verify-release/** -text
 docs/research/trusted-keys.json -text
+evidence/lane32/** -text
